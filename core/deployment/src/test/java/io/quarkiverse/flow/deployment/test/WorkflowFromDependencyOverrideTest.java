@@ -7,9 +7,9 @@ import org.jboss.shrinkwrap.api.asset.StringAsset;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
 import io.quarkus.arc.Arc;
-import io.quarkus.test.QuarkusUnitTest;
-import io.serverlessworkflow.impl.WorkflowDefinition;
+import io.quarkus.test.QuarkusExtensionTest;
 import io.smallrye.common.annotation.Identifier;
 
 public class WorkflowFromDependencyOverrideTest {
@@ -39,7 +39,7 @@ public class WorkflowFromDependencyOverrideTest {
             """;
 
     @RegisterExtension
-    static final QuarkusUnitTest unitTest = new QuarkusUnitTest()
+    static final QuarkusExtensionTest unitTest = new QuarkusExtensionTest()
             .withApplicationRoot(jar -> jar
                     .addAsResource(new StringAsset(APP_WORKFLOW), "flow/shared.yaml"))
             .withAdditionalDependency(jar -> jar
