@@ -30,16 +30,16 @@ The application declares them as regular Maven dependencies:
 <dependency>
     <groupId>org.acme</groupId>
     <artifactId>payments-workflows</artifactId>
-    <version>2.0.0-SNAPSHOT</version>
+    <version>3.0.0-SNAPSHOT</version>
 </dependency>
 <dependency>
     <groupId>org.acme</groupId>
     <artifactId>shipping-workflows</artifactId>
-    <version>2.0.0-SNAPSHOT</version>
+    <version>3.0.0-SNAPSHOT</version>
 </dependency>
 ```
 
-That is all it takes. At **build time**, Quarkus Flow scans dependency JARs
+That is all it takes. At **build time**, Quarkus Flow scans direct dependency JARs
 containing the configured definitions directory (default `flow/`), validates
 the workflows, and generates the same CDI beans it would for application-owned
 files:
