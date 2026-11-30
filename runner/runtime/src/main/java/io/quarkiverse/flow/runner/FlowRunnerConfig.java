@@ -412,22 +412,32 @@ public interface FlowRunnerConfig {
                 /**
                  * Whether the Kubernetes ServiceAccount authentication mechanism
                  * is enabled.
-                 * <p>
-                 * Accepted values:
                  * <ul>
-                 * <li>{@code auto} (default) - active only when running inside
-                 * a Kubernetes cluster ({@code KUBERNETES_SERVICE_HOST} set and
-                 * the ServiceAccount token file readable)</li>
-                 * <li>{@code true} - always active, even outside a cluster
-                 * (mainly for tests)</li>
-                 * <li>{@code false} - never active</li>
+                 * <li>{@link Enabled#AUTO} (default) - active only when running
+                 * inside a Kubernetes cluster ({@code KUBERNETES_SERVICE_HOST}
+                 * set and the ServiceAccount token file readable)</li>
+                 * <li>{@link Enabled#TRUE} - always active, even outside a
+                 * cluster (mainly for tests)</li>
+                 * <li>{@link Enabled#FALSE} - never active</li>
                  * </ul>
                  *
-                 * @return the enabled value: {@code auto}, {@code true}, or
-                 *         {@code false}
+                 * @return the enabled value
                  */
                 @WithDefault("auto")
-                String enabled();
+                Enabled enabled();
+
+                /**
+                 * Values accepted by
+                 * {@code quarkus.flow.runner.security.service.kubernetes.enabled}.
+                 */
+                enum Enabled {
+                    /** Active only when running inside a Kubernetes cluster. */
+                    AUTO,
+                    /** Always active, even outside a cluster (mainly for tests). */
+                    TRUE,
+                    /** Never active. */
+                    FALSE
+                }
 
                 /**
                  * ServiceAccounts trusted by this mechanism, as full

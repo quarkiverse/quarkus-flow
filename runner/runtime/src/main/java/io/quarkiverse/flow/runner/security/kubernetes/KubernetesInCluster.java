@@ -70,38 +70,36 @@ public final class KubernetesInCluster {
      * The decision is driven by
      * {@code quarkus.flow.runner.security.service.kubernetes.enabled}:
      * <ul>
-     * <li>{@code true} - always active, regardless of the environment</li>
-     * <li>{@code false} - never active</li>
-     * <li>{@code auto} (default) - active only when running in a Kubernetes
-     * cluster</li>
+     * <li>{@link FlowRunnerConfig.Security.Service.Kubernetes.Enabled#TRUE} -
+     * always active, regardless of the environment</li>
+     * <li>{@link FlowRunnerConfig.Security.Service.Kubernetes.Enabled#FALSE} -
+     * never active</li>
+     * <li>{@link FlowRunnerConfig.Security.Service.Kubernetes.Enabled#AUTO}
+     * (default) - active only when running in a Kubernetes cluster</li>
      * </ul>
      *
      * @param config the Flow Runner configuration
      * @return {@code true} when the mechanism should be activated
      */
     public static boolean isMechanismActive(FlowRunnerConfig config) {
-        String enabled = config.security().service().kubernetes().enabled();
-        return computeActive(enabled, isRunningInCluster());
+        return computeActive(config.security().service().kubernetes().enabled(), isRunningInCluster());
     }
 
     /**
      * Computes whether the mechanism is active given the configured enabled
      * value and the in-cluster detection result.
      *
-     * @param enabled the configured enabled value ({@code true}, {@code false},
-     *        or {@code auto}); {@code null} or unknown values fall back to
-     *        {@code auto} semantics
+     * @param enabled the configured enabled value; never {@code null} (invalid
+     *        values are rejected at configuration time by the enum mapping)
      * @param inCluster whether the application is running inside a Kubernetes
      *        cluster
      * @return {@code true} when the mechanism should be activated
      */
-    static boolean computeActive(String enabled, boolean inCluster) {
-        if ("true".equalsIgnoreCase(enabled)) {
-            return true;
-        }
-        if ("false".equalsIgnoreCase(enabled)) {
-            return false;
-        }
-        return inCluster;
+    static boolean computeActive(FlowRunnerConfig.Security.Service.Kubernetes.Enabled enabled, boolean inCluster) {
+        return switch (enabled) {
+            case TRUE -> true;
+            case FALSE -> false;
+            case AUTO -> inCluster;
+        };
     }
 }

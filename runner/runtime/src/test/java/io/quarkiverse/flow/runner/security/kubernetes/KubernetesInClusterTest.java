@@ -33,7 +33,7 @@ class KubernetesInClusterTest {
     @Test
     @DisplayName("test_mechanism_active_when_enabled_true")
     void testMechanismActiveWhenEnabledTrue() {
-        when(kubernetes.enabled()).thenReturn("true");
+        when(kubernetes.enabled()).thenReturn(FlowRunnerConfig.Security.Service.Kubernetes.Enabled.TRUE);
 
         assertThat(KubernetesInCluster.isMechanismActive(config)).isTrue();
     }
@@ -41,7 +41,7 @@ class KubernetesInClusterTest {
     @Test
     @DisplayName("test_mechanism_inactive_when_enabled_false")
     void testMechanismInactiveWhenEnabledFalse() {
-        when(kubernetes.enabled()).thenReturn("false");
+        when(kubernetes.enabled()).thenReturn(FlowRunnerConfig.Security.Service.Kubernetes.Enabled.FALSE);
 
         assertThat(KubernetesInCluster.isMechanismActive(config)).isFalse();
     }
@@ -50,11 +50,13 @@ class KubernetesInClusterTest {
     @DisplayName("test_mechanism_auto_requires_env_and_token_file")
     void testMechanismAutoRequiresEnvAndTokenFile() {
         // auto + not in cluster -> inactive
-        assertThat(KubernetesInCluster.computeActive("auto", false)).isFalse();
+        assertThat(KubernetesInCluster.computeActive(
+                FlowRunnerConfig.Security.Service.Kubernetes.Enabled.AUTO, false)).isFalse();
         // auto + in cluster -> active
-        assertThat(KubernetesInCluster.computeActive("auto", true)).isTrue();
+        assertThat(KubernetesInCluster.computeActive(
+                FlowRunnerConfig.Security.Service.Kubernetes.Enabled.AUTO, true)).isTrue();
         // auto config delegates to in-cluster detection
-        when(kubernetes.enabled()).thenReturn("auto");
+        when(kubernetes.enabled()).thenReturn(FlowRunnerConfig.Security.Service.Kubernetes.Enabled.AUTO);
         assertThat(KubernetesInCluster.isMechanismActive(config))
                 .isEqualTo(KubernetesInCluster.isRunningInCluster());
     }
@@ -62,13 +64,14 @@ class KubernetesInClusterTest {
     @Test
     @DisplayName("test_compute_active_matrix")
     void testComputeActiveMatrix() {
-        assertThat(KubernetesInCluster.computeActive("true", false)).isTrue();
-        assertThat(KubernetesInCluster.computeActive("true", true)).isTrue();
-        assertThat(KubernetesInCluster.computeActive("false", false)).isFalse();
-        assertThat(KubernetesInCluster.computeActive("false", true)).isFalse();
-        // unknown values fall back to the in-cluster check (auto semantics)
-        assertThat(KubernetesInCluster.computeActive(null, true)).isTrue();
-        assertThat(KubernetesInCluster.computeActive(null, false)).isFalse();
+        assertThat(KubernetesInCluster.computeActive(
+                FlowRunnerConfig.Security.Service.Kubernetes.Enabled.TRUE, false)).isTrue();
+        assertThat(KubernetesInCluster.computeActive(
+                FlowRunnerConfig.Security.Service.Kubernetes.Enabled.TRUE, true)).isTrue();
+        assertThat(KubernetesInCluster.computeActive(
+                FlowRunnerConfig.Security.Service.Kubernetes.Enabled.FALSE, false)).isFalse();
+        assertThat(KubernetesInCluster.computeActive(
+                FlowRunnerConfig.Security.Service.Kubernetes.Enabled.FALSE, true)).isFalse();
     }
 
     @Test
