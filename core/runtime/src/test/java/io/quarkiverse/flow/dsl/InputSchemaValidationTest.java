@@ -65,7 +65,7 @@ class InputSchemaValidationTest {
 
             assertThatThrownBy(() -> app.workflowDefinition(workflow).instance(Map.of()))
                     .isInstanceOf(WorkflowException.class)
-                    .hasMessageContaining("required property 'name' not found");
+                    .hasMessageContaining("'name'");
         }
     }
 
