@@ -22,7 +22,7 @@
         <surefire-plugin.version>3.6.1</surefire-plugin.version>
         <failsafe-plugin.version>3.6.1</failsafe-plugin.version>
         <version.assertj>3.27.7</version.assertj>
-        <version.awaitility>4.3.0</version.awaitility>
+        <version.awaitility>4.4.0</version.awaitility>
         <skipITs>true</skipITs>
     </properties>
 
