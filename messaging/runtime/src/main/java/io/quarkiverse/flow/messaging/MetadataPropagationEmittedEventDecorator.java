@@ -4,10 +4,10 @@ import java.util.Optional;
 
 import org.eclipse.microprofile.config.ConfigProvider;
 
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.WorkflowContext;
+import cloud.openworkflow.sdk.impl.events.EmittedEventDecorator;
 import io.cloudevents.core.builder.CloudEventBuilder;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowContext;
-import io.serverlessworkflow.impl.events.EmittedEventDecorator;
 
 public class MetadataPropagationEmittedEventDecorator implements EmittedEventDecorator {
 

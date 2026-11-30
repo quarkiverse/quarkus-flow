@@ -11,8 +11,8 @@ import jakarta.inject.Inject;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
 
 /**
  * Workflow that:

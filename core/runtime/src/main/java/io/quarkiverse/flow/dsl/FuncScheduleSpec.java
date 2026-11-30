@@ -2,7 +2,7 @@ package io.quarkiverse.flow.dsl;
 
 import java.util.function.Consumer;
 
-import io.serverlessworkflow.fluent.spec.ScheduleBuilder;
+import cloud.openworkflow.sdk.fluent.spec.ScheduleBuilder;
 
 /**
  * A schedule specification that wraps a {@link FuncScheduleEventSpec} and propagates

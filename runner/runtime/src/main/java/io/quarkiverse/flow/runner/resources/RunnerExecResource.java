@@ -27,16 +27,16 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 import io.quarkiverse.flow.runner.model.AsyncExecutionResponse;
 import io.quarkiverse.flow.runner.model.ExecutionResponse;
 import io.quarkiverse.flow.runner.model.StatusResponse;
 import io.quarkiverse.flow.runner.security.AuthzConsts;
 import io.quarkiverse.flow.runner.security.FlowRunnerEndpoint;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
-import io.serverlessworkflow.impl.WorkflowInstance;
-import io.serverlessworkflow.impl.WorkflowModel;
 import io.smallrye.mutiny.Uni;
 
 @FlowRunnerEndpoint

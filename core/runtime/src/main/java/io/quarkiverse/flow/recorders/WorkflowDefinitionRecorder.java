@@ -6,15 +6,15 @@ import java.util.function.Function;
 
 import jakarta.enterprise.inject.Any;
 
+import cloud.openworkflow.sdk.api.WorkflowReader;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.WorkflowMetadata;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
 import io.quarkiverse.flow.FlowMetadata;
 import io.quarkiverse.flow.Flowable;
 import io.quarkiverse.flow.internal.WorkflowRegistrarService;
 import io.quarkus.arc.SyntheticCreationalContext;
 import io.quarkus.runtime.annotations.Recorder;
-import io.serverlessworkflow.api.WorkflowReader;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.api.types.WorkflowMetadata;
-import io.serverlessworkflow.impl.WorkflowDefinition;
 import io.smallrye.common.annotation.Identifier;
 
 /**

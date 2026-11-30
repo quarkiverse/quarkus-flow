@@ -28,7 +28,7 @@
 - io.quarkus.deployment.annotations.BuildStep
 - HelloResourceTest
 - RedisDurableCrashRecoveryIT.java
-- io.serverlessworkflow.impl.TaskContext
+- cloud.openworkflow.sdk.impl.TaskContext
 - EventFormatter.java
 - io.smallrye.config.WithDefault
 - DiscoveredWorkflowBuildItem
@@ -85,13 +85,13 @@
 - FlowInstance
 - StructuredLoggingListener
 - .switchWhenOrElse
-- io.serverlessworkflow.api.types.TaskBase
+- cloud.openworkflow.sdk.api.types.TaskBase
 - JavaModelFactory
 - .resolveClientName
-- io.serverlessworkflow.impl.WorkflowDefinitionId
+- cloud.openworkflow.sdk.impl.WorkflowDefinitionId
 - dev.langchain4j.agentic.UntypedAgent
 - Quarkus Flow
-- io.serverlessworkflow.impl.WorkflowModel
+- cloud.openworkflow.sdk.impl.WorkflowModel
 - InstancesResourceTest
 - JavaModel
 - RuntimeLoopAgenticFlowTest
@@ -142,7 +142,7 @@
 - org.junit.jupiter.api.AfterEach
 - ManagementLifecycleRPCService
 - Build-Time Generation of LangChain4j Agentic Workflows
-- io.serverlessworkflow.impl.WorkflowDefinition
+- cloud.openworkflow.sdk.impl.WorkflowDefinition
 - StatusConverter
 - Resilient Task Orchestrator (Quarkus Flow + Event-Driven Choreography)
 - WorkflowApplicationCreator
@@ -150,11 +150,11 @@
 - with
 - FuncTaskItemListBuilder
 - PoolController
-- io.serverlessworkflow.impl.marshaller.WorkflowBufferFactory
+- cloud.openworkflow.sdk.impl.marshaller.WorkflowBufferFactory
 - .resolveCreationTimeout
 - LeafAgentCallFlow
 - TraceLoggerExecutionListener
-- io.serverlessworkflow.impl.WorkflowContextData
+- cloud.openworkflow.sdk.impl.WorkflowContextData
 - Releasing Runner Docker Images
 - GizmoAgentFlowsHelperTest
 - JandexMethodInputJsonSchemaTest
@@ -603,7 +603,7 @@ Nodes (13): FlowNativeProcessor, FlowDurableKubernetesProcessor, FlowGrpcProcess
 Cohesion: 0.10
 Nodes (10): JPADurableCrashRecoveryIT, MVStoreDurableCrashRecoveryIT, RedisDurableCrashRecoveryIT, RedisResource, AbstractDurableCrashRecoveryIT, RecoveryEmitWorkflow, RecoveryResource, RecoveryResult (+2 more)
 
-### Community 12 - "io.serverlessworkflow.impl.TaskContext"
+### Community 12 - "cloud.openworkflow.sdk.impl.TaskContext"
 Cohesion: 0.05
 Nodes (9): AbstractJavaCallExecutor, JavaConsumerCallExecutor, JavaContextFunctionCallExecutor, JavaFilterFunctionCallExecutor, JavaFunctionCallExecutor, JavaFuncUtils, JavaLoopFunctionCallExecutor, JavaLoopFunctionIndexCallExecutor (+1 more)
 
@@ -791,7 +791,7 @@ Nodes (5): FlowInstance, LifecycleEventSummary, FlowInstanceComparators, FlowIns
 Cohesion: 0.10
 Nodes (7): FlowDSLTaskNameTest, ForEachTest, IntegrationTest, SwitchWhenOrElseTest, SwitchWhenTest, Canary, DeserializeObjectWithTypeSecurityTest
 
-### Community 72 - "io.serverlessworkflow.api.types.TaskBase"
+### Community 72 - "cloud.openworkflow.sdk.api.types.TaskBase"
 Cohesion: 0.05
 Nodes (14): 5. Agent tasks from the Java DSL, recognized by the function type, Testing Strategy, JavaCallFunctionBuilder, FuncJacksonModule, BeanSerializerModifier, AgentFunction, CallJava, LoopFunction (+6 more)
 
@@ -799,7 +799,7 @@ Nodes (14): 5. Agent tasks from the Java DSL, recognized by the function type, T
 Cohesion: 0.18
 Nodes (4): `grpc/runtime`, ChannelExistenceFallbacks, ConfigOverrides, GrpcChannelProviderPriorityOrderTest
 
-### Community 75 - "io.serverlessworkflow.impl.WorkflowDefinitionId"
+### Community 75 - "cloud.openworkflow.sdk.impl.WorkflowDefinitionId"
 Cohesion: 0.04
 Nodes (21): 1. A new workflow-scoped discovery resource — `/instances` is left alone, What is deliberately out of scope, ClientConfigCascade, ClientNamingConvention, WorkflowVersionComparator, JpaInstanceLocator, InstanceLocation, ActiveInstancesResponse (+13 more)
 
@@ -959,7 +959,7 @@ Nodes (8): ManagementLifecycleRPCService, Sort, LAST_UPDATE_ASC, LAST_UPDATE_DES
 Cohesion: 0.11
 Nodes (17): Architecture, Build-Time Generation of LangChain4j Agentic Workflows, Build-Time Processing, Code Removal, Conditional Predicate Generation, Consequences, Context, Decision (+9 more)
 
-### Community 133 - "io.serverlessworkflow.impl.WorkflowDefinition"
+### Community 133 - "cloud.openworkflow.sdk.impl.WorkflowDefinition"
 Cohesion: 0.06
 Nodes (10): NoOpScheduler, CronWorkflow, CronWorkflowTest, EchoYamlWorkflowTest, JpaInstanceReader, FlowQuartzSchemaMigrationIT, PingJob, FlowScheduler (+2 more)
 
@@ -991,7 +991,7 @@ Nodes (12): FuncCallOpenAPIConfigurer, FuncCallOpenAPITaskBuilder, FuncDoTaskBui
 Cohesion: 0.10
 Nodes (7): SchedulerConfig, SchedulerGroupConfig, LeaseStartupEvent, PoolController, PoolControllerDelayTest, SchedulerGroupConfig.SchedulerConfig, TestablePoolController
 
-### Community 141 - "io.serverlessworkflow.impl.marshaller.WorkflowBufferFactory"
+### Community 141 - "cloud.openworkflow.sdk.impl.marshaller.WorkflowBufferFactory"
 Cohesion: 0.08
 Nodes (5): CloudEventDataConverter, HashIndexConverter, HashItemConverter, HashMappingInfoEntity, MetaObjectConverter
 
@@ -1003,7 +1003,7 @@ Nodes (4): EscalationLeafAgent, LeafAgentCallFlow, TriageLeafAgent, TwoLeafAgent
 Cohesion: 0.12
 Nodes (16): Consequences, Context, Decision, Non-Goals, OpenTelemetry Trace Propagation Across CloudEvent-Triggered Workflow Execution - Design Specification, Overview, Phase 1 — CloudEvent `traceparent` fallback for the workflow root span, Phase 2 — Correlate flow logs with the active trace (+8 more)
 
-### Community 146 - "io.serverlessworkflow.impl.WorkflowContextData"
+### Community 146 - "cloud.openworkflow.sdk.impl.WorkflowContextData"
 Cohesion: 0.11
 Nodes (4): CtxBiFunction, IdempotencyExample, GrpcChannelProvider, FilteredPersistenceWriter
 

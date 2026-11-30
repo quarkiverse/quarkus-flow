@@ -1,11 +1,11 @@
 package io.quarkiverse.flow;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.quarkus.arc.ClientProxy;
 import io.quarkus.arc.InterceptionProxySubclass;
 import io.quarkus.arc.Subclass;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
 
 /**
  * Interface for workflow definitions in Quarkus Flow.

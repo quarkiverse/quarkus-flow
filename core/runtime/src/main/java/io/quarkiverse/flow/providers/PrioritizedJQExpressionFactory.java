@@ -2,9 +2,10 @@ package io.quarkiverse.flow.providers;
 
 import java.util.function.Supplier;
 
-import io.serverlessworkflow.impl.expressions.ExpressionDescriptor;
-import io.serverlessworkflow.impl.expressions.jq.JQExpressionFactory;
-import net.thisptr.jackson.jq.Scope;
+import cloud.openworkflow.sdk.impl.expressions.ExpressionDescriptor;
+import cloud.openworkflow.sdk.impl.expressions.jq.JQExpressionFactory;
+import net.thisptr.jackson.jq.v2.core.Environment;
+import tools.jackson.databind.JsonNode;
 
 /**
  * A {@link JQExpressionFactory} that takes precedence over the SDK's default
@@ -22,7 +23,7 @@ import net.thisptr.jackson.jq.Scope;
  */
 public class PrioritizedJQExpressionFactory extends JQExpressionFactory {
 
-    public PrioritizedJQExpressionFactory(Supplier<Scope> scopeSupplier) {
+    public PrioritizedJQExpressionFactory(Supplier<Environment<JsonNode>> scopeSupplier) {
         super(scopeSupplier);
     }
 

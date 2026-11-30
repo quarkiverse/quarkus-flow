@@ -5,9 +5,8 @@ import java.time.Duration;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
 import io.quarkus.devui.tests.DevUIJsonRPCTest;
+import tools.jackson.databind.JsonNode;
 
 public class FlowDevUITestBase extends DevUIJsonRPCTest {
 

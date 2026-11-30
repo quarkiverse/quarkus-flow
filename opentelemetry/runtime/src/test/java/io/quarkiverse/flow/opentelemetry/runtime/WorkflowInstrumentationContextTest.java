@@ -18,6 +18,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import cloud.openworkflow.sdk.impl.WorkflowInstanceData;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.lifecycle.EventType;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.StatusCode;
@@ -28,9 +31,6 @@ import io.opentelemetry.sdk.trace.SdkTracerProvider;
 import io.opentelemetry.sdk.trace.data.SpanData;
 import io.opentelemetry.sdk.trace.data.StatusData;
 import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
-import io.serverlessworkflow.impl.WorkflowInstanceData;
-import io.serverlessworkflow.impl.WorkflowStatus;
-import io.serverlessworkflow.impl.lifecycle.EventType;
 
 class WorkflowInstrumentationContextTest {
 

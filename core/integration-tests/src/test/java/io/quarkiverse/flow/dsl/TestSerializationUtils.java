@@ -1,7 +1,7 @@
 package io.quarkiverse.flow.dsl;
 
-import static io.serverlessworkflow.api.WorkflowReader.validation;
-import static io.serverlessworkflow.api.WorkflowWriter.writeWorkflow;
+import static cloud.openworkflow.sdk.api.WorkflowReader.validation;
+import static cloud.openworkflow.sdk.api.WorkflowWriter.writeWorkflow;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -10,8 +10,8 @@ import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.serverlessworkflow.api.WorkflowFormat;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.WorkflowFormat;
+import cloud.openworkflow.sdk.api.types.Workflow;
 
 class TestSerializationUtils {
 

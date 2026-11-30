@@ -13,8 +13,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.quarkiverse.flow.config.FlowGrpcConfig;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
 
 class GrpcChannelProviderPriorityOrderTest {
 

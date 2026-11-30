@@ -1,8 +1,8 @@
 package io.quarkiverse.flow.recorders;
 
-import io.serverlessworkflow.impl.ServicePriority;
-import io.serverlessworkflow.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.common.ServicePriority;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 
-public interface WorkflowApplicationBuilderCustomizer extends ServicePriority {
+public interface WorkflowApplicationBuilderCustomizer extends ServicePriority<WorkflowApplicationBuilderCustomizer> {
     void customize(WorkflowApplication.Builder builder);
 }

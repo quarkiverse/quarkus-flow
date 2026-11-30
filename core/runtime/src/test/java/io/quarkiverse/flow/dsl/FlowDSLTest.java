@@ -1,5 +1,6 @@
 package io.quarkiverse.flow.dsl;
 
+import static cloud.openworkflow.sdk.fluent.spec.dsl.DSL.use;
 import static io.quarkiverse.flow.dsl.FlowDSL.call;
 import static io.quarkiverse.flow.dsl.FlowDSL.consume;
 import static io.quarkiverse.flow.dsl.FlowDSL.emit;
@@ -12,7 +13,6 @@ import static io.quarkiverse.flow.dsl.FlowDSL.produced;
 import static io.quarkiverse.flow.dsl.FlowDSL.producedJson;
 import static io.quarkiverse.flow.dsl.FlowDSL.switchWhenOrElse;
 import static io.quarkiverse.flow.dsl.FlowDSL.toOne;
-import static io.serverlessworkflow.fluent.spec.dsl.DSL.use;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -27,21 +27,21 @@ import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.api.types.CallFunction;
+import cloud.openworkflow.sdk.api.types.CallGRPC;
+import cloud.openworkflow.sdk.api.types.CallHTTP;
+import cloud.openworkflow.sdk.api.types.EmitTask;
+import cloud.openworkflow.sdk.api.types.Export;
+import cloud.openworkflow.sdk.api.types.FlowDirectiveEnum;
+import cloud.openworkflow.sdk.api.types.RunTask;
+import cloud.openworkflow.sdk.api.types.RunWorkflow;
+import cloud.openworkflow.sdk.api.types.Task;
+import cloud.openworkflow.sdk.api.types.TaskItem;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.events.EventPublisher;
 import io.cloudevents.CloudEvent;
 import io.quarkiverse.flow.dsl.types.FilterFunction;
-import io.serverlessworkflow.api.types.CallFunction;
-import io.serverlessworkflow.api.types.CallGRPC;
-import io.serverlessworkflow.api.types.CallHTTP;
-import io.serverlessworkflow.api.types.EmitTask;
-import io.serverlessworkflow.api.types.Export;
-import io.serverlessworkflow.api.types.FlowDirectiveEnum;
-import io.serverlessworkflow.api.types.RunTask;
-import io.serverlessworkflow.api.types.RunWorkflow;
-import io.serverlessworkflow.api.types.Task;
-import io.serverlessworkflow.api.types.TaskItem;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.events.EventPublisher;
 
 /** Tests for Step chaining (exportAs/when) over function/emit/listen. */
 class FlowDSLTest {

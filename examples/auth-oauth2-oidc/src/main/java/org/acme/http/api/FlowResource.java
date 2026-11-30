@@ -7,7 +7,7 @@ import org.acme.http.workflows.oauth2.OpenAPIWithOAuth2Flow;
 import org.acme.http.workflows.oauth2.PasswordGrantTypeFlow;
 import org.acme.http.workflows.oauth2.TokenExchangeGrantTypeFlow;
 
-import io.serverlessworkflow.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;

@@ -6,9 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-import io.serverlessworkflow.api.types.OpenAPIArguments;
-import io.serverlessworkflow.fluent.spec.configurers.AuthenticationConfigurer;
-import io.serverlessworkflow.fluent.spec.spi.CallOpenAPITaskFluent;
+import cloud.openworkflow.sdk.api.types.OpenAPIArguments;
+import cloud.openworkflow.sdk.fluent.spec.configurers.AuthenticationConfigurer;
+import cloud.openworkflow.sdk.fluent.spec.spi.CallOpenAPITaskFluent;
 
 public class FuncCallOpenAPIStep extends Step<FuncCallOpenAPIStep, FuncCallOpenAPITaskBuilder> {
 

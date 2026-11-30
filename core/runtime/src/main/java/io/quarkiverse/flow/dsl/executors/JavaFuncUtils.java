@@ -2,10 +2,10 @@ package io.quarkiverse.flow.dsl.executors;
 
 import java.util.Optional;
 
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.serverlessworkflow.impl.WorkflowPredicate;
-import io.serverlessworkflow.impl.expressions.ExpressionDescriptor;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowPredicate;
+import cloud.openworkflow.sdk.impl.expressions.ExpressionDescriptor;
 
 public class JavaFuncUtils {
 

@@ -7,8 +7,8 @@ import jakarta.inject.Inject;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.WorkflowApplication;
 
 /**
  * Tests for {@link RuntimeWorkflowApplicationProvider}.

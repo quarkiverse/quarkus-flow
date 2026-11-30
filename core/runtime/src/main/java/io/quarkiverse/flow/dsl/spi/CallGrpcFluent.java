@@ -2,7 +2,7 @@ package io.quarkiverse.flow.dsl.spi;
 
 import java.util.function.Consumer;
 
-import io.serverlessworkflow.fluent.spec.TaskBaseBuilder;
+import cloud.openworkflow.sdk.fluent.spec.TaskBaseBuilder;
 
 public interface CallGrpcFluent<SELF extends TaskBaseBuilder<SELF>, LIST> {
 

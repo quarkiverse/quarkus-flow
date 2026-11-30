@@ -164,7 +164,7 @@ Create a workflow (extend `io.quarkiverse.flow.Flow`):
 ```java
 import jakarta.enterprise.context.ApplicationScoped;
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
 
 import static io.quarkiverse.flow.dsl.FlowDSL.*;

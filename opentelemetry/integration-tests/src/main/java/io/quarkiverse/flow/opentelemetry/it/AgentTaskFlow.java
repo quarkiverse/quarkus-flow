@@ -6,8 +6,8 @@ import static io.quarkiverse.flow.dsl.FlowWorkflowBuilder.workflow;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
 
 /**
  * A plain workflow with one Java DSL {@code agent(..)} task, typed as a GenAI {@code invoke_agent} operation, and one

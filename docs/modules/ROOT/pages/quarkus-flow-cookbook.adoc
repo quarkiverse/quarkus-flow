@@ -201,7 +201,7 @@ schedule:
   on:
     one:
       with:
-        type: io.serverlessworkflow.samples.events.trigger.v1
+        type: cloud.openworkflow.sdk.samples.events.trigger.v1
 do:
   - initialize:
       set:

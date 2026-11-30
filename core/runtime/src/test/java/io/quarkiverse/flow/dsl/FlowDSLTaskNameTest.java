@@ -17,12 +17,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.api.types.FlowDirectiveEnum;
+import cloud.openworkflow.sdk.api.types.SwitchCase;
+import cloud.openworkflow.sdk.api.types.TaskItem;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.dsl.configurers.FuncTaskConfigurer;
 import io.quarkiverse.flow.dsl.types.LoopFunction;
-import io.serverlessworkflow.api.types.FlowDirectiveEnum;
-import io.serverlessworkflow.api.types.SwitchCase;
-import io.serverlessworkflow.api.types.TaskItem;
-import io.serverlessworkflow.api.types.Workflow;
 
 @DisplayName("FlowDSL — named control-flow overloads")
 class FlowDSLTaskNameTest {

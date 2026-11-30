@@ -4,14 +4,14 @@ import java.time.Instant;
 
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-import io.serverlessworkflow.impl.WorkflowInstance;
-import io.serverlessworkflow.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 
 /**
  * Response payload returned by the workflow execution endpoints.
  * <p>
  * Besides the instance-level information, it carries the {@code workflowApplicationId} that identifies the
- * {@link io.serverlessworkflow.impl.WorkflowApplication} (i.e. the Runner instance) that started the workflow.
+ * {@link cloud.openworkflow.sdk.impl.WorkflowApplication} (i.e. the Runner instance) that started the workflow.
  * This allows clients and gateways to correlate an execution with the application that processed it.
  */
 @Schema(name = "ExecutionResponse", description = "Result of a workflow execution request")

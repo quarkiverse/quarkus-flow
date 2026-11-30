@@ -9,7 +9,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.serverlessworkflow.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 
 /**
  * In-memory implementation of WorkflowInstanceStore for dev mode.

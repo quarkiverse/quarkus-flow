@@ -4,11 +4,11 @@ import java.util.Map;
 
 import jakarta.annotation.PostConstruct;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 import io.quarkus.arc.Arc;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowInstance;
-import io.serverlessworkflow.impl.WorkflowModel;
 import io.smallrye.common.annotation.Identifier;
 import io.smallrye.mutiny.Uni;
 

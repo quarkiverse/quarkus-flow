@@ -11,9 +11,9 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import io.serverlessworkflow.api.types.Task;
-import io.serverlessworkflow.api.types.TaskItem;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.Task;
+import cloud.openworkflow.sdk.api.types.TaskItem;
+import cloud.openworkflow.sdk.api.types.Workflow;
 
 /**
  * Tests for the Event Filter DSL specification. Verifies that the fluent builder correctly wires

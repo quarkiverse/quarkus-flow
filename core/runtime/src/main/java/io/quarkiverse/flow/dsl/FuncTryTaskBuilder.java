@@ -2,9 +2,9 @@ package io.quarkiverse.flow.dsl;
 
 import java.util.function.Consumer;
 
+import cloud.openworkflow.sdk.fluent.spec.BaseTryTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.ConditionalTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.FuncTaskTransformations;
-import io.serverlessworkflow.fluent.spec.BaseTryTaskBuilder;
 
 public class FuncTryTaskBuilder
         extends BaseTryTaskBuilder<FuncTryTaskBuilder, FuncTaskItemListBuilder>

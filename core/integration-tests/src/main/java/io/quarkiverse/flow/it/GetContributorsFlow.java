@@ -7,8 +7,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
 
 @ApplicationScoped
 public class GetContributorsFlow extends Flow {

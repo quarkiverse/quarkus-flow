@@ -64,8 +64,8 @@
             <artifactId>java-semver</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-fluent-spec</artifactId>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-fluent-spec</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

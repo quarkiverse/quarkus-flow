@@ -12,9 +12,9 @@ import jakarta.inject.Inject;
 
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import io.quarkiverse.flow.durable.kube.MemberLeaseCoordinator;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.WorkflowApplication;
 
 @QuarkusTest
 public class WorkflowApplicationIdIT {

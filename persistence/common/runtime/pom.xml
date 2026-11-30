@@ -26,9 +26,9 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-persistence-api</artifactId>
-            <version>${io.serverlessworkflow.version}</version>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-persistence-api</artifactId>
+            <version>${cloud.openworkflow.version}</version>
         </dependency>
     </dependencies>
 

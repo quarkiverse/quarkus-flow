@@ -1,11 +1,10 @@
 package io.quarkiverse.flow.dsl.serialization.jackson;
 
-import java.io.IOException;
 import java.lang.invoke.SerializedLambda;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ser.BeanPropertyWriter;
 
 public class SerializedLambdaWriter extends BeanPropertyWriter {
 
@@ -16,16 +15,15 @@ public class SerializedLambdaWriter extends BeanPropertyWriter {
     }
 
     @Override
-    public void serializeAsField(Object bean, JsonGenerator gen, SerializerProvider prov)
-            throws IOException {
+    public void serializeAsProperty(Object bean, JsonGenerator g, SerializationContext ctxt) {
         SerializedLambda sl = (SerializedLambda) bean;
         int size = sl.getCapturedArgCount();
         if (size > 0) {
-            gen.writeArrayFieldStart(SerializedLambdaDeserializer.CAPTURED_ARGS);
+            g.writeArrayPropertyStart(SerializedLambdaDeserializer.CAPTURED_ARGS);
             for (int i = 0; i < size; i++) {
-                SerializationUtils.serializeObjectWithType(gen, sl.getCapturedArg(i));
+                SerializationUtils.serializeObjectWithType(g, sl.getCapturedArg(i));
             }
-            gen.writeEndArray();
+            g.writeEndArray();
         }
     }
 }

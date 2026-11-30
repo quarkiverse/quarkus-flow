@@ -4,8 +4,8 @@ import static io.quarkiverse.flow.persistence.test.durable.RecoveryWorkflow.WAIT
 
 import jakarta.enterprise.context.ApplicationScoped;
 
-import io.serverlessworkflow.impl.lifecycle.TaskCompletedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowExecutionListener;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskCompletedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
 
 @ApplicationScoped
 public class WaitDecisionCompletionListener implements WorkflowExecutionListener {

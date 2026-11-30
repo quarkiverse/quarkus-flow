@@ -5,17 +5,16 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.WorkflowContext;
+import cloud.openworkflow.sdk.impl.WorkflowValueResolver;
+import cloud.openworkflow.sdk.impl.auth.WorkflowAuthProvider;
 import io.quarkiverse.flow.oidc.registry.EndpointKey;
 import io.quarkiverse.flow.oidc.registry.OidcClientRegistry;
 import io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar;
 import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
 import io.quarkus.oidc.client.OidcClient;
 import io.quarkus.oidc.client.Tokens;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowContext;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.serverlessworkflow.impl.WorkflowValueResolver;
-import io.serverlessworkflow.impl.auth.AuthProvider;
 import io.smallrye.mutiny.Uni;
 
 /**
@@ -31,7 +30,7 @@ import io.smallrye.mutiny.Uni;
  * and passed as dynamic grant parameters. The negotiated {@code access_token} is returned and the SDK
  * attaches it as {@code Authorization: Bearer <token>} to the downstream call.
  */
-public final class OidcClientAuthProvider implements AuthProvider {
+public final class OidcClientAuthProvider implements WorkflowAuthProvider {
 
     private final OidcClientRegistry clientRegistry;
     private final OidcConfigResolver configResolver;
@@ -62,7 +61,7 @@ public final class OidcClientAuthProvider implements AuthProvider {
     }
 
     @Override
-    public CompletableFuture<String> content(WorkflowContext workflow, TaskContext task, WorkflowModel model, URI uri) {
+    public CompletableFuture<String> content(WorkflowContext workflow, TaskContext task, URI uri, String method) {
         Duration connectionTimeout = configResolver.resolveConnectionTimeout(
                 workflow.definition().id(), task.taskName(), authPolicyName);
 
@@ -72,10 +71,10 @@ public final class OidcClientAuthProvider implements AuthProvider {
                 workflow.definition().id(), task.taskName(), authPolicyName)
                 .map(clientRegistry::get)
                 .map(Uni.createFrom()::item)
-                .orElseGet(() -> configureOidcClientInRuntime(workflow, task, model, uri, connectionTimeout));
+                .orElseGet(() -> configureOidcClientInRuntime(workflow, task, uri, connectionTimeout));
 
         // Resolve dynamic grant parameters (for token exchange)
-        final Map<String, String> dynamicParams = paramsResolver.apply(workflow, task, model);
+        final Map<String, String> dynamicParams = paramsResolver.apply(workflow, task);
         return clientUni
                 .onItem().transformToUni(client -> {
                     final Uni<Tokens> tokens = dynamicParams.isEmpty()
@@ -87,10 +86,10 @@ public final class OidcClientAuthProvider implements AuthProvider {
                 .thenApply(Tokens::getAccessToken);
     }
 
-    private Uni<OidcClient> configureOidcClientInRuntime(WorkflowContext workflow, TaskContext task, WorkflowModel model,
+    private Uni<OidcClient> configureOidcClientInRuntime(WorkflowContext workflow, TaskContext task,
             URI uri, Duration connectionTimeout) {
         final Uni<OidcClient> clientUni;
-        final EndpointKey endpointKey = endPointKeyResolver.apply(workflow, task, model);
+        final EndpointKey endpointKey = endPointKeyResolver.apply(workflow, task);
         OidcClient cachedClient = clientRegistry.getByEndpoint(endpointKey);
         clientUni = cachedClient != null
                 ? Uni.createFrom().item(cachedClient)

@@ -14,7 +14,7 @@ import jakarta.ws.rs.core.MediaType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import io.serverlessworkflow.api.WorkflowFormat;
+import cloud.openworkflow.sdk.api.WorkflowFormat;
 
 @DisplayName("WorkflowFormatUtils Tests")
 class WorkflowFormatUtilsTest {

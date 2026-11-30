@@ -1,20 +1,5 @@
 package io.quarkiverse.flow.structuredlogging;
 
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_CANCELLED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_COMPLETED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_FAULTED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_RESUMED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_STARTED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_STATUS_CHANGED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_SUSPENDED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_CANCELLED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_COMPLETED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_FAULTED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_RESUMED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_RETRIED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_STARTED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_SUSPENDED;
-
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
@@ -22,30 +7,30 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
+import cloud.openworkflow.sdk.impl.LifecycleEvents;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionData;
+import cloud.openworkflow.sdk.impl.WorkflowError;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskCancelledEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskCompletedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskFailedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskResumedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskRetriedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskStartedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskSuspendedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCancelledEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCompletedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowFailedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowResumedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowStartedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowStatusEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowSuspendedEvent;
 import io.quarkiverse.flow.config.FlowStructuredLoggingConfig;
 import io.quarkiverse.flow.config.TimestampFormat;
-import io.serverlessworkflow.impl.WorkflowDefinitionData;
-import io.serverlessworkflow.impl.WorkflowError;
-import io.serverlessworkflow.impl.WorkflowStatus;
-import io.serverlessworkflow.impl.lifecycle.TaskCancelledEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskCompletedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskFailedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskResumedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskRetriedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskStartedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskSuspendedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowCancelledEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowCompletedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowFailedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowResumedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowStartedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowStatusEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowSuspendedEvent;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Formats workflow lifecycle events as structured JSON logs.
@@ -110,7 +95,7 @@ public class EventFormatter {
     // Workflow Instance Events
 
     public String formatWorkflowStarted(WorkflowStartedEvent event) {
-        Map<String, Object> json = baseWorkflowEvent(WORKFLOW_INSTANCE_STARTED, event);
+        Map<String, Object> json = baseWorkflowEvent(LifecycleEvents.WORKFLOW_STARTED, event);
         WorkflowDefinitionData definition = event.workflowContext().definition();
 
         json.put(FIELD_WORKFLOW_NAMESPACE, definition.workflow().getDocument().getNamespace());
@@ -128,7 +113,7 @@ public class EventFormatter {
     }
 
     public String formatWorkflowCompleted(WorkflowCompletedEvent event) {
-        Map<String, Object> json = baseWorkflowEvent(WORKFLOW_INSTANCE_COMPLETED, event);
+        Map<String, Object> json = baseWorkflowEvent(LifecycleEvents.WORKFLOW_COMPLETED, event);
         json.put(FIELD_STATUS, WorkflowStatus.COMPLETED.name());
         json.put(FIELD_END_TIME, formatTimestamp(event.eventDate()));
 
@@ -139,7 +124,7 @@ public class EventFormatter {
     }
 
     public String formatWorkflowFailed(WorkflowFailedEvent event) {
-        Map<String, Object> json = baseWorkflowEvent(WORKFLOW_INSTANCE_FAULTED, event);
+        Map<String, Object> json = baseWorkflowEvent(LifecycleEvents.WORKFLOW_FAULTED, event);
         json.put(FIELD_STATUS, WorkflowStatus.FAULTED.name());
         json.put(FIELD_END_TIME, formatTimestamp(event.eventDate()));
 
@@ -153,26 +138,26 @@ public class EventFormatter {
     }
 
     public String formatWorkflowCancelled(WorkflowCancelledEvent event) {
-        Map<String, Object> json = baseWorkflowEvent(WORKFLOW_INSTANCE_CANCELLED, event);
+        Map<String, Object> json = baseWorkflowEvent(LifecycleEvents.WORKFLOW_CANCELLED, event);
         json.put(FIELD_STATUS, WorkflowStatus.CANCELLED.name());
         json.put(FIELD_END_TIME, formatTimestamp(event.eventDate()));
         return toJson(json);
     }
 
     public String formatWorkflowSuspended(WorkflowSuspendedEvent event) {
-        Map<String, Object> json = baseWorkflowEvent(WORKFLOW_INSTANCE_SUSPENDED, event);
+        Map<String, Object> json = baseWorkflowEvent(LifecycleEvents.WORKFLOW_SUSPENDED, event);
         json.put(FIELD_STATUS, WorkflowStatus.SUSPENDED.name());
         return toJson(json);
     }
 
     public String formatWorkflowResumed(WorkflowResumedEvent event) {
-        Map<String, Object> json = baseWorkflowEvent(WORKFLOW_INSTANCE_RESUMED, event);
+        Map<String, Object> json = baseWorkflowEvent(LifecycleEvents.WORKFLOW_RESUMED, event);
         json.put(FIELD_STATUS, WorkflowStatus.RUNNING.name());
         return toJson(json);
     }
 
     public String formatWorkflowStatusChanged(WorkflowStatusEvent event) {
-        Map<String, Object> json = baseWorkflowEvent(WORKFLOW_INSTANCE_STATUS_CHANGED, event);
+        Map<String, Object> json = baseWorkflowEvent(LifecycleEvents.WORKFLOW_STATUS_CHANGED, event);
         json.put(FIELD_STATUS, event.workflowContext().instanceData().status().name());
         json.put(FIELD_LAST_UPDATE_TIME, formatTimestamp(event.eventDate()));
         return toJson(json);
@@ -181,7 +166,7 @@ public class EventFormatter {
     // Task Events
 
     public String formatTaskStarted(TaskStartedEvent event) {
-        Map<String, Object> json = baseTaskEvent(WORKFLOW_TASK_STARTED, event);
+        Map<String, Object> json = baseTaskEvent(LifecycleEvents.TASK_STARTED, event);
         json.put(FIELD_STATUS, TASK_STATUS_RUNNING);
         json.put(FIELD_START_TIME, formatTimestamp(event.eventDate()));
 
@@ -194,7 +179,7 @@ public class EventFormatter {
     }
 
     public String formatTaskCompleted(TaskCompletedEvent event) {
-        Map<String, Object> json = baseTaskEvent(WORKFLOW_TASK_COMPLETED, event);
+        Map<String, Object> json = baseTaskEvent(LifecycleEvents.TASK_COMPLETED, event);
         json.put(FIELD_STATUS, TASK_STATUS_COMPLETED);
         json.put(FIELD_END_TIME, formatTimestamp(event.eventDate()));
 
@@ -207,7 +192,7 @@ public class EventFormatter {
     }
 
     public String formatTaskFailed(TaskFailedEvent event) {
-        Map<String, Object> json = baseTaskEvent(WORKFLOW_TASK_FAULTED, event);
+        Map<String, Object> json = baseTaskEvent(LifecycleEvents.TASK_FAULTED, event);
         json.put(FIELD_STATUS, TASK_STATUS_FAILED);
         json.put(FIELD_END_TIME, formatTimestamp(event.eventDate()));
 
@@ -223,26 +208,26 @@ public class EventFormatter {
     }
 
     public String formatTaskCancelled(TaskCancelledEvent event) {
-        Map<String, Object> json = baseTaskEvent(WORKFLOW_TASK_CANCELLED, event);
+        Map<String, Object> json = baseTaskEvent(LifecycleEvents.TASK_CANCELLED, event);
         json.put(FIELD_STATUS, TASK_STATUS_CANCELLED);
         json.put(FIELD_END_TIME, formatTimestamp(event.eventDate()));
         return toJson(json);
     }
 
     public String formatTaskSuspended(TaskSuspendedEvent event) {
-        Map<String, Object> json = baseTaskEvent(WORKFLOW_TASK_SUSPENDED, event);
+        Map<String, Object> json = baseTaskEvent(LifecycleEvents.TASK_SUSPENDED, event);
         json.put(FIELD_STATUS, TASK_STATUS_SUSPENDED);
         return toJson(json);
     }
 
     public String formatTaskResumed(TaskResumedEvent event) {
-        Map<String, Object> json = baseTaskEvent(WORKFLOW_TASK_RESUMED, event);
+        Map<String, Object> json = baseTaskEvent(LifecycleEvents.TASK_RESUMED, event);
         json.put(FIELD_STATUS, TASK_STATUS_RUNNING);
         return toJson(json);
     }
 
     public String formatTaskRetried(TaskRetriedEvent event) {
-        Map<String, Object> json = baseTaskEvent(WORKFLOW_TASK_RETRIED, event);
+        Map<String, Object> json = baseTaskEvent(LifecycleEvents.TASK_RETRIED, event);
         // Note: retry count not available in event, would need to track separately
         return toJson(json);
     }
@@ -252,7 +237,7 @@ public class EventFormatter {
     private Map<String, Object> baseWorkflowEvent(String filterKey, WorkflowEvent event) {
         Map<String, Object> json = new HashMap<>();
         // Use official CloudEvent type from Open Workflow specification
-        json.put(FIELD_EVENT_TYPE, StructuredLoggingEventTypes.toCloudEventType(filterKey));
+        json.put(FIELD_EVENT_TYPE, filterKey);
         json.put(FIELD_TIMESTAMP, formatTimestamp(event.eventDate()));
         json.put(FIELD_INSTANCE_ID, event.workflowContext().instanceData().id());
         json.put(FIELD_WORKFLOW_APPLICATION_ID, event.workflowContext().definition().application().id());
@@ -310,7 +295,7 @@ public class EventFormatter {
                 // Truncate
                 return truncatePayload(json, size);
             }
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             // Fallback to toString if serialization fails
             String str = payload.toString();
             if (str.length() > config.payloadMaxSize()) {
@@ -350,7 +335,7 @@ public class EventFormatter {
     private String toJson(Map<String, Object> map) {
         try {
             return objectMapper.writeValueAsString(map);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             // Fallback to simple string representation
             return "{\"error\":\"Failed to serialize event: " + e.getMessage() + "\"}";
         }

@@ -13,9 +13,9 @@ import org.jboss.shrinkwrap.api.spec.JavaArchive;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionCompletableListener;
 import io.quarkus.test.QuarkusExtensionTest;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.lifecycle.WorkflowExecutionCompletableListener;
 
 public class CustomListenerTest {
 

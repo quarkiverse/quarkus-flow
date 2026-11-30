@@ -1,7 +1,26 @@
 package io.quarkiverse.flow.deployment;
 
-import org.jboss.jandex.ClassInfo;
-
+import cloud.openworkflow.sdk.http.URITemplateResolver;
+import cloud.openworkflow.sdk.impl.AuthorizationDescriptor;
+import cloud.openworkflow.sdk.impl.WorkflowModelFactory;
+import cloud.openworkflow.sdk.impl.additional.NamedWorkflowAdditionalObject;
+import cloud.openworkflow.sdk.impl.auth.JWTConverter;
+import cloud.openworkflow.sdk.impl.events.CloudEventPredicateFactory;
+import cloud.openworkflow.sdk.impl.events.EventConsumer;
+import cloud.openworkflow.sdk.impl.events.EventPublisher;
+import cloud.openworkflow.sdk.impl.executors.CallableTaskBuilder;
+import cloud.openworkflow.sdk.impl.executors.CallableTaskProxyBuilder;
+import cloud.openworkflow.sdk.impl.executors.RunnableTaskBuilder;
+import cloud.openworkflow.sdk.impl.executors.TaskExecutorFactory;
+import cloud.openworkflow.sdk.impl.expressions.DateTimeDescriptor;
+import cloud.openworkflow.sdk.impl.expressions.ExpressionDescriptor;
+import cloud.openworkflow.sdk.impl.expressions.ExpressionFactory;
+import cloud.openworkflow.sdk.impl.expressions.RuntimeDescriptor;
+import cloud.openworkflow.sdk.impl.expressions.TaskDescriptor;
+import cloud.openworkflow.sdk.impl.expressions.WorkflowDescriptor;
+import cloud.openworkflow.sdk.impl.http.WorkflowHttpTransportFactory;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
+import cloud.openworkflow.sdk.impl.schema.SchemaValidatorFactory;
 import io.quarkiverse.flow.Flowable;
 import io.quarkiverse.flow.dsl.executors.DataTypeConverter;
 import io.quarkiverse.flow.internal.FlowAgentInvocationListener;
@@ -9,31 +28,12 @@ import io.quarkiverse.flow.internal.FlowContextPropagator;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
-import io.quarkus.deployment.builditem.nativeimage.LambdaCapturingTypeBuildItem;
+import io.quarkus.deployment.builditem.GeneratedResourceBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.RuntimeInitializedClassBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ServiceProviderBuildItem;
-import io.serverlessworkflow.impl.AuthorizationDescriptor;
-import io.serverlessworkflow.impl.WorkflowModelFactory;
-import io.serverlessworkflow.impl.additional.NamedWorkflowAdditionalObject;
-import io.serverlessworkflow.impl.auth.JWTConverter;
-import io.serverlessworkflow.impl.events.CloudEventPredicateFactory;
-import io.serverlessworkflow.impl.events.EventConsumer;
-import io.serverlessworkflow.impl.events.EventPublisher;
-import io.serverlessworkflow.impl.executors.CallableTaskBuilder;
-import io.serverlessworkflow.impl.executors.CallableTaskProxyBuilder;
-import io.serverlessworkflow.impl.executors.RunnableTaskBuilder;
-import io.serverlessworkflow.impl.executors.TaskExecutorFactory;
-import io.serverlessworkflow.impl.executors.http.HttpRequestDecorator;
-import io.serverlessworkflow.impl.expressions.DateTimeDescriptor;
-import io.serverlessworkflow.impl.expressions.ExpressionDescriptor;
-import io.serverlessworkflow.impl.expressions.ExpressionFactory;
-import io.serverlessworkflow.impl.expressions.RuntimeDescriptor;
-import io.serverlessworkflow.impl.expressions.TaskDescriptor;
-import io.serverlessworkflow.impl.expressions.WorkflowDescriptor;
-import io.serverlessworkflow.impl.lifecycle.WorkflowExecutionListener;
-import io.serverlessworkflow.impl.resources.URITemplateResolver;
-import io.serverlessworkflow.impl.schema.SchemaValidatorFactory;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
 
 final class FlowNativeProcessor {
 
@@ -48,7 +48,6 @@ final class FlowNativeProcessor {
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(EventPublisher.class.getName()));
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(WorkflowExecutionListener.class.getName()));
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(WorkflowModelFactory.class.getName()));
-        sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(HttpRequestDecorator.class.getName()));
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(JWTConverter.class.getName()));
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(DataTypeConverter.class.getName()));
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(CallableTaskBuilder.class.getName()));
@@ -60,19 +59,30 @@ final class FlowNativeProcessor {
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(FlowContextPropagator.class.getName()));
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(FlowAgentInvocationListener.class.getName()));
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(SchemaValidatorFactory.class.getName()));
+        sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(WorkflowHttpTransportFactory.class.getName()));
     }
 
     @BuildStep
     void runtimeInitialization(BuildProducer<RuntimeInitializedClassBuildItem> rt) {
         rt.produce(new RuntimeInitializedClassBuildItem(
-                "io.serverlessworkflow.impl.executors.openapi.jackson.JacksonUnifiedOpenAPIReaderFactory$JacksonUnifiedOpenAPIReaderHolder"));
+                "cloud.openworkflow.sdk.impl.executors.openapi.jackson.JacksonUnifiedOpenAPIReaderFactory$JacksonUnifiedOpenAPIReaderHolder"));
     }
 
     @BuildStep
-    void registerSerializableFunctions(CombinedIndexBuildItem indexedClasses,
-            BuildProducer<LambdaCapturingTypeBuildItem> producer) {
-        indexedClasses.getIndex().getAllKnownImplementations(Flowable.class).stream().map(ClassInfo::toString)
-                .map(LambdaCapturingTypeBuildItem::new).forEach(producer::produce);
+    void registerLambdaCapturingTypes(CombinedIndexBuildItem indexedClasses,
+            BuildProducer<GeneratedResourceBuildItem> generatedResources) {
+        ObjectMapper mapper = new ObjectMapper();
+        ArrayNode node = mapper.createArrayNode();
+        indexedClasses.getIndex()
+                .getAllKnownImplementations(Flowable.class)
+                .forEach(ci -> node
+                        .add(mapper.createObjectNode().put("type", ci.name().toString()).put("lambdaCapturingType", true)));
+
+        if (!node.isEmpty()) {
+            generatedResources.produce(new GeneratedResourceBuildItem(
+                    "META-INF/native-image/io.quarkiverse.flow/quarkus-flow/reachability-metadata.json",
+                    mapper.writeValueAsBytes(node)));
+        }
     }
 
     @BuildStep
@@ -96,11 +106,9 @@ final class FlowNativeProcessor {
                 "org.hibernate.validator.internal.constraintvalidators.bv.size.SizeValidatorForMap",
                 "org.hibernate.validator.internal.constraintvalidators.bv.number.bound.decimal.DecimalMaxValidatorForInteger",
                 "org.hibernate.validator.internal.constraintvalidators.bv.number.bound.decimal.DecimalMinValidatorForInteger")
-                .queryConstructors(true)
                 .constructors(true)
                 .methods(true)
                 .fields(true)
-                .classes()
                 .build();
     }
 
@@ -118,11 +126,9 @@ final class FlowNativeProcessor {
                 DateTimeDescriptor.Epoch.class,
                 ExpressionDescriptor.class,
                 AuthorizationDescriptor.class)
-                .queryConstructors(true)
                 .constructors(true)
                 .methods(true)
                 .fields(true)
-                .classes()
                 .build();
     }
 }

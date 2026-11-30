@@ -17,13 +17,13 @@ import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers;
 import io.quarkiverse.flow.internal.WorkflowApplicationReadyEvent;
 import io.quarkus.arc.Unremovable;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
-import io.serverlessworkflow.impl.WorkflowInstance;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceHandlers;
 
 @ApplicationScoped
 @Unremovable

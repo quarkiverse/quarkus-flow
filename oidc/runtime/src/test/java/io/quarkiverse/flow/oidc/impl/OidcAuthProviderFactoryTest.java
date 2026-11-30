@@ -12,27 +12,27 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.api.types.AuthenticationPolicyUnion;
+import cloud.openworkflow.sdk.api.types.EndpointConfiguration;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationDataClient;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationPropertiesEndpoints;
+import cloud.openworkflow.sdk.api.types.OAuth2ConnectAuthenticationProperties;
+import cloud.openworkflow.sdk.api.types.ReferenceableAuthenticationPolicy;
+import cloud.openworkflow.sdk.api.types.UriTemplate;
+import cloud.openworkflow.sdk.api.types.Use;
+import cloud.openworkflow.sdk.api.types.UseAuthentications;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.auth.WorkflowAuthProvider;
 import io.quarkiverse.flow.oidc.FlowOidcConfig;
 import io.quarkiverse.flow.oidc.registry.EndpointKey;
 import io.quarkiverse.flow.oidc.registry.OidcClientRegistry;
 import io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar;
 import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
 import io.quarkus.oidc.client.OidcClient;
-import io.serverlessworkflow.api.types.AuthenticationPolicyUnion;
-import io.serverlessworkflow.api.types.EndpointConfiguration;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationData;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationDataClient;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationPropertiesEndpoints;
-import io.serverlessworkflow.api.types.OAuth2ConnectAuthenticationProperties;
-import io.serverlessworkflow.api.types.ReferenceableAuthenticationPolicy;
-import io.serverlessworkflow.api.types.UriTemplate;
-import io.serverlessworkflow.api.types.Use;
-import io.serverlessworkflow.api.types.UseAuthentications;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
-import io.serverlessworkflow.impl.auth.AuthProvider;
 
 class OidcAuthProviderFactoryTest {
 
@@ -74,7 +74,7 @@ class OidcAuthProviderFactoryTest {
         when(mockRegistry.getByEndpoint(any(EndpointKey.class))).thenReturn(mockClient);
 
         // When
-        Optional<AuthProvider> result = factory.getAuth(mockDefinition, endpoint);
+        Optional<WorkflowAuthProvider> result = factory.authFromEndpoint(mockDefinition, endpoint);
 
         // Then
         assertThat(result).isPresent();
@@ -91,7 +91,7 @@ class OidcAuthProviderFactoryTest {
         when(mockRegistry.getByEndpoint(any(EndpointKey.class))).thenReturn(null);
 
         // When
-        Optional<AuthProvider> result = factory.getAuth(mockDefinition, endpoint);
+        Optional<WorkflowAuthProvider> result = factory.authFromEndpoint(mockDefinition, endpoint);
 
         // Then: Returns OidcClientAuthProvider (lazy registration will happen at runtime)
         assertThat(result).isPresent();
@@ -102,7 +102,7 @@ class OidcAuthProviderFactoryTest {
     @DisplayName("getAuth(EndpointConfiguration) - null endpoint delegates to SDK")
     void getAuth_null_endpoint_delegates() {
         // When
-        Optional<AuthProvider> result = factory.getAuth(mockDefinition, null);
+        Optional<WorkflowAuthProvider> result = factory.authFromEndpoint(mockDefinition, null);
 
         // Then
         assertThat(result).isEmpty();
@@ -115,7 +115,7 @@ class OidcAuthProviderFactoryTest {
         EndpointConfiguration endpoint = mockEndpointWithBasicAuth();
 
         // When
-        Optional<AuthProvider> result = factory.getAuth(mockDefinition, endpoint);
+        Optional<WorkflowAuthProvider> result = factory.authFromEndpoint(mockDefinition, endpoint);
 
         // Then: Should delegate to SDK (we don't handle basic auth)
         assertThat(result).isEmpty();
@@ -135,7 +135,7 @@ class OidcAuthProviderFactoryTest {
         when(mockRegistry.getByEndpoint(any(EndpointKey.class))).thenReturn(mockClient);
 
         // When
-        Optional<AuthProvider> result = factory.getAuth(mockDefinition, authRef, "GET");
+        Optional<WorkflowAuthProvider> result = factory.authFromPolicy(mockDefinition, authRef);
 
         // Then
         assertThat(result).isPresent();
@@ -155,7 +155,7 @@ class OidcAuthProviderFactoryTest {
         when(mockRegistry.getByEndpoint(any(EndpointKey.class))).thenReturn(null);
 
         // When
-        Optional<AuthProvider> result = factory.getAuth(mockDefinition, authRef, "GET");
+        Optional<WorkflowAuthProvider> result = factory.authFromPolicy(mockDefinition, authRef);
 
         // Then: Returns OidcClientAuthProvider (lazy registration will happen at runtime)
         assertThat(result).isPresent();
@@ -166,7 +166,7 @@ class OidcAuthProviderFactoryTest {
     @DisplayName("getAuth(ReferenceableAuthenticationPolicy) - null auth returns empty")
     void getAuth_null_auth_returns_empty() {
         // When
-        Optional<AuthProvider> result = factory.getAuth(mockDefinition, null, "GET");
+        Optional<WorkflowAuthProvider> result = factory.authFromPolicy(mockDefinition, null);
 
         // Then
         assertThat(result).isEmpty();
@@ -186,7 +186,7 @@ class OidcAuthProviderFactoryTest {
         when(basicAuth.getAuthenticationPolicyReference()).thenReturn(null);
 
         // When
-        Optional<AuthProvider> result = factory.getAuth(mockDefinition, basicAuth, "POST");
+        Optional<WorkflowAuthProvider> result = factory.authFromPolicy(mockDefinition, basicAuth);
 
         // Then: Should not throw NPE, returns empty (delegates to SDK)
         assertThat(result).isEmpty();
@@ -203,7 +203,7 @@ class OidcAuthProviderFactoryTest {
         when(mockRegistry.getByEndpoint(any(EndpointKey.class))).thenReturn(mockClient);
 
         // When
-        Optional<AuthProvider> result = factory.getAuth(mockDefinition, inlineAuth, "POST");
+        Optional<WorkflowAuthProvider> result = factory.authFromPolicy(mockDefinition, inlineAuth);
 
         // Then
         assertThat(result).isPresent();
@@ -249,8 +249,8 @@ class OidcAuthProviderFactoryTest {
         AuthenticationPolicyUnion policyUnion = mock(AuthenticationPolicyUnion.class);
 
         // Mock OAuth2 policy structure
-        var oauth2Policy = mock(io.serverlessworkflow.api.types.OAuth2AuthenticationPolicy.class);
-        var oauth2Config = mock(io.serverlessworkflow.api.types.OAuth2AuthenticationPolicyConfiguration.class);
+        var oauth2Policy = mock(cloud.openworkflow.sdk.api.types.OAuth2AuthenticationPolicy.class);
+        var oauth2Config = mock(cloud.openworkflow.sdk.api.types.OAuth2AuthenticationPolicyConfiguration.class);
         OAuth2ConnectAuthenticationProperties oauth2Props = mockOAuth2Properties();
 
         when(oauth2Config.getOAuth2ConnectAuthenticationProperties()).thenReturn(oauth2Props);
@@ -296,7 +296,7 @@ class OidcAuthProviderFactoryTest {
 
     private ReferenceableAuthenticationPolicy mockAuthReference(String authName) {
         ReferenceableAuthenticationPolicy auth = mock(ReferenceableAuthenticationPolicy.class);
-        var reference = mock(io.serverlessworkflow.api.types.AuthenticationPolicyReference.class);
+        var reference = mock(cloud.openworkflow.sdk.api.types.AuthenticationPolicyReference.class);
 
         when(reference.getUse()).thenReturn(authName);
         when(auth.getAuthenticationPolicyReference()).thenReturn(reference);

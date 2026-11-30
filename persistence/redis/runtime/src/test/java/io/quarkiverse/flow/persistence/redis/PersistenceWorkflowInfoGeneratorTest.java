@@ -14,13 +14,13 @@ import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowBufferFactory;
+import cloud.openworkflow.sdk.impl.persistence.hashing.HashFactory;
 import io.quarkus.redis.datasource.hash.HashCommands;
 import io.quarkus.redis.datasource.keys.KeyCommands;
 import io.quarkus.redis.datasource.keys.KeyScanCursor;
 import io.quarkus.redis.datasource.set.SetCommands;
 import io.quarkus.redis.datasource.value.ValueCommands;
-import io.serverlessworkflow.impl.marshaller.WorkflowBufferFactory;
-import io.serverlessworkflow.impl.persistence.hashing.HashFactory;
 
 class PersistenceWorkflowInfoGeneratorTest {
 

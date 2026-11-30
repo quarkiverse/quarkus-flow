@@ -10,14 +10,14 @@ import java.io.IOException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.api.types.CallFunction;
+import cloud.openworkflow.sdk.api.types.TaskBase;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.dsl.executors.JavaCallFunctionBuilder;
 import io.quarkiverse.flow.dsl.executors.JavaFilterFunctionCallExecutor;
 import io.quarkiverse.flow.dsl.types.AgentFunction;
 import io.quarkiverse.flow.dsl.types.CallJava;
 import io.quarkiverse.flow.dsl.types.UniqueIdBiFunction;
-import io.serverlessworkflow.api.types.CallFunction;
-import io.serverlessworkflow.api.types.TaskBase;
-import io.serverlessworkflow.api.types.Workflow;
 
 /**
  * Verifies that {@code agent(..)} tasks hold an {@link AgentFunction}, which is what makes them recognizable as agent

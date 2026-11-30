@@ -4,12 +4,11 @@ import static io.quarkiverse.flow.dsl.FlowDSL.emit;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-
-import io.cloudevents.jackson.JsonCloudEventData;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import io.cloudevents.jackson3.JsonCloudEventData;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import io.serverlessworkflow.api.types.Workflow;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 @ApplicationScoped
 public class EmitWorkflow extends Flow {

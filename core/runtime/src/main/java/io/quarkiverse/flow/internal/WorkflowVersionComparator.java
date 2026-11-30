@@ -6,8 +6,8 @@ import java.util.Map;
 import com.github.zafarkhaja.semver.ParseException;
 import com.github.zafarkhaja.semver.Version;
 
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 
 public class WorkflowVersionComparator implements Comparator<Map.Entry<WorkflowDefinitionId, WorkflowDefinition>> {
 

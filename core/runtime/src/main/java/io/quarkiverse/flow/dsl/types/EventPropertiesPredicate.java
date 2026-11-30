@@ -3,7 +3,7 @@ package io.quarkiverse.flow.dsl.types;
 import java.util.Objects;
 import java.util.function.Predicate;
 
-import io.serverlessworkflow.api.types.EventProperties;
+import cloud.openworkflow.sdk.api.types.EventProperties;
 
 public class EventPropertiesPredicate extends EventProperties {
 

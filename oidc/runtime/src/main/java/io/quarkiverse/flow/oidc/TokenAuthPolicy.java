@@ -4,12 +4,12 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.Optional;
 
+import cloud.openworkflow.sdk.api.types.AuthenticationPolicyUnion;
+import cloud.openworkflow.sdk.api.types.EndpointConfiguration;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData;
+import cloud.openworkflow.sdk.api.types.OAuth2ConnectAuthenticationProperties;
 import io.quarkiverse.flow.oidc.registry.EndpointKey;
 import io.quarkiverse.flow.oidc.registry.OidcClientRegistry;
-import io.serverlessworkflow.api.types.AuthenticationPolicyUnion;
-import io.serverlessworkflow.api.types.EndpointConfiguration;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationData;
-import io.serverlessworkflow.api.types.OAuth2ConnectAuthenticationProperties;
 
 /**
  * Token-based authentication policy (OAuth2 or OIDC) extracted from a workflow.

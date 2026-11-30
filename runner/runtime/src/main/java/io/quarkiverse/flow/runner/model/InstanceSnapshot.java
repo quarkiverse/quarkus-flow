@@ -2,9 +2,9 @@ package io.quarkiverse.flow.runner.model;
 
 import java.time.Instant;
 
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
-import io.serverlessworkflow.impl.WorkflowInstance;
-import io.serverlessworkflow.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 
 /**
  * An immutable snapshot of an in-memory workflow instance.

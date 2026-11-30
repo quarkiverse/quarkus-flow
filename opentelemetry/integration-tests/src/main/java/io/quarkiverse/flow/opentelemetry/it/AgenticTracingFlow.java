@@ -6,9 +6,9 @@ import static io.quarkiverse.flow.dsl.FlowWorkflowBuilder.workflow;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.opentelemetry.api.trace.Span;
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
 
 /**
  * One task that invokes an agentic system, recording the span that is current inside the task body.

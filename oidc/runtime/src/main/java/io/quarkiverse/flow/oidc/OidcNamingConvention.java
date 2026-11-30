@@ -2,10 +2,10 @@ package io.quarkiverse.flow.oidc;
 
 import java.util.Objects;
 
+import cloud.openworkflow.sdk.api.types.TaskItem;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.quarkiverse.flow.config.ClientNamingConvention;
-import io.serverlessworkflow.api.types.TaskItem;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
 
 /**
  * OIDC-specific naming conventions that delegate to {@link ClientNamingConvention}.

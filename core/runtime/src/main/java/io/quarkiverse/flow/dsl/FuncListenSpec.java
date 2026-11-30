@@ -2,9 +2,9 @@ package io.quarkiverse.flow.dsl;
 
 import java.util.Collection;
 
+import cloud.openworkflow.sdk.api.types.ListenTaskConfiguration;
 import io.quarkiverse.flow.dsl.configurers.FuncListenConfigurer;
 import io.quarkiverse.flow.dsl.types.SerializableFunction;
-import io.serverlessworkflow.api.types.ListenTaskConfiguration;
 
 /**
  * Fluent spec for configuring a {@code listen} task. Supports {@link #first()} and

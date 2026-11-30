@@ -6,10 +6,10 @@ import java.util.concurrent.CompletableFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.serverlessworkflow.impl.TaskContextData;
-import io.serverlessworkflow.impl.WorkflowContextData;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceWriter;
+import cloud.openworkflow.sdk.impl.TaskContextData;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceWriter;
 
 /**
  * Wrapper around {@link PersistenceInstanceWriter} that filters out excluded workflows from persistence.

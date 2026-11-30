@@ -1,8 +1,8 @@
 package org.acme.http.workflows.oauth2;
 
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationData;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
 import io.quarkiverse.flow.dsl.FlowDSL;
 import jakarta.enterprise.context.ApplicationScoped;

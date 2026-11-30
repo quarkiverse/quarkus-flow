@@ -8,9 +8,9 @@ import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.io.UncheckedIOException;
 
-import io.serverlessworkflow.impl.marshaller.CustomObjectMarshaller;
-import io.serverlessworkflow.impl.marshaller.WorkflowInputBuffer;
-import io.serverlessworkflow.impl.marshaller.WorkflowOutputBuffer;
+import cloud.openworkflow.sdk.impl.marshaller.CustomObjectMarshaller;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowInputBuffer;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowOutputBuffer;
 
 public class SerializableObjectMarshaller implements CustomObjectMarshaller<Serializable> {
 

@@ -1,17 +1,13 @@
 package io.quarkiverse.flow.dsl.serialization.jackson;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
-
-import io.serverlessworkflow.api.types.OutputAs;
-import io.serverlessworkflow.api.types.jackson.OutputAsSerializer;
+import cloud.openworkflow.sdk.api.types.OutputAs;
+import cloud.openworkflow.sdk.api.types.jackson.OutputAsSerializer;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
 
 public class FuncOutputAsSerializer extends OutputAsSerializer {
 
-    public void serialize(OutputAs value, JsonGenerator gen, SerializerProvider serializers)
-            throws IOException {
+    public void serialize(OutputAs value, JsonGenerator gen, SerializationContext serializers) {
         if (SerializationUtils.isFilterSerializable(value.getObject())) {
             SerializationUtils.serializeObjectWithType(gen, value.getObject());
         } else {

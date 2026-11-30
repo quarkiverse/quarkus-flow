@@ -71,7 +71,7 @@ public interface FlowDefinitionsConfig {
 
     /**
      * Naming strategy to be used when generating {@link Identifier#value()} for {@link io.quarkiverse.flow.Flow} and
-     * {@link io.serverlessworkflow.impl.WorkflowDefinition} beans generated from YAML/JSON DSL.
+     * {@link cloud.openworkflow.sdk.impl.WorkflowDefinition} beans generated from YAML/JSON DSL.
      * <p>
      * Given a workflow definition with namespace (<code>namespace: foo</code>) name (<code>name: bar</code>):
      * <ul>
@@ -89,7 +89,7 @@ public interface FlowDefinitionsConfig {
 
         /**
          * Prefix used to construct the {@link Identifier#value()} when generating
-         * {@link io.quarkiverse.flow.Flow} and {@link io.serverlessworkflow.impl.WorkflowDefinition} beans.
+         * {@link io.quarkiverse.flow.Flow} and {@link cloud.openworkflow.sdk.impl.WorkflowDefinition} beans.
          * <p>
          * Must be a valid Java package name.
          * <p>

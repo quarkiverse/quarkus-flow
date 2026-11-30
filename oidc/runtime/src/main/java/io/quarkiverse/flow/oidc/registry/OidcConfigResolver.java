@@ -7,12 +7,12 @@ import java.util.Optional;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.quarkiverse.flow.config.ClientConfigCascade;
 import io.quarkiverse.flow.oidc.FlowOidcConfig;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.oidc.client.runtime.OidcClientConfig;
 import io.quarkus.oidc.client.runtime.OidcClientsConfig;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
 
 /**
  * Resolves the Quarkus OIDC client name for a given workflow and task.

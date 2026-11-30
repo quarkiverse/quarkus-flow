@@ -34,7 +34,7 @@ class CancelWorkflowIT extends OTelBaseIT {
     private static final int RUNS = 5;
     private static final String LISTEN_WORKFLOW = "otel-listen-task";
     private static final String WAIT_WORKFLOW = "otel-wait-task";
-    private static final String WORKFLOW_CANCELLED = "io.serverlessworkflow.workflow.cancelled.v1";
+    private static final String WORKFLOW_CANCELLED = "cloud.openworkflow.sdk.workflow.cancelled.v1";
 
     @Override
     String workflowName() {

@@ -1,8 +1,8 @@
 package org.acme.orchestrator.workflow;
 
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.FlowDirectiveEnum;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.FlowDirectiveEnum;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.acme.orchestrator.model.BuildTask;

@@ -2,16 +2,16 @@ package io.quarkiverse.flow.persistence.redis;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowBufferFactory;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceStore;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceTransaction;
+import cloud.openworkflow.sdk.impl.persistence.hashing.*;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.redis.datasource.RedisDataSource;
 import io.quarkus.redis.datasource.hash.HashCommands;
 import io.quarkus.redis.datasource.keys.KeyCommands;
 import io.quarkus.redis.datasource.set.SetCommands;
 import io.quarkus.redis.datasource.value.ValueCommands;
-import io.serverlessworkflow.impl.marshaller.WorkflowBufferFactory;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceStore;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceTransaction;
-import io.serverlessworkflow.impl.persistence.hashing.*;
 
 @ApplicationScoped
 @Unremovable

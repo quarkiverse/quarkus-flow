@@ -19,9 +19,7 @@ import org.jboss.jandex.IndexView;
 import org.jboss.jandex.MethodInfo;
 import org.jboss.jandex.Type;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.cloudevents.CloudEvent;
 import io.cloudevents.CloudEventData;
 import io.quarkiverse.flow.internal.WorkflowNameUtils;
@@ -36,7 +34,8 @@ import io.quarkus.gizmo.FieldDescriptor;
 import io.quarkus.gizmo.MethodCreator;
 import io.quarkus.gizmo.MethodDescriptor;
 import io.quarkus.gizmo.ResultHandle;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Helper methods for Gizmo bytecode generation of {@link io.quarkiverse.flow.langchain4j.workflow.AgenticFlow} classes.

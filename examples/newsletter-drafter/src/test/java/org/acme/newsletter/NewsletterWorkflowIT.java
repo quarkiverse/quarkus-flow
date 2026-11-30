@@ -15,7 +15,7 @@ import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
-import io.serverlessworkflow.impl.jackson.JsonUtils;
+import cloud.openworkflow.sdk.impl.jackson.JsonUtils;
 import io.smallrye.reactive.messaging.ce.CloudEventMetadata;
 import jakarta.inject.Inject;
 import java.util.List;

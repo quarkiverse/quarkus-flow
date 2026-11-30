@@ -4,7 +4,7 @@ import static io.quarkiverse.flow.dsl.FlowWorkflowBuilder.workflow;
 import static io.quarkiverse.flow.dsl.FlowDSL.set;
 
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped

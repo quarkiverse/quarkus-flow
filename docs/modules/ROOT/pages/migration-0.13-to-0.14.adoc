@@ -2,7 +2,7 @@
 include::includes/attributes.adoc[]
 
 Quarkus Flow 0.14.0 internalizes the Open Workflow Java Fluent DSL.
-The DSL classes previously lived in the SDK (`io.serverlessworkflow.impl.expression.func` and related packages) and are now part of Quarkus Flow itself under a new `io.quarkiverse.flow.dsl` namespace.
+The DSL classes previously lived in the SDK (`cloud.openworkflow.sdk.impl.expression.func` and related packages) and are now part of Quarkus Flow itself under a new `io.quarkiverse.flow.dsl` namespace.
 
 This is a **source-level breaking change**: your workflow code will need import updates, but the DSL behavior is identical.
 
@@ -21,37 +21,37 @@ Bringing it into the extension gives us:
 |===
 | Before (0.13.x) | After (0.14.0)
 
-| `io.serverlessworkflow.impl.expression.func.FuncDSL`
+| `cloud.openworkflow.sdk.impl.expression.func.FuncDSL`
 | `io.quarkiverse.flow.dsl.FlowDSL`
 
-| `io.serverlessworkflow.impl.expression.func.FuncWorkflowBuilder`
+| `cloud.openworkflow.sdk.impl.expression.func.FuncWorkflowBuilder`
 | `io.quarkiverse.flow.dsl.FlowWorkflowBuilder`
 
-| `io.serverlessworkflow.impl.expression.func.FuncCallHttpStep`
+| `cloud.openworkflow.sdk.impl.expression.func.FuncCallHttpStep`
 | `io.quarkiverse.flow.dsl.FuncCallHttpStep`
 
-| `io.serverlessworkflow.impl.expression.func.FuncCallOpenAPIStep`
+| `cloud.openworkflow.sdk.impl.expression.func.FuncCallOpenAPIStep`
 | `io.quarkiverse.flow.dsl.FuncCallOpenAPIStep`
 
-| `io.serverlessworkflow.impl.expression.func.spi.*`
+| `cloud.openworkflow.sdk.impl.expression.func.spi.*`
 | `io.quarkiverse.flow.dsl.spi.*`
 
-| `io.serverlessworkflow.impl.expression.func.configurers.*`
+| `cloud.openworkflow.sdk.impl.expression.func.configurers.*`
 | `io.quarkiverse.flow.dsl.configurers.*`
 
-| `io.serverlessworkflow.impl.expression.func.executors.*`
+| `cloud.openworkflow.sdk.impl.expression.func.executors.*`
 | `io.quarkiverse.flow.dsl.executors.*`
 
-| `io.serverlessworkflow.impl.expression.func.model.*`
+| `cloud.openworkflow.sdk.impl.expression.func.model.*`
 | `io.quarkiverse.flow.dsl.model.*`
 
-| `io.serverlessworkflow.impl.expression.func.serialization.jackson.*`
+| `cloud.openworkflow.sdk.impl.expression.func.serialization.jackson.*`
 | `io.quarkiverse.flow.dsl.serialization.jackson.*`
 
-| `io.serverlessworkflow.impl.expression.func.expressions.*`
+| `cloud.openworkflow.sdk.impl.expression.func.expressions.*`
 | `io.quarkiverse.flow.dsl.expressions.*`
 
-| `io.serverlessworkflow.experimental.types.*`
+| `cloud.openworkflow.sdk.experimental.types.*`
 | `io.quarkiverse.flow.dsl.types.*`
 |===
 
@@ -79,15 +79,15 @@ The `quarkus-flow` extension now bundles everything:
 ----
 <!-- Remove these if present in your pom.xml -->
 <dependency>
-    <groupId>io.serverlessworkflow</groupId>
+    <groupId>cloud.openworkflow.sdk</groupId>
     <artifactId>serverlessworkflow-experimental-fluent-func</artifactId>
 </dependency>
 <dependency>
-    <groupId>io.serverlessworkflow</groupId>
+    <groupId>cloud.openworkflow.sdk</groupId>
     <artifactId>serverlessworkflow-experimental-lambda</artifactId>
 </dependency>
 <dependency>
-    <groupId>io.serverlessworkflow</groupId>
+    <groupId>cloud.openworkflow.sdk</groupId>
     <artifactId>serverlessworkflow-experimental-model</artifactId>
 </dependency>
 ----
@@ -99,10 +99,10 @@ A global find-and-replace handles most cases:
 [cols="1,1",options="header"]
 |===
 | Find | Replace with
-| `io.serverlessworkflow.impl.expression.func.FuncDSL` | `io.quarkiverse.flow.dsl.FlowDSL`
-| `io.serverlessworkflow.impl.expression.func.FuncWorkflowBuilder` | `io.quarkiverse.flow.dsl.FlowWorkflowBuilder`
-| `io.serverlessworkflow.impl.expression.func` | `io.quarkiverse.flow.dsl`
-| `io.serverlessworkflow.experimental.types` | `io.quarkiverse.flow.dsl.types`
+| `cloud.openworkflow.sdk.impl.expression.func.FuncDSL` | `io.quarkiverse.flow.dsl.FlowDSL`
+| `cloud.openworkflow.sdk.impl.expression.func.FuncWorkflowBuilder` | `io.quarkiverse.flow.dsl.FlowWorkflowBuilder`
+| `cloud.openworkflow.sdk.impl.expression.func` | `io.quarkiverse.flow.dsl`
+| `cloud.openworkflow.sdk.experimental.types` | `io.quarkiverse.flow.dsl.types`
 |===
 
 TIP: Run the replacements in the order listed — the specific class renames first, then the package-level catch-all.
@@ -128,7 +128,7 @@ If you use static imports (the recommended pattern), update them:
 [source,java]
 ----
 // Before
-import static io.serverlessworkflow.impl.expression.func.FuncDSL.*;
+import static cloud.openworkflow.sdk.impl.expression.func.FuncDSL.*;
 
 // After
 import static io.quarkiverse.flow.dsl.FlowDSL.*;

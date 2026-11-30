@@ -30,14 +30,14 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers;
 import io.quarkiverse.flow.persistence.common.FlowPersistenceRestore;
 import io.quarkiverse.flow.persistence.test.durable.DurableResource;
 import io.quarkiverse.flow.persistence.test.durable.EmitWorkflow;
 import io.quarkiverse.flow.persistence.test.durable.ListenWorkflow;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.QuarkusExtensionTest;
-import io.serverlessworkflow.impl.WorkflowInstance;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceHandlers;
 
 /**
  * The periodic recovery scan runs on a plain thread where no request context is active, so the JPA backend's

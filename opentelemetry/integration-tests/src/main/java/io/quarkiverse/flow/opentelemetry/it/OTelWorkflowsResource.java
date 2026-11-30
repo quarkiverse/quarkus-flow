@@ -11,9 +11,9 @@ import jakarta.ws.rs.Path;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.impl.WorkflowInstance;
-import io.serverlessworkflow.impl.WorkflowStatus;
 import io.smallrye.common.annotation.Identifier;
 import io.smallrye.mutiny.Uni;
 

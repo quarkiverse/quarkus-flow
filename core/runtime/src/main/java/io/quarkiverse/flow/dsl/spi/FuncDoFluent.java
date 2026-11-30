@@ -2,6 +2,18 @@ package io.quarkiverse.flow.dsl.spi;
 
 import java.util.function.Consumer;
 
+import cloud.openworkflow.sdk.fluent.spec.WorkflowTaskBuilder;
+import cloud.openworkflow.sdk.fluent.spec.spi.CallHttpFluent;
+import cloud.openworkflow.sdk.fluent.spec.spi.CallOpenAPIFluent;
+import cloud.openworkflow.sdk.fluent.spec.spi.EmitFluent;
+import cloud.openworkflow.sdk.fluent.spec.spi.ForEachFluent;
+import cloud.openworkflow.sdk.fluent.spec.spi.ForkFluent;
+import cloud.openworkflow.sdk.fluent.spec.spi.ListenFluent;
+import cloud.openworkflow.sdk.fluent.spec.spi.RaiseFluent;
+import cloud.openworkflow.sdk.fluent.spec.spi.SetFluent;
+import cloud.openworkflow.sdk.fluent.spec.spi.SwitchFluent;
+import cloud.openworkflow.sdk.fluent.spec.spi.TryCatchFluent;
+import cloud.openworkflow.sdk.fluent.spec.spi.WorkflowFluent;
 import io.quarkiverse.flow.dsl.FuncCallGrpcTaskBuilder;
 import io.quarkiverse.flow.dsl.FuncCallHttpTaskBuilder;
 import io.quarkiverse.flow.dsl.FuncCallOpenAPITaskBuilder;
@@ -14,18 +26,6 @@ import io.quarkiverse.flow.dsl.FuncRaiseTaskBuilder;
 import io.quarkiverse.flow.dsl.FuncSetTaskBuilder;
 import io.quarkiverse.flow.dsl.FuncSwitchTaskBuilder;
 import io.quarkiverse.flow.dsl.FuncTryTaskBuilder;
-import io.serverlessworkflow.fluent.spec.WorkflowTaskBuilder;
-import io.serverlessworkflow.fluent.spec.spi.CallHttpFluent;
-import io.serverlessworkflow.fluent.spec.spi.CallOpenAPIFluent;
-import io.serverlessworkflow.fluent.spec.spi.EmitFluent;
-import io.serverlessworkflow.fluent.spec.spi.ForEachFluent;
-import io.serverlessworkflow.fluent.spec.spi.ForkFluent;
-import io.serverlessworkflow.fluent.spec.spi.ListenFluent;
-import io.serverlessworkflow.fluent.spec.spi.RaiseFluent;
-import io.serverlessworkflow.fluent.spec.spi.SetFluent;
-import io.serverlessworkflow.fluent.spec.spi.SwitchFluent;
-import io.serverlessworkflow.fluent.spec.spi.TryCatchFluent;
-import io.serverlessworkflow.fluent.spec.spi.WorkflowFluent;
 
 public interface FuncDoFluent<SELF extends FuncDoFluent<SELF>>
         extends SetFluent<FuncSetTaskBuilder, SELF>,

@@ -1,31 +1,32 @@
 package io.quarkiverse.flow.dsl.serialization.jackson;
 
-import java.io.IOException;
 import java.util.ArrayList;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
+import cloud.openworkflow.sdk.api.types.ForIn;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
 
-import io.serverlessworkflow.api.types.ForIn;
-
-public class FuncForInDeserializer extends JsonDeserializer<ForIn> {
+public class FuncForInDeserializer extends ValueDeserializer<ForIn> {
 
     @Override
-    public ForIn deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+    public ForIn deserialize(JsonParser p, DeserializationContext ctxt) {
         JsonNode node = ctxt.readTree(p);
-        if (node.isTextual()) {
-            return new ForIn().withForInExpression(node.textValue());
+        if (node.isString()) {
+            return new ForIn().withForInExpression(node.stringValue());
         } else if (node.isArray()) {
-            try {
-                return new ForIn()
-                        .withForInInlineArray(SerializationUtils.deserializeCollection(node, ctxt, new ArrayList<>()));
-            } catch (ReflectiveOperationException e) {
-                throw new IOException(e);
-            }
+            return new ForIn()
+                    .withForInInlineArray(SerializationUtils.deserializeCollection(node, ctxt, new ArrayList<>()));
         } else {
-            throw new IOException("Unable to deserialize ForIn structure from json " + node);
+            throw DatabindException.from(ctxt, "Unable to deserialize ForIn structure from json " + node);
         }
     }
+
+    @Override
+    public Class<?> handledType() {
+        return ForIn.class;
+    }
+
 }

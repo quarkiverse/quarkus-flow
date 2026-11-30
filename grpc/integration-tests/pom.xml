@@ -35,8 +35,8 @@
             <artifactId>quarkus-rest</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-impl-grpc</artifactId>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-impl-grpc</artifactId>
         </dependency>
 
         <dependency>

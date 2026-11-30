@@ -17,9 +17,9 @@ import jakarta.enterprise.inject.literal.NamedLiteral;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
+import cloud.openworkflow.sdk.impl.config.SecretManager;
 import io.quarkiverse.flow.config.FlowSecretsConfig;
 import io.quarkus.credentials.CredentialsProvider;
-import io.serverlessworkflow.impl.config.SecretManager;
 
 /**
  * SecretManager bridge that sources Workflow Secrets from Quarkus CredentialsProvider beans.

@@ -5,20 +5,19 @@ import java.util.Map;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
+import tools.jackson.databind.ObjectMapper;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import io.cloudevents.CloudEvent;
 import io.quarkus.runtime.StartupEvent;
-import io.serverlessworkflow.api.types.EventFilter;
-import io.serverlessworkflow.api.types.EventProperties;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.events.EventConsumer;
-import io.serverlessworkflow.impl.events.TypeEventRegistration;
-import io.serverlessworkflow.impl.events.TypeEventRegistrationBuilder;
+import cloud.openworkflow.sdk.api.types.EventFilter;
+import cloud.openworkflow.sdk.api.types.EventProperties;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.events.EventConsumer;
+import cloud.openworkflow.sdk.impl.events.TypeEventRegistration;
+import cloud.openworkflow.sdk.impl.events.TypeEventRegistrationBuilder;
 
 @ApplicationScoped
 public class NativeWorkflowEventListener {

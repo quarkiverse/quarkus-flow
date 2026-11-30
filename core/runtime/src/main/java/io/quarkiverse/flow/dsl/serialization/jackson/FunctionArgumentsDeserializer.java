@@ -1,24 +1,23 @@
 package io.quarkiverse.flow.dsl.serialization.jackson;
 
-import java.io.IOException;
+import cloud.openworkflow.sdk.api.types.FunctionArguments;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-
-import io.serverlessworkflow.api.types.FunctionArguments;
-
-public class FunctionArgumentsDeserializer extends JsonDeserializer<FunctionArguments> {
+public class FunctionArgumentsDeserializer extends ValueDeserializer<FunctionArguments> {
 
     @Override
-    public FunctionArguments deserialize(JsonParser p, DeserializationContext ctxt)
-            throws IOException {
-        try {
-            FunctionArguments result = new FunctionArguments();
-            SerializationUtils.deserializeMap(p, ctxt, result.getAdditionalProperties());
-            return result;
-        } catch (ReflectiveOperationException e) {
-            throw new IOException(e);
-        }
+    public FunctionArguments deserialize(JsonParser p, DeserializationContext ctxt) {
+        FunctionArguments result = new FunctionArguments();
+        SerializationUtils.deserializeMap(p, ctxt, result.getAdditionalProperties());
+        return result;
+
     }
+
+    @Override
+    public Class<?> handledType() {
+        return FunctionArguments.class;
+    }
+
 }

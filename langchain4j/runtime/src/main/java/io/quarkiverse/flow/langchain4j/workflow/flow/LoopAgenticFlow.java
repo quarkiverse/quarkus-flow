@@ -8,6 +8,9 @@ import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
 import dev.langchain4j.agentic.internal.AgentUtil;
 import dev.langchain4j.agentic.planner.AgentArgument;
 import dev.langchain4j.agentic.scope.AgenticScope;
@@ -15,9 +18,6 @@ import dev.langchain4j.agentic.scope.DefaultAgenticScope;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
 import io.quarkiverse.flow.dsl.FuncTaskItemListBuilder;
 import io.quarkiverse.flow.dsl.types.LoopPredicateIndex;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowContextData;
 
 public abstract class LoopAgenticFlow extends AgenticFlow {
 
@@ -44,26 +44,23 @@ public abstract class LoopAgenticFlow extends AgenticFlow {
      */
     public BiPredicate<AgenticScope, Integer> buildLoopExitPredicate(Class<?> agentClass, String methodName,
             List<String> paramTypeNames) {
-        try {
-            Method method = AgenticFlow.findMethodBySignature(agentClass, methodName, paramTypeNames);
-            List<AgentArgument> agentArguments = AgentUtil.argumentsFromMethod(method);
+        Method method = AgenticFlow.findMethodBySignature(agentClass, methodName, paramTypeNames);
+        List<AgentArgument> agentArguments = AgentUtil.argumentsFromMethod(method);
 
-            return (agenticScope, loopCounter) -> {
-                try {
-                    Object[] args = AgentUtil.agentInvocationArguments(
-                            agenticScope,
-                            agentArguments,
-                            Map.of(AgentUtil.AGENTIC_SCOPE_ARG_NAME, agenticScope,
-                                    AgentUtil.LOOP_COUNTER_ARG_NAME, loopCounter))
-                            .positionalArgs();
-                    return (boolean) method.invoke(null, args);
-                } catch (Exception e) {
-                    throw new RuntimeException("Error invoking exit predicate", e);
-                }
-            };
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to build exit predicate: " + methodName, e);
-        }
+        return (agenticScope, loopCounter) -> {
+            Object[] args = AgentUtil.agentInvocationArguments(
+                    agenticScope,
+                    agentArguments,
+                    Map.of(AgentUtil.AGENTIC_SCOPE_ARG_NAME, agenticScope,
+                            AgentUtil.LOOP_COUNTER_ARG_NAME, loopCounter))
+                    .positionalArgs();
+            try {
+                return (boolean) method.invoke(null, args);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("Error invoking exit predicate", e);
+            }
+
+        };
     }
 
     /**

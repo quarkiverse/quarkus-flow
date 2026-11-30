@@ -10,8 +10,9 @@ import org.eclipse.microprofile.reactive.messaging.Message;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.impl.events.EventPublisher;
+import cloud.openworkflow.sdk.impl.lifecycle.LifeCycleEventType;
 import io.cloudevents.CloudEvent;
-import io.serverlessworkflow.impl.events.EventPublisher;
 import io.smallrye.reactive.messaging.MutinyEmitter;
 import io.smallrye.reactive.messaging.ce.OutgoingCloudEventMetadata;
 
@@ -28,12 +29,12 @@ import io.smallrye.reactive.messaging.ce.OutgoingCloudEventMetadata;
  */
 public abstract class ContentBasedRouterEventsPublisher implements EventPublisher {
 
-    private static final String ENGINE_PREFIX = "io.serverlessworkflow";
     private static final Logger LOG = LoggerFactory.getLogger(ContentBasedRouterEventsPublisher.class);
 
     protected boolean isLifecycleEvent(CloudEvent event) {
         final String type = event.getType();
-        return type != null && type.startsWith(ENGINE_PREFIX);
+        return type != null && type.startsWith(LifeCycleEventType.V8.prefix())
+                || type.startsWith(LifeCycleEventType.V7.prefix());
     }
 
     @Override

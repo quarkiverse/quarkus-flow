@@ -6,10 +6,10 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-import io.serverlessworkflow.api.types.Document;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.api.types.WorkflowMetadata;
-import io.serverlessworkflow.fluent.spec.DocumentBuilder;
+import cloud.openworkflow.sdk.api.types.Document;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.WorkflowMetadata;
+import cloud.openworkflow.sdk.fluent.spec.DocumentBuilder;
 
 /**
  * Helper for storing and reading "agent" metadata on a workflow document.

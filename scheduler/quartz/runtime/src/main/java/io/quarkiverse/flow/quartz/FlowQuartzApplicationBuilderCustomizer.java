@@ -4,9 +4,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import io.quarkiverse.flow.recorders.WorkflowApplicationBuilderCustomizer;
 import io.quarkus.arc.Unremovable;
-import io.serverlessworkflow.impl.WorkflowApplication;
 
 @ApplicationScoped
 @Unremovable

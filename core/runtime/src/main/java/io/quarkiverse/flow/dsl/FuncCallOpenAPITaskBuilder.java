@@ -1,12 +1,12 @@
 package io.quarkiverse.flow.dsl;
 
+import cloud.openworkflow.sdk.api.types.CallOpenAPI;
+import cloud.openworkflow.sdk.api.types.OpenAPIArguments;
+import cloud.openworkflow.sdk.api.types.WithOpenAPIParameters;
+import cloud.openworkflow.sdk.fluent.spec.TaskBaseBuilder;
+import cloud.openworkflow.sdk.fluent.spec.spi.CallOpenAPITaskFluent;
 import io.quarkiverse.flow.dsl.spi.ConditionalTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.FuncTaskTransformations;
-import io.serverlessworkflow.api.types.CallOpenAPI;
-import io.serverlessworkflow.api.types.OpenAPIArguments;
-import io.serverlessworkflow.api.types.WithOpenAPIParameters;
-import io.serverlessworkflow.fluent.spec.TaskBaseBuilder;
-import io.serverlessworkflow.fluent.spec.spi.CallOpenAPITaskFluent;
 
 public class FuncCallOpenAPITaskBuilder extends TaskBaseBuilder<FuncCallOpenAPITaskBuilder>
         implements CallOpenAPITaskFluent<FuncCallOpenAPITaskBuilder>,

@@ -5,11 +5,11 @@ import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
 
-import io.serverlessworkflow.api.types.OAuth2AuthenticationData;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationDataClient;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationPropertiesEndpoints;
-import io.serverlessworkflow.api.types.OAuth2ConnectAuthenticationProperties;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationDataClient;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationPropertiesEndpoints;
+import cloud.openworkflow.sdk.api.types.OAuth2ConnectAuthenticationProperties;
 
 /**
  * Identifies an OIDC client by its complete endpoint configuration.

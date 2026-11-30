@@ -1,6 +1,6 @@
 package org.acme;
 
-import io.serverlessworkflow.impl.WorkflowContextData;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
 
 public class IdempotencyExample {
 

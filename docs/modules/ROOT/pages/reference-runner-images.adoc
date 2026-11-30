@@ -621,7 +621,7 @@ mp.messaging.outgoing.flow-out.topic=production-workflow-results
 ----
 quarkus.log.level=INFO
 quarkus.log.category."io.quarkiverse.flow".level=DEBUG
-quarkus.log.category."io.serverlessworkflow".level=DEBUG
+quarkus.log.category."cloud.openworkflow.sdk".level=DEBUG
 ----
 
 **Environment variables from secrets (Kubernetes):**

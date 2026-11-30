@@ -150,8 +150,8 @@ public class WorkflowDiagramEditorRoundTripTest {
     // qwc-flow-workflows.js:
     //   "diagramEditor-" + namespace.replaceAll('.', '-') + "-" + name + "-" + version.replaceAll('.', '-')
     // FlowWorkflowBuilder.workflow(name) defaults:
-    //   namespace = io.serverlessworkflow.types.Defaults.DEFAULT_NAMESPACE = "org-acme"
-    //   version   = io.serverlessworkflow.types.Defaults.DEFAULT_VERSION   = "0.0.1"
+    //   namespace = cloud.openworkflow.sdk.types.Defaults.DEFAULT_NAMESPACE = "org-acme"
+    //   version   = cloud.openworkflow.sdk.types.Defaults.DEFAULT_VERSION   = "0.0.1"
     //
     // Task data-testid auto-naming:
     //   set(Map.of(...)) without a name → auto-name "set-0"  → "set-node-/do/set-0"

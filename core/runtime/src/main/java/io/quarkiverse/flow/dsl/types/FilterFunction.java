@@ -1,7 +1,7 @@
 package io.quarkiverse.flow.dsl.types;
 
-import io.serverlessworkflow.impl.TaskContextData;
-import io.serverlessworkflow.impl.WorkflowContextData;
+import cloud.openworkflow.sdk.impl.TaskContextData;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
 
 @FunctionalInterface
 public interface FilterFunction<T, R> extends FunctionObject {

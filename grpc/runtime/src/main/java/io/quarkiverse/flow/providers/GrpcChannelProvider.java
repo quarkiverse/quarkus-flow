@@ -9,6 +9,10 @@ import org.eclipse.microprofile.config.ConfigProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.impl.TaskContextData;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.grpc.Channel;
 import io.quarkiverse.flow.config.ClientConfigCascade;
 import io.quarkiverse.flow.config.ClientNamingConvention;
@@ -18,10 +22,6 @@ import io.quarkus.arc.Arc;
 import io.quarkus.arc.InjectableInstance;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.grpc.GrpcClient;
-import io.serverlessworkflow.impl.TaskContextData;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowContextData;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
 import io.smallrye.config.SmallRyeConfig;
 
 @ApplicationScoped

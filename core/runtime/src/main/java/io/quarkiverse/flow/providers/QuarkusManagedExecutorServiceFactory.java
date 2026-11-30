@@ -8,8 +8,8 @@ import jakarta.inject.Inject;
 
 import org.eclipse.microprofile.context.ManagedExecutor;
 
+import cloud.openworkflow.sdk.impl.ExecutorServiceFactory;
 import io.quarkus.arc.Unremovable;
-import io.serverlessworkflow.impl.ExecutorServiceFactory;
 
 /**
  * Quarkus-aware ExecutorServiceFactory that uses ManagedExecutor for proper

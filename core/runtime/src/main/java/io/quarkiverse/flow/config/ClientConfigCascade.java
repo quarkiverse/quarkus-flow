@@ -4,7 +4,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 
 /**
  * Generic 6-level cascade resolver for client configuration overrides.

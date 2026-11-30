@@ -9,8 +9,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import io.serverlessworkflow.impl.AbstractWorkflowModel;
-import io.serverlessworkflow.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.AbstractWorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.jackson.JsonUtils;
 
 @SuppressWarnings("unchecked")
 public class JavaModel extends AbstractWorkflowModel {
@@ -59,12 +60,21 @@ public class JavaModel extends AbstractWorkflowModel {
 
     @Override
     public Optional<Map<String, Object>> asMap() {
-        return object instanceof Map ? Optional.of((Map<String, Object>) object) : Optional.empty();
+        return object instanceof Map map ? Optional.of(map) : Optional.empty();
     }
 
     @Override
     public Object asJavaObject() {
         return object;
+    }
+
+    @Override
+    public Optional<byte[]> asByteArray() {
+        return object instanceof byte[] bytes ? Optional.of(bytes) : Optional.empty();
+    }
+
+    public Optional<byte[]> asJson() {
+        return Optional.of(JsonUtils.mapper().writeValueAsBytes(object));
     }
 
     static Object asJavaObject(Object object) {

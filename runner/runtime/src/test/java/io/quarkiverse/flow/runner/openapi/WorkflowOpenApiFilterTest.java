@@ -13,16 +13,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
+import cloud.openworkflow.sdk.api.WorkflowReader;
+import cloud.openworkflow.sdk.api.types.Input;
+import cloud.openworkflow.sdk.api.types.SchemaInline;
+import cloud.openworkflow.sdk.api.types.SchemaUnion;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import io.quarkiverse.flow.runner.FlowRunnerConfig;
-import io.serverlessworkflow.api.WorkflowReader;
-import io.serverlessworkflow.api.types.Input;
-import io.serverlessworkflow.api.types.SchemaInline;
-import io.serverlessworkflow.api.types.SchemaUnion;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowApplication;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Unit tests for WorkflowOpenApiFilter.

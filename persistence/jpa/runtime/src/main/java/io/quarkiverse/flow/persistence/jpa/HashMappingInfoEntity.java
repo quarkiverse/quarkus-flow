@@ -9,8 +9,8 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-import io.serverlessworkflow.impl.persistence.hashing.HashIndex;
-import io.serverlessworkflow.impl.persistence.hashing.HashItem;
+import cloud.openworkflow.sdk.impl.persistence.hashing.HashIndex;
+import cloud.openworkflow.sdk.impl.persistence.hashing.HashItem;
 
 @Entity
 @Table(indexes = { @Index(name = "hashKey_idx", columnList = "key"), @Index(name = "instance_idx", columnList = "instance") })

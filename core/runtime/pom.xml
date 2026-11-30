@@ -14,48 +14,48 @@
 
         <!-- CNCF Java SDK -->
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-api</artifactId>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-api</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-impl-core</artifactId>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-impl-core</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-impl-http</artifactId>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-impl-http-jakarta</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-impl-openapi</artifactId>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-impl-openapi-jackson</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-impl-jq</artifactId>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-impl-jq</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-impl-model</artifactId>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-impl-model</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-impl-lifecycle-events</artifactId>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-impl-lifecycle-events</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-fluent-spec</artifactId>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-fluent-spec</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-impl-jackson-jwt</artifactId>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-impl-http-jakarta-jackson</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-impl-function</artifactId>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-impl-function</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.serverlessworkflow</groupId>
-            <artifactId>serverlessworkflow-impl-validation</artifactId>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-impl-validation</artifactId>
         </dependency>
 
         <!-- Quarkus -->
@@ -82,7 +82,7 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- Required by serverlessworkflow-core-http HttpExecutor service module -->
+        <!-- Required by openworkflow-core-http HttpExecutor service module -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-rest-client-jackson</artifactId>

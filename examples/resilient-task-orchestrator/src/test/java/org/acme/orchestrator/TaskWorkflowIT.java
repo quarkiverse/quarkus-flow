@@ -1,6 +1,6 @@
 package org.acme.orchestrator;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.smallrye.reactive.messaging.ce.OutgoingCloudEventMetadata;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;

@@ -2,13 +2,13 @@ package io.quarkiverse.flow.dsl.executors;
 
 import java.util.Optional;
 
+import cloud.openworkflow.sdk.api.types.SwitchItem;
+import cloud.openworkflow.sdk.api.types.SwitchTask;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowMutablePosition;
+import cloud.openworkflow.sdk.impl.WorkflowPredicate;
+import cloud.openworkflow.sdk.impl.executors.SwitchExecutor.SwitchExecutorBuilder;
 import io.quarkiverse.flow.dsl.types.utils.TaskPredicate;
-import io.serverlessworkflow.api.types.SwitchItem;
-import io.serverlessworkflow.api.types.SwitchTask;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowMutablePosition;
-import io.serverlessworkflow.impl.WorkflowPredicate;
-import io.serverlessworkflow.impl.executors.SwitchExecutor.SwitchExecutorBuilder;
 
 public class JavaSwitchExecutorBuilder extends SwitchExecutorBuilder {
 

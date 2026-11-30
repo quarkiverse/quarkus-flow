@@ -12,13 +12,13 @@ import org.jboss.shrinkwrap.api.spec.JavaArchive;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.fluent.spec.WorkflowBuilder;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
 import io.quarkiverse.flow.Flow;
 import io.quarkus.arc.Arc;
 import io.quarkus.credentials.CredentialsProvider;
 import io.quarkus.test.QuarkusExtensionTest;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.fluent.spec.WorkflowBuilder;
-import io.serverlessworkflow.impl.WorkflowDefinition;
 import io.smallrye.common.annotation.Identifier;
 
 /**

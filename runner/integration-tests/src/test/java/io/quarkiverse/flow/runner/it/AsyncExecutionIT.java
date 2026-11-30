@@ -10,10 +10,10 @@ import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 import io.quarkiverse.flow.runner.model.AsyncExecutionResponse;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.TestProfile;
-import io.serverlessworkflow.impl.WorkflowStatus;
 
 @QuarkusTest
 @TestProfile(DefaultTestProfile.class)

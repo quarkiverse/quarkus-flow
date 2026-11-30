@@ -22,13 +22,13 @@ import org.quartz.TriggerBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.scheduler.Cancellable;
+import cloud.openworkflow.sdk.impl.scheduler.EventWorkflowScheduler;
+import cloud.openworkflow.sdk.impl.scheduler.ScheduledInstanceRunnable;
 import io.quarkus.arc.lookup.LookupUnlessProperty;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
-import io.serverlessworkflow.impl.scheduler.Cancellable;
-import io.serverlessworkflow.impl.scheduler.EventWorkflowScheduler;
-import io.serverlessworkflow.impl.scheduler.ScheduledInstanceRunnable;
 
 @ApplicationScoped
 @LookupUnlessProperty(name = "quarkus.scheduler.enabled", stringValue = "false")

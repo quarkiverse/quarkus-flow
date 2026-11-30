@@ -7,6 +7,7 @@ import org.eclipse.microprofile.config.ConfigProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.impl.events.EmittedEventDecorator;
 import io.quarkiverse.flow.messaging.FlowDomainEventsPublisher;
 import io.quarkiverse.flow.messaging.FlowLifecycleEventsPublisher;
 import io.quarkiverse.flow.messaging.FlowMessagingConsumer;
@@ -19,7 +20,6 @@ import io.quarkus.deployment.builditem.LaunchModeBuildItem;
 import io.quarkus.deployment.builditem.RunTimeConfigurationDefaultBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ServiceProviderBuildItem;
 import io.quarkus.runtime.LaunchMode;
-import io.serverlessworkflow.impl.events.EmittedEventDecorator;
 
 public class FlowMessagingProcessor {
     private static final String FEATURE = "flow-messaging";

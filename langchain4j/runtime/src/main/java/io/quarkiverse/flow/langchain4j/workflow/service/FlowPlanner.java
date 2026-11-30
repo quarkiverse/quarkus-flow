@@ -14,6 +14,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
 import dev.langchain4j.agentic.planner.Action;
 import dev.langchain4j.agentic.planner.AgentInstance;
 import dev.langchain4j.agentic.planner.AgenticSystemTopology;
@@ -27,7 +28,6 @@ import io.quarkiverse.flow.internal.FlowContextPropagator;
 import io.quarkiverse.flow.langchain4j.workflow.flow.AgenticFlow;
 import io.quarkiverse.flow.langchain4j.workflow.flow.ConditionalAgenticFlow;
 import io.quarkiverse.flow.langchain4j.workflow.flow.LoopAgenticFlow;
-import io.serverlessworkflow.impl.WorkflowInstance;
 
 public class FlowPlanner implements Planner {
 

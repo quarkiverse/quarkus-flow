@@ -1,6 +1,6 @@
 package org.acme.orchestrator.resource;
 
-import io.serverlessworkflow.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;

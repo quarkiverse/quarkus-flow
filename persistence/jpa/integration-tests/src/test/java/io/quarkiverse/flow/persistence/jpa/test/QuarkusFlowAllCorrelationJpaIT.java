@@ -5,9 +5,9 @@ import jakarta.inject.Inject;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
+import cloud.openworkflow.sdk.impl.persistence.test.AbstractCorrelationPersistenceTest;
+import cloud.openworkflow.sdk.impl.scheduler.AllStrategyCorrelationInfoFactory;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.persistence.test.AbstractCorrelationPersistenceTest;
-import io.serverlessworkflow.impl.scheduler.AllStrategyCorrelationInfoFactory;
 
 @QuarkusTest
 @DisabledOnOs(OS.WINDOWS)

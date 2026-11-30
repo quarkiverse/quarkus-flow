@@ -27,7 +27,7 @@ public class FlowDevUIProcessor {
                 .dynamicLabelJsonRPCMethodName(
                         "getNumbersOfWorkflows")
                 .icon("font-awesome-solid:diagram-project"));
-        cardPage.addLibraryVersion("io.serverlessworkflow", "serverlessworkflow-impl-core", "Open Workflow SDK",
+        cardPage.addLibraryVersion("cloud.openworkflow.sdk", "serverlessworkflow-impl-core", "Open Workflow SDK",
                 "https://open-workflow-specification.org/");
         cardPage.addLibraryVersion("io.cloudevents", "cloudevents-json-jackson", "CloudEvents SDK",
                 "https://cloudevents.github.io/sdk-java/");

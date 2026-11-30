@@ -22,14 +22,14 @@ import java.util.Optional;
 
 import jakarta.inject.Inject;
 
+import cloud.openworkflow.sdk.api.types.Document;
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionData;
 import io.opentelemetry.api.trace.SpanBuilder;
 import io.opentelemetry.api.trace.SpanContext;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Context;
 import io.quarkiverse.flow.internal.WorkflowAgentMetadata;
-import io.serverlessworkflow.api.types.Document;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowDefinitionData;
 
 public class SpanBuilderFactory {
 

@@ -3,10 +3,10 @@ package io.quarkiverse.flow.config;
 import java.util.Map;
 import java.util.Optional;
 
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowInstance;
 import io.smallrye.config.ConfigMapping;
 import io.smallrye.config.WithDefault;
 

@@ -1,8 +1,6 @@
 package org.acme.newsletter.web;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import io.serverlessworkflow.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
 import io.smallrye.reactive.messaging.ce.OutgoingCloudEventMetadata;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.HeaderParam;
@@ -10,6 +8,8 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.core.Response;
+import tools.jackson.databind.ObjectMapper;
+
 import java.net.URI;
 import java.util.Map;
 import java.util.UUID;
@@ -53,8 +53,7 @@ public class NewsletterAPIResource {
 
     @PUT
     @Path("/newsletter")
-    public Response sendReview(HumanReview review, @HeaderParam("X-Flow-Instance-Id") String instanceId)
-            throws JsonProcessingException {
+    public Response sendReview(HumanReview review, @HeaderParam("X-Flow-Instance-Id") String instanceId) {
         String body = objectMapper.writeValueAsString(review);
 
         OutgoingCloudEventMetadata<?> ceMeta = OutgoingCloudEventMetadata.builder()

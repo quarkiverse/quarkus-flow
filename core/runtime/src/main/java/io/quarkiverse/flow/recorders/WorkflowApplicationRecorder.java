@@ -2,10 +2,10 @@ package io.quarkiverse.flow.recorders;
 
 import java.util.function.Function;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import io.quarkus.arc.SyntheticCreationalContext;
 import io.quarkus.runtime.ShutdownContext;
 import io.quarkus.runtime.annotations.Recorder;
-import io.serverlessworkflow.impl.WorkflowApplication;
 
 @Recorder
 public class WorkflowApplicationRecorder {

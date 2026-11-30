@@ -1,7 +1,7 @@
 package io.quarkiverse.flow.opentelemetry.runtime;
 
+import cloud.openworkflow.sdk.api.types.TaskBase;
 import io.opentelemetry.api.trace.SpanBuilder;
-import io.serverlessworkflow.api.types.TaskBase;
 
 @FunctionalInterface
 public interface TaskSpanEnricher<T extends TaskBase> {

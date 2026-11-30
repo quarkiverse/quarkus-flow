@@ -109,9 +109,9 @@ Sometimes, transforming data requires metadata about the workflow execution itse
 
 [source,java]
 ----
-import io.serverlessworkflow.api.types.func.JavaFilterFunction;
-import io.serverlessworkflow.impl.WorkflowContextData;
-import io.serverlessworkflow.impl.TaskContextData;
+import cloud.openworkflow.sdk.api.types.func.JavaFilterFunction;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
+import cloud.openworkflow.sdk.impl.TaskContextData;
 
 call("auditStep")
     .inputFrom((OrderContext in, WorkflowContextData wf, TaskContextData task) -> Map.of(

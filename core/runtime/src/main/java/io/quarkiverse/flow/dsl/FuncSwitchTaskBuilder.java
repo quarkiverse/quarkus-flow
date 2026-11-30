@@ -6,16 +6,16 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+import cloud.openworkflow.sdk.api.types.FlowDirective;
+import cloud.openworkflow.sdk.api.types.FlowDirectiveEnum;
+import cloud.openworkflow.sdk.api.types.SwitchCase;
+import cloud.openworkflow.sdk.api.types.SwitchItem;
+import cloud.openworkflow.sdk.api.types.SwitchTask;
+import cloud.openworkflow.sdk.fluent.spec.TaskBaseBuilder;
+import cloud.openworkflow.sdk.fluent.spec.spi.SwitchTaskFluent;
 import io.quarkiverse.flow.dsl.spi.ConditionalTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.FuncTaskTransformations;
 import io.quarkiverse.flow.dsl.types.utils.TaskPredicate;
-import io.serverlessworkflow.api.types.FlowDirective;
-import io.serverlessworkflow.api.types.FlowDirectiveEnum;
-import io.serverlessworkflow.api.types.SwitchCase;
-import io.serverlessworkflow.api.types.SwitchItem;
-import io.serverlessworkflow.api.types.SwitchTask;
-import io.serverlessworkflow.fluent.spec.TaskBaseBuilder;
-import io.serverlessworkflow.fluent.spec.spi.SwitchTaskFluent;
 
 public class FuncSwitchTaskBuilder extends TaskBaseBuilder<FuncSwitchTaskBuilder>
         implements FuncTaskTransformations<FuncSwitchTaskBuilder>,

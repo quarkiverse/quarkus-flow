@@ -287,7 +287,7 @@ Before reading files: `/graphify query "[your question]"` (16x more efficient)
 ### When asked about workflow features
 - Query graph first for architecture/relationships
 - Check Open Workflow spec compliance
-- `io.serverlessworkflow` packages for DSL, `examples/` for patterns
+- `cloud.openworkflow.sdk` packages for DSL, `examples/` for patterns
 
 ### When debugging build issues
 - Query graph for module relationships

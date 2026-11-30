@@ -9,10 +9,9 @@ import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import io.quarkiverse.flow.config.FlowStructuredLoggingConfig;
 import io.quarkiverse.flow.config.TimestampFormat;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Unit tests for EventFormatter constructor validation.
@@ -39,9 +38,9 @@ class EventFormatterValidationTest {
         FlowStructuredLoggingConfig config = mock(FlowStructuredLoggingConfig.class);
         when(config.timestampFormat()).thenReturn(TimestampFormat.CUSTOM);
         when(config.timestampPattern()).thenReturn(Optional.of("invalid-pattern-[[["));
-        ObjectMapper objectMapper = new ObjectMapper();
+        ObjectMapper jsonMapper = new ObjectMapper();
 
-        assertThatThrownBy(() -> new EventFormatter(config, objectMapper))
+        assertThatThrownBy(() -> new EventFormatter(config, jsonMapper))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Invalid timestamp pattern")
                 .hasMessageContaining("invalid-pattern-[[[");

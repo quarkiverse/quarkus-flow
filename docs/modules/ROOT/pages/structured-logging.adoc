@@ -357,7 +357,7 @@ NOTE: Timestamp fields can be formatted as ISO 8601 strings, Unix epoch values, 
 [source,json]
 ----
 {
-  "eventType": "io.serverlessworkflow.workflow.started.v1",
+  "eventType": "cloud.openworkflow.sdk.workflow.started.v1",
   "timestamp": "2026-04-13T14:30:00.123Z",
   "instanceId": "550e8400-e29b-41d4-a716-446655440000",
   "workflowApplicationId": "flow-pool-member-01",
@@ -377,7 +377,7 @@ NOTE: Timestamp fields can be formatted as ISO 8601 strings, Unix epoch values, 
 [source,json]
 ----
 {
-  "eventType": "io.serverlessworkflow.workflow.started.v1",
+  "eventType": "cloud.openworkflow.sdk.workflow.started.v1",
   "timestamp": 1744642200.123,
   "instanceId": "550e8400-e29b-41d4-a716-446655440000",
   "workflowApplicationId": "flow-pool-member-01",
@@ -397,7 +397,7 @@ NOTE: Timestamp fields can be formatted as ISO 8601 strings, Unix epoch values, 
 [source,json]
 ----
 {
-  "eventType": "io.serverlessworkflow.workflow.faulted.v1",
+  "eventType": "cloud.openworkflow.sdk.workflow.faulted.v1",
   "timestamp": "2026-04-13T14:30:05.789Z",
   "instanceId": "550e8400-e29b-41d4-a716-446655440000",
   "workflowApplicationId": "flow-pool-member-01",
@@ -419,7 +419,7 @@ NOTE: Timestamp fields can be formatted as ISO 8601 strings, Unix epoch values, 
 [source,json]
 ----
 {
-  "eventType": "io.serverlessworkflow.task.started.v1",
+  "eventType": "cloud.openworkflow.sdk.task.started.v1",
   "timestamp": "2026-04-13T14:30:01.000Z",
   "taskExecutionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
   "instanceId": "550e8400-e29b-41d4-a716-446655440000",
@@ -577,7 +577,7 @@ When using a CONSOLE handler, FluentBit collects logs from stdout via the contai
 [FILTER]
     Name              grep
     Match             kube.*
-    Regex             log {"eventType":"io.serverlessworkflow.*
+    Regex             log {"eventType":"cloud.openworkflow.sdk.*
 
 [OUTPUT]
     Name              pgsql

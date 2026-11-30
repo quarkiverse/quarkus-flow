@@ -1,9 +1,9 @@
 package io.quarkiverse.flow.internal;
 
 /**
- * Fired when the {@link io.serverlessworkflow.impl.WorkflowApplication} is ready.
+ * Fired when the {@link cloud.openworkflow.sdk.impl.WorkflowApplication} is ready.
  *
- * @param id the {@link io.serverlessworkflow.impl.WorkflowApplication} id.
+ * @param id the {@link cloud.openworkflow.sdk.impl.WorkflowApplication} id.
  */
 public record WorkflowApplicationReadyEvent(String id) {
 }

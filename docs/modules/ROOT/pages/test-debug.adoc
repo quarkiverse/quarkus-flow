@@ -53,7 +53,7 @@ Assume you have a modern, reactive JAX-RS resource like this:
 [source,java]
 ----
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.WorkflowInstance;
+import cloud.openworkflow.sdk.api.WorkflowInstance;
 import io.smallrye.common.annotation.Identifier;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;

@@ -1,10 +1,9 @@
 package io.quarkiverse.flow.recorders;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
+import cloud.openworkflow.sdk.impl.jackson.ObjectMapperFactoryProvider;
 import io.quarkus.arc.runtime.BeanContainer;
 import io.quarkus.runtime.annotations.Recorder;
-import io.serverlessworkflow.impl.jackson.ObjectMapperFactoryProvider;
+import tools.jackson.databind.ObjectMapper;
 
 @Recorder
 public class SDKRecorder {

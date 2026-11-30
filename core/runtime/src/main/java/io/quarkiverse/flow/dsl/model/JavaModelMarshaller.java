@@ -1,8 +1,8 @@
 package io.quarkiverse.flow.dsl.model;
 
-import io.serverlessworkflow.impl.marshaller.CustomObjectMarshaller;
-import io.serverlessworkflow.impl.marshaller.WorkflowInputBuffer;
-import io.serverlessworkflow.impl.marshaller.WorkflowOutputBuffer;
+import cloud.openworkflow.sdk.impl.marshaller.CustomObjectMarshaller;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowInputBuffer;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowOutputBuffer;
 
 public class JavaModelMarshaller implements CustomObjectMarshaller<JavaModel> {
 

@@ -1,16 +1,16 @@
 package io.quarkiverse.flow.oidc;
 
-import static io.serverlessworkflow.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS;
+import static cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.URI;
 
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.api.types.AuthenticationPolicyUnion;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.dsl.FlowDSL;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import io.serverlessworkflow.api.types.AuthenticationPolicyUnion;
-import io.serverlessworkflow.api.types.Workflow;
 
 class TokenAuthPolicyTest {
 
