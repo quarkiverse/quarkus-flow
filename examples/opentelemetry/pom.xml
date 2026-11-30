@@ -18,7 +18,7 @@
         <surefire-plugin.version>3.6.1</surefire-plugin.version>
         <quarkus.flow.version>2.0.0-SNAPSHOT</quarkus.flow.version>
         <org.assertj.version>3.27.7</org.assertj.version>
-        <org.awaitility.version>4.3.0</org.awaitility.version>
+        <org.awaitility.version>4.4.0</org.awaitility.version>
     </properties>
 
     <dependencyManagement>
