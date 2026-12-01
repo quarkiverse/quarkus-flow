@@ -102,13 +102,15 @@ final class JandexMethodInputJsonSchema {
     private static final DotName MAP = DotName.createSimple(Map.class.getName());
     private static final DotName COLLECTION = DotName.createSimple(Collection.class.getName());
 
-    private static final java.util.Set<DotName> BOXED_NUMBER_TYPES = java.util.Set.of(
+    private static final Set<DotName> BOXED_NUMBER_TYPES = Set.of(
             DotName.createSimple("java.lang.Byte"),
             DotName.createSimple("java.lang.Short"),
             DotName.createSimple("java.lang.Integer"),
             DotName.createSimple("java.lang.Long"),
             DotName.createSimple("java.lang.Float"),
-            DotName.createSimple("java.lang.Double"));
+            DotName.createSimple("java.lang.Double"),
+            DotName.createSimple("java.math.BigDecimal"),
+            DotName.createSimple("java.math.BigInteger"));
 
     private JandexMethodInputJsonSchema() {
     }
