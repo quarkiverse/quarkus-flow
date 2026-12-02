@@ -1,6 +1,7 @@
 package io.quarkiverse.flow.providers;
 
 import java.util.Map;
+import java.util.concurrent.Executor;
 import java.util.function.Predicate;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -13,7 +14,13 @@ import cloud.openworkflow.sdk.impl.TaskContextData;
 import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import cloud.openworkflow.sdk.impl.WorkflowContextData;
 import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
+import io.grpc.CallOptions;
 import io.grpc.Channel;
+import io.grpc.ClientCall;
+import io.grpc.ClientInterceptor;
+import io.grpc.ClientInterceptors;
+import io.grpc.MethodDescriptor;
+import io.grpc.internal.SerializingExecutor;
 import io.quarkiverse.flow.config.ClientConfigCascade;
 import io.quarkiverse.flow.config.ClientNamingConvention;
 import io.quarkiverse.flow.config.FlowGrpcConfig;
@@ -33,6 +40,23 @@ public class GrpcChannelProvider implements WorkflowApplicationBuilderCustomizer
     static final String DEFAULT_CHANNEL_NAME = "flowGrpc";
 
     private static final Logger LOG = LoggerFactory.getLogger(GrpcChannelProvider.class);
+
+    /**
+     * Quarkus gRPC clients are backed by Vert.x, whose {@code ClientCall} dispatches each listener callback
+     * to {@link CallOptions#getExecutor()} as an independent task. With a multi-threaded executor (as the SDK
+     * provides) {@code onClose} may run before {@code onMessage}, dropping the response. Wrapping the executor
+     * in a {@link SerializingExecutor} (the same one grpc-java's own {@code ClientCallImpl} uses) restores the
+     * ordering guaranteed by grpc-java.
+     */
+    private static final ClientInterceptor SEQUENTIAL_CALLBACKS = new ClientInterceptor() {
+        @Override
+        public <ReqT, RespT> ClientCall<ReqT, RespT> interceptCall(MethodDescriptor<ReqT, RespT> method,
+                CallOptions callOptions, Channel next) {
+            Executor executor = callOptions.getExecutor();
+            return next.newCall(method, executor == null ? callOptions
+                    : callOptions.withExecutor(new SerializingExecutor(executor)));
+        }
+    };
 
     private final FlowGrpcConfig config = ConfigProvider.getConfig()
             .unwrap(SmallRyeConfig.class)
@@ -94,7 +118,7 @@ public class GrpcChannelProvider implements WorkflowApplicationBuilderCustomizer
                 .select(Channel.class, GrpcClient.Literal.of(name));
         if (instance.isResolvable()) {
             LOG.debug("Resolved named gRPC channel '{}' from Quarkus CDI", name);
-            return instance.get();
+            return ClientInterceptors.intercept(instance.get(), SEQUENTIAL_CALLBACKS);
         } else {
             LOG.warn("Could not resolve named gRPC channel '{}'. Available instances are {}", name,
                     instance.listActive());
