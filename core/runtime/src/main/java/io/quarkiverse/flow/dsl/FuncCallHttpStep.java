@@ -21,6 +21,10 @@ public class FuncCallHttpStep extends Step<FuncCallHttpStep, FuncCallHttpTaskBui
     public FuncCallHttpStep() {
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
     @Override
     public FuncCallHttpStep self() {
         return this;

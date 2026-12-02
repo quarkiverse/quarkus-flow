@@ -1892,13 +1892,16 @@ public final class FlowDSL {
      * tasks(FlowDSL.call("fetchUsers", FlowDSL.http().get().endpoint("http://service/users")));
      * }</pre>
      *
-     * @param name task name, or {@code null} for an anonymous task
+     * @param name task name, or {@code null} to keep the name given to the spec (anonymous if it has none)
      * @param spec fluent HTTP spec built via {@link #http()}
      * @return a {@link FuncTaskConfigurer} that adds an HTTP task
      */
     public static FuncTaskConfigurer call(String name, FuncCallHttpStep spec) {
         Objects.requireNonNull(spec, "spec");
-        return call(name, (FuncCallHttpConfigurer) spec::accept);
+        if (name != null) {
+            spec.setName(name);
+        }
+        return spec;
     }
 
     /**
@@ -1939,13 +1942,15 @@ public final class FlowDSL {
      *         .build();
      * }</pre>
      *
-     * @param name task name, or {@code null} for an anonymous task
+     * @param name task name, or {@code null} to keep the name given to the spec (anonymous if it has none)
      * @param spec fluent OpenAPI spec built via {@link #openapi()}
      * @return a {@link FuncTaskConfigurer} that adds a named OpenAPI call task
      */
     public static FuncTaskConfigurer call(String name, FuncCallOpenAPIStep spec) {
         Objects.requireNonNull(spec, "spec");
-        spec.setName(name);
+        if (name != null) {
+            spec.setName(name);
+        }
         return spec;
     }
 
@@ -2012,13 +2017,15 @@ public final class FlowDSL {
      *                         .argument("name", "World")));
      * }</pre>
      *
-     * @param name task name, or {@code null} for an anonymous task
+     * @param name task name, or {@code null} to keep the name given to the spec (anonymous if it has none)
      * @param spec fluent gRPC spec built via {@link #grpc()}
      * @return a {@link FuncTaskConfigurer} that adds a named gRPC call task
      */
     public static FuncTaskConfigurer call(String name, FuncCallGrpcStep spec) {
         Objects.requireNonNull(spec, "spec");
-        spec.setName(name);
+        if (name != null) {
+            spec.setName(name);
+        }
         return spec;
     }
 
