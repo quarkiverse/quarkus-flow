@@ -1,5 +1,7 @@
 package io.quarkiverse.flow.opentelemetry.runtime;
 
+import java.util.concurrent.CompletableFuture;
+
 import org.eclipse.microprofile.config.ConfigProvider;
 
 import io.opentelemetry.context.Context;
@@ -8,7 +10,11 @@ import io.quarkiverse.flow.dsl.types.AgentFunction;
 import io.quarkiverse.flow.dsl.types.CallJava;
 import io.quarkiverse.flow.opentelemetry.runtime.config.FlowOTelConfig;
 import io.serverlessworkflow.api.types.CallFunction;
+import io.serverlessworkflow.api.types.CallGRPC;
+import io.serverlessworkflow.api.types.CallHTTP;
+import io.serverlessworkflow.api.types.CallOpenAPI;
 import io.serverlessworkflow.api.types.TaskBase;
+import io.serverlessworkflow.impl.WorkflowModel;
 import io.serverlessworkflow.impl.executors.CallableTask;
 import io.serverlessworkflow.impl.executors.CallableTaskProxyBuilder;
 
@@ -21,16 +27,23 @@ import io.serverlessworkflow.impl.executors.CallableTaskProxyBuilder;
  * <p>
  * Controlled by {@code quarkus.flow.otel.task-span-current} (default {@code true}).
  * <p>
- * The scope only covers {@link CallableTask#apply}, so it is only applied to Java function call tasks
- * ({@code call: Java}, which is what the Java DSL's {@code function(..)}, {@code consume(..)} and {@code agent(..)}
- * produce, including the tasks of generated agentic workflows). Their body either runs inside {@code apply} or is
- * submitted to the workflow's managed executor from inside it, which carries the current context over.
+ * Applied to these call tasks:
+ * <ul>
+ * <li>Java function calls ({@code call: Java}, which is what the Java DSL's {@code function(..)}, {@code consume(..)}
+ * and {@code agent(..)} produce, including the tasks of generated agentic workflows). Their body either runs inside
+ * {@code apply} or is submitted to the workflow's managed executor from inside it, which carries the current context
+ * over.</li>
+ * <li>gRPC calls. The call is started synchronously inside {@code apply}, where the Quarkus gRPC tracing interceptor
+ * reads the current context.</li>
+ * <li>HTTP and OpenAPI calls. Work done inside {@code apply} (request decorators, auth providers) runs under the task
+ * span. The request itself is sent later on a worker thread, so the client span is parented by the explicit handoff
+ * done by {@link OTelTaskContextRequestDecorator} and {@link OTelTaskContextClientFilter}.</li>
+ * </ul>
+ * A2A, AsyncAPI and MCP calls are excluded, as is a {@code call: <function>} referring to a catalog or inline function,
+ * which can resolve to any call type.
  * <p>
- * Other call tasks keep the previous behavior. HTTP, OpenAPI, gRPC and similar tasks don't do their work inside
- * {@code apply}: they finish it asynchronously after {@code apply} returns. Making the task span current around
- * {@code apply} doesn't reliably reach their client spans, and in testing it sometimes attached a call to the span of a
- * different task. A {@code call: <function>} referring to a catalog or inline function can resolve to any of those, so
- * it is excluded too.
+ * When the task future completes asynchronously, the context that was current when the proxy was entered is
+ * re-attached on the completing thread before the workflow continues; see {@link #build(CallableTask)}.
  * <p>
  * Also stores a {@link FlowTaskSpanRef} in the context it makes current, so a LangChain4j agent invoked from the task
  * body can be detected and type the span as a GenAI {@code invoke_agent} operation at runtime. The ref is pre-seeded as
@@ -59,7 +72,13 @@ public class OTelTaskSpanProxy implements CallableTaskProxyBuilder {
 
     @Override
     public boolean accept(TaskBase taskBase) {
-        return enabled && taskBase instanceof CallFunction function && CallJava.JAVA_CALL_KEY.equals(function.getCall());
+        if (!enabled) {
+            return false;
+        }
+        if (taskBase instanceof CallFunction function) {
+            return CallJava.JAVA_CALL_KEY.equals(function.getCall());
+        }
+        return (taskBase instanceof CallHTTP) || (taskBase instanceof CallOpenAPI) || (taskBase instanceof CallGRPC);
     }
 
     @Override
@@ -67,21 +86,25 @@ public class OTelTaskSpanProxy implements CallableTaskProxyBuilder {
         return PRIORITY;
     }
 
+    /**
+     * Wraps the task so its span is current while {@code apply} runs.
+     * <p>
+     * When the returned future is not yet complete, the workflow continues on whichever thread completes it, usually a
+     * worker of the workflow's managed executor. That worker's (duplicated) Vert.x context was set up from inside this
+     * proxy's scope, so it holds the task span, and MicroProfile Context Propagation restores it there once the body
+     * finishes. Without a reset, the following tasks would inherit this task's span. So the context that was current
+     * when the proxy was entered is attached on the completing thread before the returned future completes.
+     * <p>
+     * That attach is deliberately never closed. Closing it would restore the task span on the worker's context, which
+     * brings the leak back. On the caller's own context, the entry context is exactly what was there before the task,
+     * so leaving it attached is the same as this proxy's own scope close.
+     */
     @Override
     public CallableTask build(CallableTask delegate) {
         return (workflowContext, taskContext, input) -> {
-            WorkflowInstrumentationContext ctx = WorkflowInstrumentationContext
-                    .getWorkflowInstrumentationContext(workflowContext.instanceData());
-            if (ctx == null) {
-                return delegate.apply(workflowContext, taskContext, input);
-            }
-
-            InstrumentationContext taskSpanCtx = ctx.getTaskInstanceContext(
-                    taskContext.position().jsonPointer(),
-                    taskContext.iteration(),
-                    taskContext.retryAttempt());
-
-            if (taskSpanCtx == null || taskSpanCtx.getStartSpan() == null) {
+            InstrumentationContext taskSpanCtx = TaskSpanContexts.taskInstrumentation(workflowContext, taskContext)
+                    .orElse(null);
+            if (taskSpanCtx == null) {
                 return delegate.apply(workflowContext, taskContext, input);
             }
 
@@ -89,11 +112,28 @@ public class OTelTaskSpanProxy implements CallableTaskProxyBuilder {
                     .filter(AgentFunction.class::isInstance)
                     .isPresent();
             FlowTaskSpanRef taskSpanRef = new FlowTaskSpanRef(taskSpanCtx.getStartSpan(), alreadyTyped);
-            Context taskSpanContext = taskSpanCtx.getStartSpan().storeInContext(taskSpanCtx.getParentContext())
+            Context taskSpanContext = TaskSpanContexts.taskSpanContext(taskSpanCtx)
                     .with(FlowTaskSpanRef.KEY, taskSpanRef);
+
+            Context entryContext = Context.current();
+            CompletableFuture<WorkflowModel> result;
             try (Scope ignored = taskSpanContext.makeCurrent()) {
-                return delegate.apply(workflowContext, taskContext, input);
+                result = delegate.apply(workflowContext, taskContext, input);
             }
+            if (result.isDone()) {
+                return result;
+            }
+            CompletableFuture<WorkflowModel> reset = new CompletableFuture<>();
+            result.whenComplete((value, error) -> {
+                @SuppressWarnings({ "unused", "resource" })
+                Scope sticky = entryContext.makeCurrent();
+                if (error != null) {
+                    reset.completeExceptionally(error);
+                } else {
+                    reset.complete(value);
+                }
+            });
+            return reset;
         };
     }
 }

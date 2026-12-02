@@ -11,6 +11,7 @@ import jakarta.ws.rs.Path;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import io.opentelemetry.api.trace.Tracer;
 import io.quarkiverse.flow.Flow;
 import io.serverlessworkflow.impl.WorkflowInstance;
 import io.serverlessworkflow.impl.WorkflowStatus;
@@ -19,6 +20,8 @@ import io.smallrye.mutiny.Uni;
 
 @Path("otel-workflows")
 public class OTelWorkflowsResource {
+
+    public static final String AFTER_WORKFLOW_SPAN = "after-workflow";
 
     @Inject
     @Identifier("otel:otel-set-task:1.0.0")
@@ -142,6 +145,42 @@ public class OTelWorkflowsResource {
     @POST
     public Uni<Map<String, Object>> postHttpForkFlow(ObjectNode input) {
         return doCall(httpForkFlow, input);
+    }
+
+    @Inject
+    @Identifier("otel:otel-openapi:1.0.0")
+    Flow openApiFlow;
+
+    @Inject
+    HttpAfterJavaFlow httpAfterJavaFlow;
+
+    @Inject
+    HttpBasicAuthFlow httpBasicAuthFlow;
+
+    @Inject
+    Tracer tracer;
+
+    @Path("otel-openapi")
+    @POST
+    public Uni<Map<String, Object>> postOpenApiFlow(ObjectNode input) {
+        return doCall(openApiFlow, input);
+    }
+
+    /**
+     * Also records an {@value #AFTER_WORKFLOW_SPAN} span once the workflow has completed, which must be a child of
+     * the request's server span rather than of one of the workflow's tasks.
+     */
+    @Path(HttpAfterJavaFlow.NAME)
+    @POST
+    public Uni<Map<String, Object>> postHttpAfterJavaFlow(ObjectNode input) {
+        return doCall(httpAfterJavaFlow, input)
+                .onItem().invoke(() -> tracer.spanBuilder(AFTER_WORKFLOW_SPAN).startSpan().end());
+    }
+
+    @Path(HttpBasicAuthFlow.NAME)
+    @POST
+    public Uni<Map<String, Object>> postHttpBasicAuthFlow(ObjectNode input) {
+        return doCall(httpBasicAuthFlow, input);
     }
 
     /**
