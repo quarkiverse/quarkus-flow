@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 
+import cloud.openworkflow.sdk.types.Errors;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
 import io.quarkus.test.junit.QuarkusTest;
@@ -49,7 +50,7 @@ public class HelloResourceTest {
                 .then()
                 .statusCode(503)
                 .contentType(ContentType.JSON)
-                .body("type", containsString("https://serverlessworkflow.io/spec/1.0.0/errors/communication"));
+                .body("type", containsString(Errors.COMMUNICATION.toString()));
     }
 
     private static void shouldExecuteGetRequestForEchoName(String path) {

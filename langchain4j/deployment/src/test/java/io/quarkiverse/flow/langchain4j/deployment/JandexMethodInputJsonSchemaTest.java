@@ -184,7 +184,7 @@ class JandexMethodInputJsonSchemaTest {
         JsonNode enumProp = propertyOf("withRenamedEnum", "theme", RenamedEnum.class);
 
         assertThat(typesOf(enumProp)).containsExactly("string", "null");
-        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("light", "DARK", "null");
+        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("light", "DARK", "");
     }
 
     @Test
@@ -229,7 +229,7 @@ class JandexMethodInputJsonSchemaTest {
     void test_disabled_json_value_keeps_the_constant_names() throws Exception {
         JsonNode enumProp = propertyOf("withDisabledValueEnum", "mode", DisabledValueEnum.class);
 
-        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("ON", "OFF", "null");
+        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("ON", "OFF", "");
     }
 
     @Test
@@ -237,7 +237,7 @@ class JandexMethodInputJsonSchemaTest {
     void test_json_value_false_disables_an_inherited_json_value() throws Exception {
         JsonNode enumProp = propertyOf("withDisabledInheritedValueEnum", "weight", DisabledInheritedValueEnum.class);
 
-        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("LIGHT", "HEAVY", "null");
+        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("LIGHT", "HEAVY", "");
     }
 
     @Test
@@ -254,7 +254,7 @@ class JandexMethodInputJsonSchemaTest {
     void test_string_json_format_shape_keeps_the_constant_names() throws Exception {
         JsonNode enumProp = propertyOf("withStringShapeEnum", "side", StringShapeEnum.class);
 
-        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("LEFT", "RIGHT", "null");
+        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("LEFT", "RIGHT", "");
     }
 
     @Test

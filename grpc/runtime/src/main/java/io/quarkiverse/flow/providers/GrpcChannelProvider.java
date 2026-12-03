@@ -41,7 +41,7 @@ public class GrpcChannelProvider implements WorkflowApplicationBuilderCustomizer
 
     private static final Logger LOG = LoggerFactory.getLogger(GrpcChannelProvider.class);
 
-    /**
+    /*
      * Quarkus gRPC clients are backed by Vert.x, whose {@code ClientCall} dispatches each listener callback
      * to {@link CallOptions#getExecutor()} as an independent task. With a multi-threaded executor (as the SDK
      * provides) {@code onClose} may run before {@code onMessage}, dropping the response. Wrapping the executor
