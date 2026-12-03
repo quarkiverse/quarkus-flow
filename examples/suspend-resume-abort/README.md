@@ -22,7 +22,7 @@ If user stops the JVM and run another one, workflow execution is automatically r
 
 ### Prerequisites
 
-* Java 17+ and Maven
+* Java 21+ and Maven
 
 ### 1) Run the app
 

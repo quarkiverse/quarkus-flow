@@ -96,7 +96,7 @@ See [`runner/app/`](runner/app/) for complete documentation.
 
 | Component | Version |
 |-----------|---------|
-| Quarkus | 3.39.0+ |
+| Quarkus | 4.0.0+ |
 | JDK | 17, 21, 25 |
 | Open Workflow Specification DSL | 1.0.0 |
 | Open Workflow SDK | 7.29.0.Final |

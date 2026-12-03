@@ -15,7 +15,7 @@ A minimal example that calls a **public OpenAPI** at runtime and shows the resul
 
 ### Prerequisites
 
-* Java 17+ and Maven
+* Java 21+ and Maven
 * Outbound internet access (the example talks to the public Petstore API)
 * (Optional) A browser with dev tools enabled for inspecting JSON responses
 

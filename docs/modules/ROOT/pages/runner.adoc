@@ -29,7 +29,7 @@ This enables runtime workflow deployment where definitions are managed externall
 
 == Prerequisites
 
-* Java 17 or newer
+* Java 21 or newer
 * Maven 3.8+ or link:https://quarkus.io/guides/cli-tooling[Quarkus CLI]
 * An existing Quarkus project, or create one:
 +

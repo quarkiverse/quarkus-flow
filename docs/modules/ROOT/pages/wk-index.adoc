@@ -16,7 +16,7 @@ You will:
 
 == Prerequisites
 
-* Java 17+ and Maven (or the Quarkus CLI) installed.
+* Java 21+ and Maven (or the Quarkus CLI) installed.
 * A recent Quarkus version compatible with Quarkus Flow.
 * For the optional integration labs:
 ** **Messaging:** Docker running locally (Quarkus Dev Services will automatically spin up a Kafka broker for you).

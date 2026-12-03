@@ -84,7 +84,7 @@ This guide helps Claude Code (and contributors using it) work effectively with t
 
 **Quarkus Flow** is a lightweight workflow engine for Quarkus based on the Open Workflow specification (CNCF sandbox project). It supports classic workflows and Agentic AI orchestrations with LangChain4j integration.
 
-- **Tech Stack**: Java 17+, Maven, Quarkus framework
+- **Tech Stack**: Java 21+, Maven, Quarkus framework
 - **Architecture**: Multi-module Quarkus extension with runtime/deployment split
 - **Spec**: Open Workflow (https://open-workflow-specification.org/)
 - **Docs**: https://docs.quarkiverse.io/quarkus-flow/dev/
@@ -158,7 +158,7 @@ This automatically runs unit tests. Integration tests are skipped by default.
 
 - **Unit tests**: Run via Surefire (`**/src/test/**/*Test.java`) - automatically included in `./mvnw clean install`
 - **Integration tests**: Run via Failsafe (`**/src/test/**/*IT.java`) - require `-DskipITs=false`
-- **Test matrix**: Ubuntu + Windows, JDK 17/21/25
+- **Test matrix**: Ubuntu + Windows, JDK 21/25
 - Integration tests use Quarkus Dev Services (Testcontainers)
 
 ### Important Testing Rules

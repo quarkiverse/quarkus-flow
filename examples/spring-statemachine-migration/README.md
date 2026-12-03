@@ -76,7 +76,7 @@ Beyond the 1:1 mapping, moving here buys you things Spring StateMachine either f
 
 ### Prerequisites
 
-- Java 17+ and Maven
+- Java 21+ and Maven
 - Docker (Quarkus Dev Services auto-provisions Kafka for the `listen`/`emit` events)
 
 ### Start (contributors building from `main`)
