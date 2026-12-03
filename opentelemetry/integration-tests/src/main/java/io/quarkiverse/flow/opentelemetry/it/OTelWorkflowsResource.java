@@ -9,13 +9,12 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
 import cloud.openworkflow.sdk.impl.WorkflowInstance;
 import cloud.openworkflow.sdk.impl.WorkflowStatus;
 import io.quarkiverse.flow.Flow;
 import io.smallrye.common.annotation.Identifier;
 import io.smallrye.mutiny.Uni;
+import tools.jackson.databind.node.ObjectNode;
 
 @Path("otel-workflows")
 public class OTelWorkflowsResource {

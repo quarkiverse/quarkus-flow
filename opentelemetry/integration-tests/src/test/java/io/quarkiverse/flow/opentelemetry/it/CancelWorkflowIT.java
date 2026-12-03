@@ -13,6 +13,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.lifecycle.EventType;
 import io.quarkiverse.flow.opentelemetry.it.util.SpanInfo;
 import io.quarkus.test.junit.QuarkusIntegrationTest;
 import io.restassured.RestAssured;
@@ -34,7 +35,7 @@ class CancelWorkflowIT extends OTelBaseIT {
     private static final int RUNS = 5;
     private static final String LISTEN_WORKFLOW = "otel-listen-task";
     private static final String WAIT_WORKFLOW = "otel-wait-task";
-    private static final String WORKFLOW_CANCELLED = "cloud.openworkflow.sdk.workflow.cancelled.v1";
+    private static final String WORKFLOW_CANCELLED = EventType.WORKFLOW_CANCELLED.toString();
 
     @Override
     String workflowName() {
