@@ -28,10 +28,13 @@ import cloud.openworkflow.sdk.impl.WorkflowDefinition;
 import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import cloud.openworkflow.sdk.impl.auth.WorkflowAuthProvider;
 import io.quarkiverse.flow.oidc.FlowOidcConfig;
+import io.quarkiverse.flow.oidc.cache.TokenCacheRepository;
+import io.quarkiverse.flow.oidc.metrics.NoopFlowOidcMetrics;
 import io.quarkiverse.flow.oidc.registry.EndpointKey;
 import io.quarkiverse.flow.oidc.registry.OidcClientRegistry;
 import io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar;
 import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
+import io.quarkiverse.flow.oidc.subject.SubjectTokenResolver;
 import io.quarkus.oidc.client.OidcClient;
 
 class OidcAuthProviderFactoryTest {
@@ -51,7 +54,8 @@ class OidcAuthProviderFactoryTest {
 
         OidcConfigResolver mockConfigResolver = mock(OidcConfigResolver.class);
 
-        factory = new OidcAuthProviderFactory(mockRegistry, mockListener, mockConfigResolver);
+        factory = new OidcAuthProviderFactory(mockRegistry, mockListener, mockConfigResolver,
+                mock(SubjectTokenResolver.class), mock(TokenCacheRepository.class), false, new NoopFlowOidcMetrics());
 
         // Setup workflow definition mocks
         mockDefinition = mock(WorkflowDefinition.class);

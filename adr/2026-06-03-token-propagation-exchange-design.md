@@ -1,7 +1,7 @@
 # Token Propagation and Exchange for Quarkus Flow
 
-**Date**: 2026-06-08 (last updated: 2026-06-30)  
-**Status**: Proposed  
+**Date**: 2026-06-08 (last updated: 2026-12-02)  
+**Status**: Proposed. Phase 1 partially superseded by [2026-12-02 OIDC token propagation, cache and refresh](2026-12-02-oidc-token-propagation-cache-refresh-design.md) ([#671](https://github.com/quarkiverse/quarkus-flow/issues/671))  
 **Context**: ADR for implementing token propagation and exchange feature
 
 ## Context
@@ -207,6 +207,10 @@ Token caching is therefore **per-`OidcClient` (Quarkus)** today — there is no 
 proactive refresh) and the §7 `FlowOidcConfig` (`token-exchange`/`subject-token`/`auth` maps) remain
 **Phase 1/2 proposed design and are not yet implemented**.
 
+> **2026-12-02:** Phase 1 is restated on top of the shipped `AuthProviderFactory` code in
+> [2026-12-02 OIDC token propagation, cache and refresh](2026-12-02-oidc-token-propagation-cache-refresh-design.md).
+> Sections §2-§10 below are kept for history; each one says which section of the new ADR replaces it.
+
 ## Architecture Overview
 
 ### High-Level Flow
@@ -316,6 +320,10 @@ public class AuthenticationRequestDecorator implements HttpRequestDecorator {
 
 ### 2. AuthenticationProvider Interface
 
+> **Superseded for Phase 1** by [2026-12-02](2026-12-02-oidc-token-propagation-cache-refresh-design.md) §1: there is no
+> separate provider abstraction. Propagation, exchange and client credentials are decided in `OidcClientAuthProvider`,
+> the SDK `AuthProvider` installed by `OidcAuthProviderFactory`.
+
 Central abstraction for all authentication strategies:
 
 ```java
@@ -364,6 +372,10 @@ public interface AuthenticationProvider {
 
 ### 3. AuthenticationRegistry
 
+> **Superseded for Phase 1** by [2026-12-02](2026-12-02-oidc-token-propagation-cache-refresh-design.md) §1 and §5: the
+> SDK's `AuthProviderFactory` does the routing, and the mode (propagation or not) comes from the
+> `quarkus.flow.oidc.client.<key>` cascade in `OidcConfigResolver`.
+
 CDI bean that routes to the right provider:
 
 ```java
@@ -389,6 +401,11 @@ public class AuthenticationRegistry {
 CDI `Instance<>` provides dynamic provider discovery, making it easy to add new authentication strategies.
 
 ### 4. Subject Token Extraction
+
+> **Superseded for Phase 1** by [2026-12-02](2026-12-02-oidc-token-propagation-cache-refresh-design.md) §2. The
+> DSL expression is back as the first source, because the shipped `OidcAuthProviderFactory` resolves it without a
+> second token call. The inbound token is captured by a priority-0 lifecycle listener when the instance starts, and
+> kept in memory only, in a `@MetaTransient` metadata holder that the persistence stores skip.
 
 > **Phase 0 revision:** the original design listed an **expression-based / DSL** subject token
 > (`oauth2(..., subject("${ ... }"))`) as the highest-priority source. Phase 0 found this is **not
@@ -455,6 +472,10 @@ public class SubjectTokenExtractor {
 This design keeps task authentication separate from app security while allowing workflows to leverage authenticated user identity when needed.
 
 ### 5. Token Caching
+
+> **Superseded for Phase 1** by [2026-12-02](2026-12-02-oidc-token-propagation-cache-refresh-design.md) §3. The key is
+> the OIDC client identity (not the auth scheme name), plus the subject hash, audience and scopes. Acquisition is
+> single flight per key, tokens without `expires_in` are not cached, and client-credentials tokens are cached too.
 
 #### 5.1 TokenCacheRepository Interface
 
@@ -632,6 +653,10 @@ public class InMemoryTokenCacheRepository implements TokenCacheRepository {
 
 ### 6. OIDC Client Configuration
 
+> **Superseded** by the shipped named-client routing (`quarkus.flow.oidc.client.<key>.name`, resolved by
+> `OidcConfigResolver`), see [2026-07-06 OIDC client delegation](2026-07-06-oidc-client-delegation.md) and
+> [2026-07-07 unified client naming](2026-07-07-unified-client-naming-pattern.md).
+
 #### 6.1 Named OIDC Clients
 
 Support multiple OIDC servers via named clients (similar to named HTTP clients):
@@ -729,6 +754,11 @@ public class TokenExchangeClient {
 ```
 
 ### 7. Configuration
+
+> **Superseded for Phase 1** by [2026-12-02](2026-12-02-oidc-token-propagation-cache-refresh-design.md) §5:
+> propagation is a `token-propagation.enabled` flag on the existing `quarkus.flow.oidc.client.<key>` cascade, next to
+> `subject-token.*` and `token-cache.*`. There is no `auth.<scheme>` map and no `token-exchange.enabled` switch; the
+> policy's grant decides whether a token is exchanged.
 
 #### 7.1 Configuration Structure
 
@@ -842,6 +872,10 @@ public class AuthConfigResolver {
 
 ### 8. Proactive Token Refresh
 
+> **Superseded for Phase 1** by [2026-12-02](2026-12-02-oidc-token-propagation-cache-refresh-design.md) §4: the monitor
+> only evicts tokens within the refresh window (`Vertx.setPeriodic`), and the cache lookup already treats them as a
+> miss. Re-exchange and refresh-token use are Phase 2 ("Phase 2 direction" in the new ADR).
+
 Background monitor that refreshes tokens before expiration:
 
 ```java
@@ -937,6 +971,9 @@ public class TokenRefreshMonitor {
 
 ### 9. Workflow Lifecycle Integration
 
+> **Superseded for Phase 1** by [2026-12-02](2026-12-02-oidc-token-propagation-cache-refresh-design.md) §3.4: one
+> lifecycle listener captures the subject token at start and unlinks the instance on completed/failed/cancelled.
+
 #### 9.1 Token Lifecycle Manager
 
 ```java
@@ -985,6 +1022,10 @@ public class TokenCleanupEventListener implements WorkflowEventListener {
 4. Orphaned tokens evicted from cache
 
 ### 10. Error Handling
+
+> **Superseded for Phase 1** by [2026-12-02](2026-12-02-oidc-token-propagation-cache-refresh-design.md) §1.1 and §7: a
+> missing subject token means no `Authorization` header (needs an SDK change), and a failed exchange fails the task
+> without a hidden retry; the workflow's retry policy applies.
 
 #### 10.1 Token Extraction Failures
 
@@ -1277,6 +1318,10 @@ examples/oidc/
 - Reduced duplication
 
 ### Phase 1 Modules (Advanced OIDC Features)
+
+> **Superseded:** Phase 1 lives in the existing `oidc/` extension (`runtime`, `deployment`, `integration-tests`); no
+> new module and no `HttpRequestDecorator` service file. See
+> [2026-12-02](2026-12-02-oidc-token-propagation-cache-refresh-design.md), "Implementation plan".
 
 **Note**: Builds on basic OIDC support in `core` (added in Phase 0 if needed)
 
@@ -1621,12 +1666,17 @@ quarkus.openapi-generator.<service>.auth.<name>.token-propagation
 
 1. **Phase 1 proactive refresh**: Should we store subject tokens (encrypted) to enable refresh, or defer to Phase 2?
    - **Decision**: Defer to Phase 2. Phase 1 tokens expire naturally, tasks retry on 401.
+   - **2026-12-02 update**: storing the subject token alone isn't enough, because it has usually expired after a long
+     pause. Options (including refresh tokens) are listed in "Phase 2 direction" of the
+     [2026-12-02 ADR](2026-12-02-oidc-token-propagation-cache-refresh-design.md), not decided yet.
 
 2. **Token revocation**: Should we support OIDC token revocation endpoint on workflow cancel?
    - **Decision**: Out of scope for Phase 1. Can add as opt-in feature later.
 
 3. **Metrics**: What token-related metrics should we expose (cache hits, exchange failures, refresh count)?
    - **Decision**: Basic metrics in Phase 1 (exchange count, cache hit rate), detailed in Phase 2.
+   - **2026-12-02 update**: the Phase 1 meters are listed in §6 of the
+     [2026-12-02 ADR](2026-12-02-oidc-token-propagation-cache-refresh-design.md).
 
 4. **Actor tokens**: SW spec supports `actor` token for delegation scenarios. Support in Phase 1?
    - **Decision**: Out of scope for Phase 1. Can add when user demand emerges.
@@ -1722,6 +1772,10 @@ quarkus.openapi-generator.<service>.auth.<name>.token-propagation
 
 ### Phase 1: Advanced OIDC Features
 
+> **Superseded:** the three issues below were merged into
+> [#671](https://github.com/quarkiverse/quarkus-flow/issues/671), planned in
+> [2026-12-02](2026-12-02-oidc-token-propagation-cache-refresh-design.md).
+
 **GitHub Issues**:
 
 7. **Issue #XXX: Token Propagation**
@@ -1787,6 +1841,9 @@ quarkus.openapi-generator.<service>.auth.<name>.token-propagation
 ---
 
 ### Phase 2: Persistence
+
+> **2026-12-02:** see also "Phase 2 direction" (subject token after a restart or for event-started instances) and
+> "Comparison with Kogito / SonataFlow" in [2026-12-02](2026-12-02-oidc-token-propagation-cache-refresh-design.md).
 
 **GitHub Issues**:
 

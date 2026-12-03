@@ -1,0 +1,10 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "GET",
+    "urlPath": "/propagation-service/whoami"
+  },
+  "response": {
+    "status": 401
+  }
+}

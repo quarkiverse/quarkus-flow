@@ -49,9 +49,24 @@ public interface FlowOidcConfig {
     Map<String, ClientOverrideConfig> client();
 
     /**
+     * Where the subject token used for token propagation and token exchange comes from.
+     */
+    SubjectTokenConfig subjectToken();
+
+    /**
+     * Caching of exchanged and client-credentials tokens.
+     */
+    TokenCacheConfig tokenCache();
+
+    /**
      * Routes a workflow, task or named authentication policy to a pre-configured Quarkus OIDC client.
      */
     interface ClientOverrideConfig {
+
+        /**
+         * Forwarding of the subject token to the downstream service.
+         */
+        TokenPropagationConfig tokenPropagation();
 
         /**
          * The Quarkus OIDC client name to use, configured under {@code quarkus.oidc-client.<name>}. That client's own
@@ -79,5 +94,87 @@ public interface FlowOidcConfig {
          */
         @WithDefault("10s")
         Duration connectionTimeout();
+    }
+
+    /**
+     * Forwarding of the subject token to the downstream service.
+     */
+    interface TokenPropagationConfig {
+
+        /**
+         * Whether to forward the subject token unchanged as {@code Authorization: Bearer <token>} instead of
+         * negotiating a token with the OIDC client. Takes precedence over token exchange.
+         * <p>
+         * Unset entries don't override a less specific key, so a task-level entry that only sets
+         * {@link ClientOverrideConfig#name()} keeps the workflow-level value. When no key sets it, propagation is off.
+         */
+        Optional<Boolean> enabled();
+    }
+
+    /**
+     * Subject token sources, used in this order: the {@code subject} declared on the authentication policy, the
+     * workflow input, then the caller's {@code SecurityIdentity} captured when the instance starts.
+     */
+    interface SubjectTokenConfig {
+
+        /**
+         * The workflow input field holding the subject token.
+         * <p>
+         * The workflow input is persisted with the instance when a persistence module is present, so a token passed
+         * this way is stored like the rest of the input.
+         */
+        @WithDefault("subjectToken")
+        String inputKey();
+
+        /**
+         * Capture of the caller's token from the {@code SecurityIdentity}.
+         */
+        SecurityIdentityConfig securityIdentity();
+    }
+
+    /**
+     * Capture of the caller's token from the {@code SecurityIdentity} when a workflow instance starts.
+     */
+    interface SecurityIdentityConfig {
+
+        /**
+         * Whether to capture the caller's token when a workflow instance starts. The instance must be started inside
+         * the request; an instance started from another thread sees no identity.
+         */
+        @WithDefault("true")
+        boolean enabled();
+
+        /**
+         * The identity attribute holding the raw token, for authentication mechanisms that don't expose it as a
+         * {@code TokenCredential} (for example, set by an application {@code SecurityIdentityAugmentor}). When unset,
+         * the token is read from the identity's {@code TokenCredential}, which covers {@code quarkus-oidc} and
+         * {@code smallrye-jwt}.
+         */
+        Optional<String> attribute();
+    }
+
+    /**
+     * Caching of exchanged and client-credentials tokens.
+     */
+    interface TokenCacheConfig {
+
+        /**
+         * Whether to cache exchanged and client-credentials tokens. When disabled, every call requests a new token.
+         */
+        @WithDefault("true")
+        boolean enabled();
+
+        /**
+         * A cached token that expires within this window is treated as expired, so the next call requests a new one.
+         */
+        @WithDefault("30s")
+        Duration refreshWindow();
+
+        /**
+         * How often tokens that entered the refresh window are evicted in the background. {@code 0} disables the
+         * background eviction; expired tokens are then dropped only when they are looked up.
+         */
+        @WithDefault("60s")
+        Duration monitorInterval();
     }
 }

@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "ANY",
+    "urlPath": "/openapi-propagation/openapi.json"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": "{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"Propagation service\",\"version\":\"1.0\"},\"servers\":[{\"url\":\"{{request.baseUrl}}/propagation-service\"}],\"paths\":{\"/whoami\":{\"get\":{\"operationId\":\"whoAmI\",\"responses\":{\"200\":{\"description\":\"The Authorization header the service received\"}}}}}}",
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

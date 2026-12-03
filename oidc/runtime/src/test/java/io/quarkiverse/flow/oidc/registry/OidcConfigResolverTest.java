@@ -303,6 +303,72 @@ class OidcConfigResolverTest {
         assertThat(timeout).isEqualTo(Duration.ofSeconds(10));
     }
 
+    @Test
+    @DisplayName("resolveTokenPropagation returns false when no overrides")
+    void test_resolveTokenPropagation_default_false() {
+        WorkflowDefinitionId workflowId = createWorkflowId("test-ns", "test-workflow", "1.0.0");
+
+        assertThat(resolver.resolveTokenPropagation(workflowId, "my-task", "my-policy")).isFalse();
+    }
+
+    @Test
+    @DisplayName("resolveTokenPropagation applies a workflow-level value to its tasks")
+    void test_resolveTokenPropagation_workflow_level() {
+        WorkflowDefinitionId workflowId = createWorkflowId("test-ns", "test-workflow", "1.0.0");
+
+        addTokenPropagationOverride("test-workflow", Optional.of(true)); // workflow short
+
+        assertThat(resolver.resolveTokenPropagation(workflowId, "my-task", null)).isTrue();
+    }
+
+    @Test
+    @DisplayName("resolveTokenPropagation lets a task-level value override the workflow-level one")
+    void test_resolveTokenPropagation_task_level_overrides_workflow() {
+        WorkflowDefinitionId workflowId = createWorkflowId("test-ns", "test-workflow", "1.0.0");
+
+        addTokenPropagationOverride("test-ns:test-workflow:1.0.0", Optional.of(true)); // workflow full
+        addTokenPropagationOverride("test-workflow.task.my-task", Optional.of(false)); // task short ← wins
+
+        assertThat(resolver.resolveTokenPropagation(workflowId, "my-task", null)).isFalse();
+        assertThat(resolver.resolveTokenPropagation(workflowId, "other-task", null)).isTrue();
+    }
+
+    @Test
+    @DisplayName("resolveTokenPropagation skips a more specific entry that doesn't set token-propagation.enabled")
+    void test_resolveTokenPropagation_skips_unset_entries() {
+        WorkflowDefinitionId workflowId = createWorkflowId("test-ns", "test-workflow", "1.0.0");
+
+        addTokenPropagationOverride("test-workflow", Optional.of(true)); // workflow short
+        // Task entry that only routes to a named client
+        addTokenPropagationOverride("test-ns:test-workflow:1.0.0.task.my-task", Optional.empty());
+        when(clientOverrides.get("test-ns:test-workflow:1.0.0.task.my-task").name())
+                .thenReturn(Optional.of("named-client"));
+
+        assertThat(resolver.resolveTokenPropagation(workflowId, "my-task", null)).isTrue();
+    }
+
+    @Test
+    @DisplayName("resolveTokenPropagation uses the named authentication policy when no workflow or task key matches")
+    void test_resolveTokenPropagation_named_policy() {
+        WorkflowDefinitionId workflowId = createWorkflowId("test-ns", "test-workflow", "1.0.0");
+
+        addTokenPropagationOverride("my-policy", Optional.of(true));
+
+        assertThat(resolver.resolveTokenPropagation(workflowId, "my-task", "my-policy")).isTrue();
+        assertThat(resolver.resolveTokenPropagation(workflowId, "my-task", null)).isFalse();
+    }
+
+    @Test
+    @DisplayName("resolveTokenPropagation prefers the workflow/task cascade over the named authentication policy")
+    void test_resolveTokenPropagation_cascade_wins_over_named_policy() {
+        WorkflowDefinitionId workflowId = createWorkflowId("test-ns", "test-workflow", "1.0.0");
+
+        addTokenPropagationOverride("my-policy", Optional.of(true));
+        addTokenPropagationOverride("test-ns:test-workflow", Optional.of(false)); // workflow medium ← wins
+
+        assertThat(resolver.resolveTokenPropagation(workflowId, "my-task", "my-policy")).isFalse();
+    }
+
     // ========== Helper Methods ==========
 
     private WorkflowDefinitionId createWorkflowId(String namespace, String name, String version) {
@@ -314,6 +380,15 @@ class OidcConfigResolverTest {
         FlowOidcConfig.ClientOverrideConfig config = mock(FlowOidcConfig.ClientOverrideConfig.class);
         when(config.connectionTimeout()).thenReturn(timeout);
         when(config.creationTimeout()).thenReturn(Duration.ofSeconds(10)); // default
+        when(config.name()).thenReturn(Optional.empty());
+        clientOverrides.put(key, config);
+    }
+
+    private void addTokenPropagationOverride(String key, Optional<Boolean> enabled) {
+        FlowOidcConfig.TokenPropagationConfig tokenPropagation = mock(FlowOidcConfig.TokenPropagationConfig.class);
+        when(tokenPropagation.enabled()).thenReturn(enabled);
+        FlowOidcConfig.ClientOverrideConfig config = mock(FlowOidcConfig.ClientOverrideConfig.class);
+        when(config.tokenPropagation()).thenReturn(tokenPropagation);
         when(config.name()).thenReturn(Optional.empty());
         clientOverrides.put(key, config);
     }

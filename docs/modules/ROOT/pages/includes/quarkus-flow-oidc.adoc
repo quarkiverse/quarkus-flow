@@ -70,6 +70,29 @@ endif::add-copy-button-to-env-var[]
 |link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-flow-oidc_quarkus-flow[icon:question-circle[title=More information about the Duration format]]
 |`+++10S+++`
 
+a| [[quarkus-flow-oidc_quarkus-flow-oidc-client-client-token-propagation-enabled]] [.property-path]##link:#quarkus-flow-oidc_quarkus-flow-oidc-client-client-token-propagation-enabled[`+++quarkus.flow.oidc.client."client".token-propagation.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.flow.oidc.client."client".token-propagation.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether to forward the subject token unchanged as `Authorization: Bearer <token>` instead of negotiating a token with the OIDC client. Takes precedence over token exchange.
+
+Unset entries don't override a less specific key, so a task-level entry that only sets `ClientOverrideConfig++#++name()` keeps the workflow-level value. When no key sets it, propagation is off.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_FLOW_OIDC_CLIENT__CLIENT__TOKEN_PROPAGATION_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_FLOW_OIDC_CLIENT__CLIENT__TOKEN_PROPAGATION_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
 a| [[quarkus-flow-oidc_quarkus-flow-oidc-client-client-name]] [.property-path]##link:#quarkus-flow-oidc_quarkus-flow-oidc-client-client-name[`+++quarkus.flow.oidc.client."client".name+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.flow.oidc.client."client".name+++[]
@@ -141,6 +164,134 @@ endif::add-copy-button-to-env-var[]
 --
 |link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-flow-oidc_quarkus-flow[icon:question-circle[title=More information about the Duration format]]
 |`+++10S+++`
+
+a| [[quarkus-flow-oidc_quarkus-flow-oidc-subject-token-input-key]] [.property-path]##link:#quarkus-flow-oidc_quarkus-flow-oidc-subject-token-input-key[`+++quarkus.flow.oidc.subject-token.input-key+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.flow.oidc.subject-token.input-key+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The workflow input field holding the subject token.
+
+The workflow input is persisted with the instance when a persistence module is present, so a token passed this way is stored like the rest of the input.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_FLOW_OIDC_SUBJECT_TOKEN_INPUT_KEY+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_FLOW_OIDC_SUBJECT_TOKEN_INPUT_KEY+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++subjectToken+++`
+
+a| [[quarkus-flow-oidc_quarkus-flow-oidc-subject-token-security-identity-enabled]] [.property-path]##link:#quarkus-flow-oidc_quarkus-flow-oidc-subject-token-security-identity-enabled[`+++quarkus.flow.oidc.subject-token.security-identity.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.flow.oidc.subject-token.security-identity.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether to capture the caller's token when a workflow instance starts. The instance must be started inside the request; an instance started from another thread sees no identity.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_FLOW_OIDC_SUBJECT_TOKEN_SECURITY_IDENTITY_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_FLOW_OIDC_SUBJECT_TOKEN_SECURITY_IDENTITY_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-flow-oidc_quarkus-flow-oidc-subject-token-security-identity-attribute]] [.property-path]##link:#quarkus-flow-oidc_quarkus-flow-oidc-subject-token-security-identity-attribute[`+++quarkus.flow.oidc.subject-token.security-identity.attribute+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.flow.oidc.subject-token.security-identity.attribute+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The identity attribute holding the raw token, for authentication mechanisms that don't expose it as a `TokenCredential` (for example, set by an application `SecurityIdentityAugmentor`). When unset, the token is read from the identity's `TokenCredential`, which covers `quarkus-oidc` and `smallrye-jwt`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_FLOW_OIDC_SUBJECT_TOKEN_SECURITY_IDENTITY_ATTRIBUTE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_FLOW_OIDC_SUBJECT_TOKEN_SECURITY_IDENTITY_ATTRIBUTE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-flow-oidc_quarkus-flow-oidc-token-cache-enabled]] [.property-path]##link:#quarkus-flow-oidc_quarkus-flow-oidc-token-cache-enabled[`+++quarkus.flow.oidc.token-cache.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.flow.oidc.token-cache.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether to cache exchanged and client-credentials tokens. When disabled, every call requests a new token.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_FLOW_OIDC_TOKEN_CACHE_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_FLOW_OIDC_TOKEN_CACHE_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-flow-oidc_quarkus-flow-oidc-token-cache-refresh-window]] [.property-path]##link:#quarkus-flow-oidc_quarkus-flow-oidc-token-cache-refresh-window[`+++quarkus.flow.oidc.token-cache.refresh-window+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.flow.oidc.token-cache.refresh-window+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+A cached token that expires within this window is treated as expired, so the next call requests a new one.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_FLOW_OIDC_TOKEN_CACHE_REFRESH_WINDOW+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_FLOW_OIDC_TOKEN_CACHE_REFRESH_WINDOW+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-flow-oidc_quarkus-flow[icon:question-circle[title=More information about the Duration format]]
+|`+++30S+++`
+
+a| [[quarkus-flow-oidc_quarkus-flow-oidc-token-cache-monitor-interval]] [.property-path]##link:#quarkus-flow-oidc_quarkus-flow-oidc-token-cache-monitor-interval[`+++quarkus.flow.oidc.token-cache.monitor-interval+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.flow.oidc.token-cache.monitor-interval+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How often tokens that entered the refresh window are evicted in the background. `0` disables the background eviction; expired tokens are then dropped only when they are looked up.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_FLOW_OIDC_TOKEN_CACHE_MONITOR_INTERVAL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_FLOW_OIDC_TOKEN_CACHE_MONITOR_INTERVAL+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-flow-oidc_quarkus-flow[icon:question-circle[title=More information about the Duration format]]
+|`+++60S+++`
 
 |===
 
