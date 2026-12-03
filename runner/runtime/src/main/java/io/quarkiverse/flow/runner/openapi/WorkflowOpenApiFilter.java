@@ -328,13 +328,13 @@ public class WorkflowOpenApiFilter implements OASFilter {
 
         // Type
         if (schemaNode.has("type")) {
-            String type = schemaNode.get("type").asText();
+            String type = schemaNode.get("type").asString();
             schema.setType(Collections.singletonList(Schema.SchemaType.valueOf(type.toUpperCase())));
         }
 
         // Description
         if (schemaNode.has("description")) {
-            schema.setDescription(schemaNode.get("description").asText());
+            schema.setDescription(schemaNode.get("description").asString());
         }
 
         // Properties (for object types)
@@ -355,7 +355,7 @@ public class WorkflowOpenApiFilter implements OASFilter {
         // Required fields
         if (schemaNode.has("required") && schemaNode.get("required").isArray()) {
             List<String> required = new ArrayList<>();
-            schemaNode.get("required").forEach(node -> required.add(node.asText()));
+            schemaNode.get("required").forEach(node -> required.add(node.asString()));
             schema.setRequired(required);
         }
 

@@ -95,7 +95,7 @@ public final class ServiceAccountTokenPeek {
         if (!namespace.isTextual() || !name.isTextual()) {
             return Optional.empty();
         }
-        return Optional.of(new ServiceAccountTokenClaims(namespace.asText(), name.asText()));
+        return Optional.of(new ServiceAccountTokenClaims(namespace.asString(), name.asString()));
     }
 
     private static String segment(String value) {

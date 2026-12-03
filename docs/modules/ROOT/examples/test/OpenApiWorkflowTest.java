@@ -10,11 +10,10 @@ import org.acme.ExampleWorkflowsWireMockResource;
 import org.acme.OpenApiWorkflow;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
 import cloud.openworkflow.sdk.impl.WorkflowModel;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
+import tools.jackson.databind.JsonNode;
 
 @QuarkusTest
 @QuarkusTestResource(ExampleWorkflowsWireMockResource.class)
@@ -39,9 +38,9 @@ public class OpenApiWorkflowTest {
         // Extract the first object in the array
         JsonNode firstPet = rootNode.get(0);
 
-        // Use Jackson's .asInt() and .asText() for safe assertions
+        // Use Jackson's .asInt() and .asString() for safe assertions
         assertEquals(101, firstPet.get("id").asInt());
-        assertEquals("Mocked Doggo", firstPet.get("name").asText());
-        assertEquals("available", firstPet.get("status").asText());
+        assertEquals("Mocked Doggo", firstPet.get("name").asString());
+        assertEquals("available", firstPet.get("status").asString());
     }
 }

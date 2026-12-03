@@ -55,13 +55,13 @@ public class FlowInstanceDeserializer extends ValueDeserializer<FlowInstance> {
         if (historyNode != null && historyNode.isArray()) {
             List<LifecycleEventSummary> events = new ArrayList<>();
             for (JsonNode eventNode : historyNode) {
-                String type = eventNode.get("type").asText();
+                String type = eventNode.get("type").asString();
                 String taskName = eventNode.has("taskName") && !eventNode.get("taskName").isNull()
-                        ? eventNode.get("taskName").asText()
+                        ? eventNode.get("taskName").asString()
                         : null;
                 Instant timestamp = Instant.ofEpochMilli(eventNode.get("timestamp").asLong());
                 String details = eventNode.has("details") && !eventNode.get("details").isNull()
-                        ? eventNode.get("details").asText()
+                        ? eventNode.get("details").asString()
                         : null;
                 events.add(new LifecycleEventSummary(type, taskName, timestamp, details));
             }

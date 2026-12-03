@@ -35,13 +35,13 @@ public class FlowWorkflowDefinitionDevUIJsonRPCTest extends DevUIJsonRPCTest {
     @Test
     public void shouldGenerateMermaidDiagram() throws Exception {
         JsonNode node = super.executeJsonRPCMethod("generateMermaidDiagram", Map.of("id", workflowId));
-        Assertions.assertTrue(node.get("mermaid").asText().contains("flowchart TD"));
+        Assertions.assertTrue(node.get("mermaid").asString().contains("flowchart TD"));
     }
 
     @Test
     public void shouldGetWorkflowInfo() throws Exception {
         JsonNode node = super.executeJsonRPCMethod("getWorkflows");
-        Assertions.assertEquals("helloQuarkus", node.get(0).get("id").get("name").asText());
+        Assertions.assertEquals("helloQuarkus", node.get(0).get("id").get("name").asString());
     }
 
     @Test
@@ -49,7 +49,7 @@ public class FlowWorkflowDefinitionDevUIJsonRPCTest extends DevUIJsonRPCTest {
         JsonNode node = super.executeJsonRPCMethod("executeWorkflow", Map.of(
                 "id", workflowId));
 
-        Assertions.assertEquals("application/json", node.get("mimetype").asText());
+        Assertions.assertEquals("application/json", node.get("mimetype").asString());
         Assertions.assertTrue(node.get("data").has("message"));
     }
 

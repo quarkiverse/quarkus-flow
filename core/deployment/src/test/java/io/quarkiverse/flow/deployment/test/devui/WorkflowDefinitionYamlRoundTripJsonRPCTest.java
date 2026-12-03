@@ -49,16 +49,16 @@ public class WorkflowDefinitionYamlRoundTripJsonRPCTest extends FlowDevUITestBas
         JsonNode first = executeJsonRPCMethod("getWorkflowDefinition", Map.of("id", YAML_ECHO_ID));
         JsonNode second = executeJsonRPCMethod("getWorkflowDefinition", Map.of("id", YAML_ECHO_ID));
 
-        assertThat(first.asText())
+        assertThat(first.asString())
                 .as("second call must return the same JSON as the first")
-                .isEqualTo(second.asText());
+                .isEqualTo(second.asString());
     }
 
     @Test
     @DisplayName("getWorkflowDefinition returns a semantically equivalent Workflow for a YAML source")
     void getYamlWorkflowDefinitionIsSemanticallyEquivalent() throws Exception {
         String json = executeJsonRPCMethod("getWorkflowDefinition",
-                Map.of("id", YAML_ECHO_ID)).asText();
+                Map.of("id", YAML_ECHO_ID)).asString();
 
         Workflow roundTripped = WorkflowFormat.JSON.mapper().readValue(json, Workflow.class);
 

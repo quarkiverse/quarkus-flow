@@ -209,7 +209,7 @@ public class NamespaceAuthorizationService {
         if (value instanceof JsonNode jsonNode) {
             return jsonNode.isNull() || jsonNode.isMissingNode()
                     ? null
-                    : jsonNode.asText();
+                    : jsonNode.asString();
         }
 
         return value.toString();

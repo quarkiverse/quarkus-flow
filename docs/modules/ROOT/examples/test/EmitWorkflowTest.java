@@ -4,19 +4,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Map;
 
-import jakarta.enterprise.inject.Any;
 import jakarta.inject.Inject;
 
 import org.acme.EmitWorkflow;
+import org.eclipse.microprofile.reactive.messaging.spi.Connector;
 import org.junit.jupiter.api.Test;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import cloud.openworkflow.sdk.impl.WorkflowModel;
 import io.quarkus.test.junit.QuarkusTest;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySink;
+import io.smallrye.reactive.messaging.memory.TestOutgoing;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @QuarkusTest
 public class EmitWorkflowTest {
@@ -25,8 +24,8 @@ public class EmitWorkflowTest {
     EmitWorkflow emitWorkflow;
 
     @Inject
-    @Any
-    InMemoryConnector connector;
+    @Connector("smallrye-testing")
+    TestingConnector connector;
 
     @Inject
     ObjectMapper objectMapper;
@@ -34,7 +33,7 @@ public class EmitWorkflowTest {
     @Test
     void testEmitEvent() throws Exception {
         // 1. Grab the simulated 'flow-out' sink
-        InMemorySink<byte[]> sink = connector.sink("flow-out");
+        TestOutgoing<byte[]> sink = connector.outgoing("flow-out");
         sink.clear();
 
         // 2. Provide input data that perfectly maps to the fields of Message.class
@@ -47,7 +46,7 @@ public class EmitWorkflowTest {
         assertNotNull(result, "Workflow should complete successfully");
 
         // 4. Verify the sink received the event
-        var receivedMessages = sink.received();
+        var receivedMessages = sink.sent();
         assertEquals(1, receivedMessages.size(), "Should have emitted exactly one event");
 
         // 5. Unpack the byte array into a JSON Node
@@ -55,11 +54,11 @@ public class EmitWorkflowTest {
         JsonNode eventNode = objectMapper.readTree(payload);
 
         // 6. Assert standard CloudEvent headers
-        assertEquals("com.petstore.order.placed.v1", eventNode.get("type").asText());
+        assertEquals("com.petstore.order.placed.v1", eventNode.get("type").asString());
         assertNotNull(eventNode.get("source"), "Engine should auto-generate a source");
 
         // 7. Assert the strongly-typed data block matches our Message structure
         JsonNode dataNode = eventNode.get("data");
-        assertEquals("placed", dataNode.get("message").asText());
+        assertEquals("placed", dataNode.get("message").asString());
     }
 }

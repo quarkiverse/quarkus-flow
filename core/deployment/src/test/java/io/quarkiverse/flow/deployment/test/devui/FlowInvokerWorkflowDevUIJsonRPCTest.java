@@ -42,10 +42,10 @@ public class FlowInvokerWorkflowDevUIJsonRPCTest extends DevUIJsonRPCTest {
                         }
                         """));
 
-        assertEquals(MediaType.TEXT_PLAIN, node.get("mimetype").asText());
+        assertEquals(MediaType.TEXT_PLAIN, node.get("mimetype").asString());
 
         // Payload returned by DevUIAgenticServiceBean.complex(...)
-        assertEquals("v1=topic-value,v2=42,v3=true", node.get("data").asText());
+        assertEquals("v1=topic-value,v2=42,v3=true", node.get("data").asString());
     }
 
 }

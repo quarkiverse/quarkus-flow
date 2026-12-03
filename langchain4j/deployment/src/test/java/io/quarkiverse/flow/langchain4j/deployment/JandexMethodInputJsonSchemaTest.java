@@ -86,8 +86,8 @@ class JandexMethodInputJsonSchemaTest {
         ObjectNode schema = JandexMethodInputJsonSchema.generateSchemaNode(index, method);
 
         assertThat(schema).isNotNull();
-        assertThat(schema.get("type").asText()).isEqualTo("object");
-        assertThat(schema.get("$schema").asText()).isEqualTo("http://json-schema.org/draft-07/schema#");
+        assertThat(schema.get("type").asString()).isEqualTo("object");
+        assertThat(schema.get("$schema").asString()).isEqualTo("http://json-schema.org/draft-07/schema#");
 
         ObjectNode properties = (ObjectNode) schema.get("properties");
         assertThat(properties).isNotNull();
@@ -101,9 +101,9 @@ class JandexMethodInputJsonSchemaTest {
 
         ArrayNode required = (ArrayNode) schema.get("required");
         assertThat(required).hasSize(3);
-        assertThat(required.get(0).asText()).isEqualTo("text");
-        assertThat(required.get(1).asText()).isEqualTo("number");
-        assertThat(required.get(2).asText()).isEqualTo("flag");
+        assertThat(required.get(0).asString()).isEqualTo("text");
+        assertThat(required.get(1).asString()).isEqualTo("number");
+        assertThat(required.get(2).asString()).isEqualTo("flag");
     }
 
     @Test
@@ -651,7 +651,7 @@ class JandexMethodInputJsonSchemaTest {
                 ? StreamSupport.stream(type.spliterator(), false)
                         .map(JsonNode::asText)
                         .toList()
-                : List.of(type.asText());
+                : List.of(type.asString());
     }
 
     private MethodInfo getMethod(String name, Class<?>... paramTypes) {
