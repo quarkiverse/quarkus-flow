@@ -10,10 +10,10 @@ Same rule as issues: humans don't read. Short description, brief change list, an
 ## Before opening
 
 1. Confirm with the user that the work is complete and commits are in place (never commit/push without asking).
-2. **Verify — every PR carries proof of verification.** Run the repo's standard checks and record the exact commands and their outcomes:
+2. **Verify — every PR carries proof of verification.** Run the repo's required pre-PR build (integration tests included) and record the exact commands and their outcomes:
 
    ```bash
-   ./mvnw clean install            # or the module-scoped equivalent for the change
+   ./mvnw clean install -DskipITs=false   # or the module-scoped equivalent for the change
    ```
 
    If anything fails, the PR is not ready — report the failure instead.

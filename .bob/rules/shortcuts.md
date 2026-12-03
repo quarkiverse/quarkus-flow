@@ -40,4 +40,4 @@ When the user asks about project conventions, testing, or build processes, read 
 For detailed information, read the corresponding sections in AGENTS.md:
 - **Testing**: See AGENTS.md "Build & test" section
 - **Code Conventions**: See AGENTS.md "Conventions" section
-- **Git & PR Guidelines**: See the [`.agents/skills/`](../.agents/skills/) skills
+- **Git & PR Guidelines**: See the [`.agents/skills/`](../../.agents/skills/) skills

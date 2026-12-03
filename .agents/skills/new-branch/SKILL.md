@@ -7,15 +7,16 @@ description: Create a working branch off an up-to-date main for quarkus-flow. Us
 
 ## Steps
 
-1. **Update `main` first** — always branch off fresh upstream code:
+1. **Update `main` first** — always branch off fresh upstream code. The upstream remote is `upstream` if configured, or `origin` when it points at `quarkiverse/quarkus-flow` (e.g. a direct clone):
 
    ```bash
-   git fetch upstream
+   git remote get-url upstream 2>/dev/null || git remote get-url origin
+   git fetch <that-remote>
    git checkout main
-   git pull --ff-only upstream main
+   git pull --ff-only <that-remote> main
    ```
 
-   `--ff-only` never creates a merge commit; if it refuses, stop and ask the user.
+   If neither remote points at `quarkiverse/quarkus-flow`, stop and ask the user — a fork without an upstream remote can add one with `git remote add upstream git@github.com:quarkiverse/quarkus-flow.git`. `--ff-only` never creates a merge commit; if it refuses, stop and ask the user.
 
 2. **Create the branch** from `main`:
 
