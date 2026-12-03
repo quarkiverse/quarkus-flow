@@ -57,6 +57,7 @@ import io.serverlessworkflow.impl.executors.CallableTask;
 class OTelTaskSpanProxyTest {
 
     private static final ContextKey<String> ENTRY_MARKER = ContextKey.named("entry-marker");
+    private static final ContextKey<String> FOREIGN_MARKER = ContextKey.named("foreign-marker");
 
     private final Tracer tracer = SdkTracerProvider.builder().build().get("test");
 
@@ -155,6 +156,48 @@ class OTelTaskSpanProxyTest {
                     .isEqualTo("entry");
         } finally {
             worker.shutdownNow();
+            taskSpan.end();
+        }
+    }
+
+    @Test
+    @DisplayName("should restore the completing thread's own context when a future it does not share with Flow completes the task")
+    void build_restoresForeignContextOnAsynchronousCompletion() throws Exception {
+        Span taskSpan = tracer.spanBuilder("test-task-span").startSpan();
+        ExecutorService application = Executors.newSingleThreadExecutor();
+        Context entryContext = Context.root().with(ENTRY_MARKER, "entry");
+        try (Scope ignored = entryContext.makeCurrent()) {
+            // Like a Java function returning a future that application code (another pool, an event loop) completes
+            CompletableFuture<WorkflowModel> userFuture = new CompletableFuture<>();
+            CallableTask wrapped = new OTelTaskSpanProxy(true).build((wf, task, input) -> userFuture);
+
+            AtomicReference<Context> continuedWith = new AtomicReference<>();
+            CompletableFuture<Void> continuation = wrapped.apply(instrumentedWorkflow(taskSpan),
+                    taskAt("/do/0/test"), mock(WorkflowModel.class))
+                    .thenRun(() -> continuedWith.set(Context.current()));
+
+            Context afterComplete = application.submit(() -> {
+                // The application thread's own context, which Flow does not own
+                Context.root().with(FOREIGN_MARKER, "foreign").makeCurrent();
+                userFuture.complete(mock(WorkflowModel.class));
+                return Context.current();
+            }).get(5, TimeUnit.SECONDS);
+            continuation.get(5, TimeUnit.SECONDS);
+
+            assertThat(continuedWith.get().get(ENTRY_MARKER))
+                    .as("the workflow continues with the entry context")
+                    .isEqualTo("entry");
+            assertThat(Span.fromContext(continuedWith.get()).getSpanContext().isValid())
+                    .as("the task span does not leak into what runs after the task")
+                    .isFalse();
+            assertThat(afterComplete.get(FOREIGN_MARKER))
+                    .as("code after complete() keeps its own context")
+                    .isEqualTo("foreign");
+            assertThat(application.submit(() -> Context.current().get(FOREIGN_MARKER)).get(5, TimeUnit.SECONDS))
+                    .as("the entry context is not left attached on a thread Flow does not own")
+                    .isEqualTo("foreign");
+        } finally {
+            application.shutdownNow();
             taskSpan.end();
         }
     }

@@ -114,7 +114,7 @@ Combined means the leak fix, HTTP in the proxy and the handoff, applied to the s
   - `AbstractRequestExecutor` sending on a fresh worker submission.
 
   Repeated-run ITs guard these across upgrades.
-- **Sticky entry-context reset.** This is a deliberate non-closed attach on the completing context. It is safe on per-task worker contexts and equivalent to a scope close on the caller's context. The ITs must cover completion on both. It is documented in code.
+- **Sticky entry-context reset.** This is a deliberate non-closed attach on the completing context. It is safe on per-task worker contexts and equivalent to a scope close on the caller's context. The ITs must cover completion on both. It is documented in code. A third kind of completing context exists: one owned by someone else, when a Java function returns a future that application code completes. The attach must not stay there (see Implementation notes).
 - **Auth-chained requests.** When an `AuthProvider` is configured, the request is still sent with `thenApplyAsync` on the executor. However, the submission happens when the auth future completes, which may be on another thread. The filter still only writes to a duplicated *current* context. Whether that context is private to the request on this path needs IT coverage.
 - **Behavior change.** For HTTP, OpenAPI and gRPC tasks, `Span.current()` inside `apply` (decorators, auth providers) is now the task span. The existing `quarkus.flow.otel.task-span-current=false` opt-out covers this and also disables the handoff.
 - **Applications that replace Flow's HTTP client** (by overriding the client provider object through a `WorkflowApplicationBuilderCustomizer`) don't get the filter. This will be documented.
@@ -125,6 +125,7 @@ Combined means the leak fix, HTTP in the proxy and the handoff, applied to the s
   - **`OTelTaskSpanProxyTest`:**
     - accepted types now include `CallHTTP`, `CallOpenAPI` and `CallGRPC`;
     - the entry context is re-attached on asynchronous completion;
+    - a completing context owned by application code is restored after completion;
     - completion that is already done is unchanged;
     - the disabled switch is honored.
   - **Decorator:** the property is set for the right task, iteration and retry attempt. It is a no-op when the switch is off or there is no instrumentation context.
@@ -143,6 +144,7 @@ Combined means the leak fix, HTTP in the proxy and the handoff, applied to the s
 Differences from the design above that showed up while implementing it:
 
 - **Request customizer re-attach.** When the workflow is started outside a request, the worker that runs the filters is not a Vert.x thread. Before sending, the REST client switches to its per-request context and restores there the OTel context of that worker (MicroProfile Context Propagation), which is often `Context.root()`. This replaced the task context in the first HTTP call of each workflow instance, giving root client spans. The core SPI therefore also has a `customizeRequest(HttpClientRequest)` default method, registered as a Vert.x request customizer on Quarkus-built clients. It runs on the per-request context after that restore and before the headers are written. The OTel filter uses it to attach the task context kept in the per-request context again. With it, the direct-start ITs pass in every run.
+- **Sticky reset limited to the leaked context.** A `call: Java` function can return a `CompletableFuture` (or a `Uni`) that application code completes on its own thread pool, the common pool or a Vert.x event loop. A never-closed attach there would overwrite a context Quarkus Flow doesn't own, and later unrelated code on that thread would inherit the workflow's trace. The entry context therefore stays attached only when the completing context still carries this task's `FlowTaskSpanRef`, which is the leak the reset exists for. On any other context, it is attached only while the task's future completes (so the workflow still continues under it), and the completing thread's own context is then restored.
 - **SPI loading.** The SPI is loaded with the thread context class loader, falling back to the interface's class loader, once per `HttpClientProvider`. Unlike `FlowContextPropagator`, the interface's class loader alone does not see the application's services in Quarkus test and dev modes.
 - **Builder branches.** The filters are registered for both the Quarkus and the fallback `ClientBuilder`. The request customizer is only available on the Quarkus builder.
 - **Separate gRPC IT module.** The gRPC OTel ITs live in `opentelemetry/integration-tests-grpc`. This keeps gRPC, protobuf codegen and a second server out of the HTTP OTel IT module. The gRPC server and client use random test ports.

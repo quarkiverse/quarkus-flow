@@ -95,9 +95,12 @@ public class OTelTaskSpanProxy implements CallableTaskProxyBuilder {
      * finishes. Without a reset, the following tasks would inherit this task's span. So the context that was current
      * when the proxy was entered is attached on the completing thread before the returned future completes.
      * <p>
-     * That attach is deliberately never closed. Closing it would restore the task span on the worker's context, which
-     * brings the leak back. On the caller's own context, the entry context is exactly what was there before the task,
-     * so leaving it attached is the same as this proxy's own scope close.
+     * That attach is left open only when the completing context still holds this task's {@link FlowTaskSpanRef}, which
+     * means it is the context this task leaked. Closing it there would restore the task span, which brings the leak
+     * back. Any other completing context is owned by someone else: a Java function can return a future that
+     * application code, another thread pool or a Vert.x event loop completes. There the entry context is attached only
+     * while the returned future completes, so the workflow still continues under it, and the completing thread's own
+     * context is restored afterwards.
      */
     @Override
     public CallableTask build(CallableTask delegate) {
@@ -125,12 +128,18 @@ public class OTelTaskSpanProxy implements CallableTaskProxyBuilder {
             }
             CompletableFuture<WorkflowModel> reset = new CompletableFuture<>();
             result.whenComplete((value, error) -> {
-                @SuppressWarnings({ "unused", "resource" })
-                Scope sticky = entryContext.makeCurrent();
-                if (error != null) {
-                    reset.completeExceptionally(error);
-                } else {
-                    reset.complete(value);
+                boolean isTaskContextLeaked = Context.current().get(FlowTaskSpanRef.KEY) == taskSpanRef;
+                Scope entryScope = entryContext.makeCurrent();
+                try {
+                    if (error != null) {
+                        reset.completeExceptionally(error);
+                    } else {
+                        reset.complete(value);
+                    }
+                } finally {
+                    if (!isTaskContextLeaked) {
+                        entryScope.close();
+                    }
                 }
             });
             return reset;
