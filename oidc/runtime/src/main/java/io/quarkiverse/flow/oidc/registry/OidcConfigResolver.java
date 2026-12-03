@@ -209,8 +209,9 @@ public final class OidcConfigResolver {
      * @return the connection timeout to use when awaiting token negotiation
      */
     public Duration namedConnectionTimeout(String clientName) {
-        if (clientName == null)
+        if (clientName == null) {
             return config.connectionTimeout();
+        }
         final OidcClientConfig named = oidcClientsConfig.namedClients().get(clientName);
         return named != null && named.connectionTimeout() != null
                 ? named.connectionTimeout()

@@ -83,7 +83,14 @@ public class SubjectTokenResolver {
             return "input: not an object";
         }
         Object value = input.get().get(inputKey);
-        String state = value == null ? "missing" : value instanceof String ? "blank" : "not text";
+        final String state;
+        if (value == null) {
+            state = "missing";
+        } else if (value instanceof String v && v.isBlank()) {
+            state = "blank";
+        } else {
+            state = "not text";
+        }
         return "input '" + inputKey + "': " + state;
     }
 
