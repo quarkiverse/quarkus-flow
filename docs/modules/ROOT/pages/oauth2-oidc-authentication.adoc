@@ -13,6 +13,8 @@ This guide shows how to:
 * Enable OAuth2/OIDC token negotiation in a Quarkus Flow application.
 * Attach a token to an HTTP or OpenAPI call using the most common grants (Client Credentials, OIDC, Password, Token Exchange).
 * Reuse a single authentication across several calls, and use multiple authorization servers in one workflow.
+* Forward the caller's token to a downstream service (token propagation), or exchange it for a service token without declaring it in the workflow.
+* Reuse exchanged and client-credentials tokens across calls instead of requesting a new one every time.
 * Keep client credentials out of your workflow code using xref:secrets.adoc[secrets].
 
 [TIP]
@@ -41,7 +43,8 @@ To opt out, set `quarkus.flow.oidc.enabled=false` (see the xref:configuration.ad
 
 [NOTE]
 ====
-Quarkus Flow does **not** cache or refresh tokens: a new token is requested from the authorization server on **every authenticated call**. What is cached and reused is the underlying `OidcClient` — its resolved configuration and HTTP client.
+Quarkus Flow caches the tokens it obtains for token exchange and client credentials, and reuses them until they get close to expiry; other grants request a new token on every call (see <<token-caching>>).
+The underlying `OidcClient` — its resolved configuration and HTTP client — is cached and reused as well.
 
 **Registration timing:**
 
@@ -49,7 +52,8 @@ Quarkus Flow does **not** cache or refresh tokens: a new token is requested from
 * **Startup** (Java DSL workflows, no expressions) → OIDC clients registered at application startup
 * **Runtime** (any workflow with runtime expressions like `${ $secret.xxx }`) → OIDC clients registered lazily on first use
 
-YAML or JSON workflow definitions placed in `src/main/resources` (or anywhere on the classpath) are discovered at build time. If their authentication policies contain no runtime expressions, Quarkus Flow generates standard `quarkus.oidc-client.*` configuration properties automatically, and those clients are created by the `quarkus-oidc-client` extension at startup like any other named OIDC client.
+YAML or JSON workflow definitions placed in `src/main/resources` (or anywhere on the classpath) are discovered at build time.
+If their authentication policies contain no runtime expressions, Quarkus Flow generates standard `quarkus.oidc-client.*` configuration properties automatically, and those clients are created by the `quarkus-oidc-client` extension at startup like any other named OIDC client.
 
 See <<client-caching-lifecycle>> for complete details.
 ====
@@ -70,7 +74,8 @@ http("listImages")
     .uri(URI.create(imageService),
          oauth2(baseUrl, CLIENT_CREDENTIALS, clientId, clientSecret)); // <1>
 ----
-<1> `oauth2(...)` attaches the authentication directly to this call. Use `oidc(...)` for an OpenID Connect client.
+<1> `oauth2(...)` attaches the authentication directly to this call.
+Use `oidc(...)` for an OpenID Connect client.
 
 === Declare once under `use(...)` and reference by name
 
@@ -98,7 +103,8 @@ workflow("orders")
 [[client-credentials-grant]]
 == 3. Use the Client Credentials grant
 
-If you need machine-to-machine authentication, use the Client Credentials grant. Read credentials from xref:secrets.adoc[secrets] with `${ $secret.* }` expressions rather than hardcoding them:
+If you need machine-to-machine authentication, use the Client Credentials grant.
+Read credentials from xref:secrets.adoc[secrets] with `${ $secret.* }` expressions rather than hardcoding them:
 
 [source,java]
 ----
@@ -131,7 +137,8 @@ public class ClientCredentialsFlow extends Flow {
 <1> Declares the `clientCredentials` secret group, making its values available to the workflow.
 <2> The id and secret are resolved from that group at runtime.
 
-The secret values must be supplied externally. For local development and tests, `application.properties` is the simplest option:
+The secret values must be supplied externally.
+For local development and tests, `application.properties` is the simplest option:
 
 [source,properties]
 .application.properties
@@ -141,7 +148,8 @@ clientCredentials.clientSecret=dummy-client-secret
 clientCredentials.baseUrl=https://auth.example.com/realms/test/protocol/openid-connect/token
 ----
 
-In production, the same secret names resolve through any Quarkus https://quarkus.io/guides/credentials-provider[`CredentialsProvider`] (HashiCorp Vault, Kubernetes Secrets, etc.) without changing the workflow code. See xref:secrets.adoc[Resolve secrets securely] for details.
+In production, the same secret names resolve through any Quarkus https://quarkus.io/guides/credentials-provider[`CredentialsProvider`] (HashiCorp Vault, Kubernetes Secrets, etc.) without changing the workflow code.
+See xref:secrets.adoc[Resolve secrets securely] for details.
 
 == 4. Use an OIDC client
 
@@ -159,7 +167,8 @@ FlowDSL.http("listImages")
                         e -> e.token("/protocol/openid-connect/token")));      // <2>
 ----
 <1> For OIDC with discovery, use `FlowDSL.oidc()` - it discovers the token endpoint automatically.
-<2> For OAuth2, explicitly specify the token endpoint path. When a secret key contains a dash, quote it inside the JQ path: `${ $secret.oidcClient.\"client-id\" }`.
+<2> For OAuth2, explicitly specify the token endpoint path.
+When a secret key contains a dash, quote it inside the JQ path: `${ $secret.oidcClient.\"client-id\" }`.
 
 == 5. Use the Password grant
 
@@ -180,6 +189,7 @@ FlowDSL.http()
 ----
 <1> Username and password are resolved at runtime and passed as dynamic grant parameters to the token endpoint alongside client credentials.
 
+[[token-exchange]]
 == 6. Use Token Exchange (RFC 8693)
 
 If you need to exchange a subject (and optional actor) token for a new one scoped to a target audience, use the token-exchange grant:
@@ -198,6 +208,26 @@ FlowDSL.oauth2(oauth2 -> oauth2
         .grant(URN_IETF_PARAMS_OAUTH_GRANT_TYPE_TOKEN_EXCHANGE)
         .authority(baseUrl));
 ----
+
+=== Take the subject token from the caller
+
+You don't have to declare the subject.
+When the policy has none, Quarkus Flow uses the `subjectToken` field of the workflow input, or the token of the caller that started the instance (see <<subject-token>>):
+
+[source,java]
+----
+FlowDSL.oauth2(oauth2 -> oauth2
+        .endpoints(token -> token.token("/oauth2/token"))
+        .client(c -> c.id("my-client").secret("my-secret"))
+        .audiences("target-service")
+        .grant(URN_IETF_PARAMS_OAUTH_GRANT_TYPE_TOKEN_EXCHANGE)
+        .authority(baseUrl));
+----
+
+When the subject token doesn't come from the policy, Quarkus Flow sends it with `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.
+Without a subject token, the call fails before any exchange is requested (see <<missing-subject-token>>).
+
+The exchanged token is cached per subject (see <<token-caching>>): the calls of an instance, and instances running at the same time for the same user, share one exchange.
 
 == 7. Call multiple authorization servers
 
@@ -254,12 +284,15 @@ FlowWorkflowBuilder.workflow()
 
 == 9. Provide credentials
 
-Credentials are supplied through xref:secrets.adoc[secrets] as shown in <<client-credentials-grant, section 3>>. In production, the same secret names resolve through any Quarkus https://quarkus.io/guides/credentials-provider[`CredentialsProvider`] (HashiCorp Vault, Kubernetes Secrets, etc.) without changing the workflow code. See xref:secrets.adoc[Resolve secrets securely] for details.
+Credentials are supplied through xref:secrets.adoc[secrets] as shown in <<client-credentials-grant, section 3>>.
+In production, the same secret names resolve through any Quarkus https://quarkus.io/guides/credentials-provider[`CredentialsProvider`] (HashiCorp Vault, Kubernetes Secrets, etc.) without changing the workflow code.
+See xref:secrets.adoc[Resolve secrets securely] for details.
 
 [[route-to-named-client]]
 == 10. Route to a named Quarkus OIDC client
 
-When a workflow declares an `oauth2(...)` or `oidc(...)` authentication in the DSL, Quarkus Flow builds an OIDC client from those values automatically. You can redirect any workflow or task to use a pre-configured https://quarkus.io/guides/security-openid-connect-client-reference[Quarkus OIDC client] instead, giving you full control over the client configuration — different auth server per environment, token expiry tuning, custom headers — without changing the workflow code.
+When a workflow declares an `oauth2(...)` or `oidc(...)` authentication in the DSL, Quarkus Flow builds an OIDC client from those values automatically.
+You can redirect any workflow or task to use a pre-configured https://quarkus.io/guides/security-openid-connect-client-reference[Quarkus OIDC client] instead, giving you full control over the client configuration — different auth server per environment, token expiry tuning, custom headers — without changing the workflow code.
 
 === How to route a workflow to a named client
 
@@ -282,7 +315,8 @@ quarkus.oidc-client.prod-auth.discovery-enabled=false
 quarkus.flow.oidc.client."myns\:my-workflow".name=prod-auth
 ----
 
-When the workflow runs, Quarkus Flow uses the `prod-auth` OIDC client instead of building one from the DSL. The DSL authentication still declares _which_ calls are authenticated — the routing only controls _how_ the token is obtained.
+When the workflow runs, Quarkus Flow uses the `prod-auth` OIDC client instead of building one from the DSL.
+The DSL authentication still declares _which_ calls are authenticated — the routing only controls _how_ the token is obtained.
 
 === How to route a specific task
 
@@ -293,7 +327,8 @@ If a single task in a workflow needs a different OIDC client, use the task-level
 quarkus.flow.oidc.client."myns\:my-workflow\:1.0.0.task.callSlowApi".name=slow-api-auth
 ----
 
-Only the `callSlowApi` task uses `slow-api-auth`. All other tasks in the same workflow fall through to the next matching level or use the DSL-derived client.
+Only the `callSlowApi` task uses `slow-api-auth`.
+All other tasks in the same workflow fall through to the next matching level or use the DSL-derived client.
 
 === How to route by named authentication policy
 
@@ -321,7 +356,8 @@ This is useful when multiple workflows share the same named authentication and y
 
 === How to add authentication entirely from configuration
 
-A workflow can call an HTTP endpoint _without_ declaring any `oauth2(...)` or `oidc(...)` in the DSL, and have the token negotiation added purely from `application.properties`. Route the workflow (or a specific task) to a named Quarkus OIDC client:
+A workflow can call an HTTP endpoint _without_ declaring any `oauth2(...)` or `oidc(...)` in the DSL, and have the token negotiation added purely from `application.properties`.
+Route the workflow (or a specific task) to a named Quarkus OIDC client:
 
 [source,properties]
 ----
@@ -343,7 +379,8 @@ quarkus.flow.oidc.client."myns\:my-workflow\:2.0.0".name=internal-auth
 quarkus.flow.oidc.client."myns\:my-workflow\:1.0.0.task.fetchData".name=internal-auth
 ----
 
-The workflow code stays free of credentials and auth-server URLs. Environment-specific OIDC configuration lives entirely in `application.properties` (or Kubernetes ConfigMaps, Vault, etc.).
+The workflow code stays free of credentials and auth-server URLs.
+Environment-specific OIDC configuration lives entirely in `application.properties` (or Kubernetes ConfigMaps, Vault, etc.).
 
 === Resolution order
 
@@ -357,25 +394,189 @@ When multiple routing rules match, the most specific one wins:
 
 [NOTE]
 ====
-**Progressive specificity:**  The resolver tries versions from shortest to longest: first just the workflow name, then namespace:name, then namespace:name:version. For each level, task-level config takes precedence over workflow-level config.
+**Progressive specificity:**  The resolver tries versions from shortest to longest: first just the workflow name, then namespace:name, then namespace:name:version.
+For each level, task-level config takes precedence over workflow-level config.
 ====
 
 [IMPORTANT]
 ====
-Colons in the composite key must be escaped as `\:` in `application.properties` files. For example, for a workflow with namespace `myns` and name `my-workflow`, use `"myns\:my-workflow"`.
+Colons in the composite key must be escaped as `\:` in `application.properties` files.
+For example, for a workflow with namespace `myns` and name `my-workflow`, use `"myns\:my-workflow"`.
 ====
 
-All OIDC client tuning (client authentication, custom headers, TLS, proxy, etc.) is configured in the standard `quarkus.oidc-client.<name>.*` namespace. See the https://quarkus.io/guides/security-openid-connect-client-reference[Quarkus OIDC Client reference] for the full set of available properties.
+All OIDC client tuning (client authentication, custom headers, TLS, proxy, etc.) is configured in the standard `quarkus.oidc-client.<name>.*` namespace.
+See the https://quarkus.io/guides/security-openid-connect-client-reference[Quarkus OIDC Client reference] for the full set of available properties.
 
 [NOTE]
 ====
-Routing also changes who manages the client's lifecycle. A named client is created at startup and closed on shutdown by the `quarkus-oidc-client` extension itself, while a DSL-derived client is created, cached, and closed by Quarkus Flow — see <<client-lifecycle>>. In both cases, Quarkus Flow requests a new token from the authorization server on every authenticated call; it does not cache tokens or refresh them in the background.
+Routing also changes who manages the client's lifecycle.
+A named client is created at startup and closed on shutdown by the `quarkus-oidc-client` extension itself, while a DSL-derived client is created, cached, and closed by Quarkus Flow — see <<client-lifecycle>>.
+In both cases, exchanged and client-credentials tokens are cached as described in <<token-caching>>.
+====
+
+[[token-propagation]]
+== 11. Forward the caller's token (token propagation)
+
+Token propagation sends the subject token to the downstream service unchanged, as `Authorization: Bearer <token>`.
+No token is requested from an authorization server.
+
+You enable it in configuration, for calls that declare an OAuth2 or OIDC authentication.
+The policy's endpoint and client are then ignored for those calls:
+
+[source,properties]
+----
+# Every OAuth2/OIDC call of a workflow
+quarkus.flow.oidc.client."my-namespace:my-workflow".token-propagation.enabled=true
+
+# Only one task
+quarkus.flow.oidc.client."my-workflow.task.callBilling".token-propagation.enabled=true
+
+# Every call that uses the named authentication policy "billing"
+quarkus.flow.oidc.client.billing.token-propagation.enabled=true
+----
+
+The keys follow the same resolution order as the client routing of <<route-to-named-client, section 10>>.
+An entry that doesn't set `token-propagation.enabled` is skipped, so a task entry that only sets `name` keeps the workflow-level value.
+Propagation takes precedence over token exchange.
+
+The token comes from the sources listed in <<subject-token>>.
+Without a subject token, the call fails and is not sent (see <<missing-subject-token>>).
+
+[[subject-token]]
+== 12. Where the subject token comes from
+
+Token propagation and token exchange need a subject token: the token of the user the workflow acts for.
+Quarkus Flow looks for one in this order:
+
+. The `subject` declared on the authentication policy (<<token-exchange, section 6>>).
+. The `subjectToken` field of the workflow input.
+. The token of the caller that started the instance.
+
+When none of them has a token, the call fails with an authentication error and is not sent (see <<missing-subject-token>>).
+
+=== Pass it in the workflow input
+
+[source,java]
+----
+orderFlow.startInstance(Map.of("subjectToken", accessToken, "orderId", "42"));
+----
+
+Use it when the workflow doesn't start from an authenticated HTTP request: messaging, the scheduler, or your own code.
+Rename the field with `quarkus.flow.oidc.subject-token.input-key`.
+
+[NOTE]
+====
+When a persistence module is present, the workflow input is stored with the instance, so a token passed this way is stored as well, like the rest of the input.
+Prefer the caller's token when that matters.
+====
+
+=== Take it from the caller
+
+When an authenticated HTTP request starts the instance, Quarkus Flow reads the caller's token from the `SecurityIdentity`:
+
+[source,java]
+----
+@GET
+@Path("/orders/{id}")
+public Uni<WorkflowModel> process(String id) {
+    // The caller's bearer token is captured here, when the instance starts
+    return orderFlow.startInstance(Map.of("orderId", id));
+}
+----
+
+* It works with `quarkus-oidc` and `quarkus-smallrye-jwt`, which expose the token as a `TokenCredential`, from blocking and reactive endpoints, with proactive or lazy authentication.
+* Start the instance inside the request, as above.
+An instance started from another thread (`CompletableFuture.supplyAsync(...)`, `emitOn(...)`) doesn't see the caller.
+* Quarkus Flow only reads the identity; it never authenticates the caller.
+Secure the endpoint as usual.
+* The token is kept in memory with the instance and never persisted.
+A persisted instance resumed after a restart has no captured token.
+* Resuming a suspended instance doesn't replace the token captured when it started.
+
+To turn the capture off, set `quarkus.flow.oidc.subject-token.security-identity.enabled=false`.
+
+=== Use a custom authentication mechanism
+
+If your authentication mechanism doesn't expose the token as a `TokenCredential`, add it to the identity as an attribute with a `SecurityIdentityAugmentor`, and tell Quarkus Flow its name:
+
+[source,java]
+----
+@ApplicationScoped
+public class RawTokenAugmentor implements SecurityIdentityAugmentor {
+
+    @Override
+    public Uni<SecurityIdentity> augment(SecurityIdentity identity, AuthenticationRequestContext context) {
+        if (identity.isAnonymous()) {
+            return Uni.createFrom().item(identity);
+        }
+        return Uni.createFrom().item(QuarkusSecurityIdentity.builder(identity)
+                .addAttribute("my.raw-token", rawTokenOf(identity))
+                .build());
+    }
+}
+----
+
+[source,properties]
+----
+quarkus.flow.oidc.subject-token.security-identity.attribute=my.raw-token
+----
+
+[[missing-subject-token]]
+=== When there is no subject token
+
+When token propagation or token exchange finds no subject token, the task fails before any request is sent, with the spec's authentication error:
+
+* `type`: `https://serverlessworkflow.io/spec/1.0.0/errors/authentication`
+* `status`: `401`
+* `title`: `No subject token for token propagation` or `No subject token for token exchange`
+* `details`: the task, the workflow, the policy, and what each source had.
+The token value is never included.
+
+For example, for an instance started by an anonymous caller:
+
+[source,text]
+----
+Task 'callBilling' of my-namespace:my-workflow:1.0.0 (policy 'billing') has no token to send. Checked: policy subject: none; input 'subjectToken': missing; caller: anonymous.
+----
+
+The workflow can handle it like any other error:
+
+[source,yaml]
+----
+do:
+  - chargeOrder:
+      try:
+        - callBilling:
+            call: http
+            with:
+              method: post
+              endpoint:
+                uri: https://billing.example.com/charges
+                authentication:
+                  use: billing
+      catch:
+        errors:
+          with:
+            type: https://serverlessworkflow.io/spec/1.0.0/errors/authentication
+        do:
+          - askForLogin:
+              set:
+                status: login-required
+----
+
+[WARNING]
+====
+The HTTP resilience of Quarkus Flow retries this error and counts it towards opening the circuit breaker, like any other failure of the call (https://github.com/quarkiverse/quarkus-flow/issues/1213[#1213]).
+A single instance without a token can then open the circuit breaker for every instance of the task, including those that have a token, and the workflow sees `CircuitBreakerOpenException` instead of the authentication error.
+
+Until this is fixed, for the calls that use token propagation or token exchange, either turn the retry and the circuit breaker off, or provide a `TypedGuard` that skips client errors (xref:fault-tolerance.adoc[Fault tolerance, section 6]).
 ====
 
 [[client-caching-lifecycle]]
 == Client caching and lifecycle
 
-This section explains what Quarkus Flow caches, for how long, and who is responsible for the `OidcClient` instances behind your authenticated calls. As stated in section 1, tokens are never cached: a new token is requested from the authorization server on every authenticated call.
+This section explains what Quarkus Flow caches, for how long, and who is responsible for the `OidcClient` instances behind your authenticated calls.
+The tokens themselves are covered in <<token-caching>>.
 
 [[client-caching]]
 === When is an `OidcClient` cached and reused?
@@ -403,7 +604,8 @@ Quarkus Flow maintains a registry of OIDC clients with **dual lookup** capabilit
 * Scopes and audiences
 * Username and password (PASSWORD grant only)
 
-Two call sites share a cached client **only when every field matches**. If any field differs — even a single scope — a separate `OidcClient` is created:
+Two call sites share a cached client **only when every field matches**.
+If any field differs — even a single scope — a separate `OidcClient` is created:
 
 * **Same authority, same client, same grant, same scopes** → one cached client
 * **Same authority, same client, different scopes** → two cached clients
@@ -418,7 +620,8 @@ All cached clients are closed automatically on application shutdown.
 
 Quarkus Flow creates OIDC clients at three different times:
 
-* **Build-time configuration** (YAML/JSON workflows in classpath): Policies without runtime expressions (`${ ... }`) in YAML or JSON workflow files on the classpath are converted to standard `quarkus.oidc-client.*` configuration properties at build time. The `quarkus-oidc-client` extension then creates and manages those clients at startup — Quarkus Flow simply looks them up by name at runtime.
+* **Build-time configuration** (YAML/JSON workflows in classpath): Policies without runtime expressions (`${ ... }`) in YAML or JSON workflow files on the classpath are converted to standard `quarkus.oidc-client.*` configuration properties at build time.
+The `quarkus-oidc-client` extension then creates and manages those clients at startup — Quarkus Flow simply looks them up by name at runtime.
 +
 [IMPORTANT]
 ====
@@ -441,20 +644,92 @@ See <<route-to-named-client, section 10>> for complete routing examples.
 * **Startup registration** (Java DSL workflows): Policies without runtime expressions in Java DSL workflows are registered when the workflow is first loaded via `OidcClients.newClient(...)`
 * **Runtime registration** (any workflow with expressions): Policies with expressions are registered lazily after expression resolution on first HTTP request via `OidcClients.newClient(...)`
 
-Clients created via **startup registration** and **runtime registration** are **not** registered with the `quarkus-oidc-client` extension: Quarkus does not track them, does not close them on shutdown, and does not schedule any background token refresh for them. Quarkus Flow therefore owns their full lifecycle.
+Clients created via **startup registration** and **runtime registration** are **not** registered with the `quarkus-oidc-client` extension: Quarkus does not track them, does not close them on shutdown, and does not schedule any background token refresh for them.
+Quarkus Flow therefore owns their full lifecycle.
 
 Clients created via **build-time configuration** (YAML/JSON workflows) **are** registered with the `quarkus-oidc-client` extension and managed by Quarkus throughout their lifecycle — Quarkus Flow only looks them up by name.
 
 **For startup and runtime registered clients:**
 
 * **Creation** — Built using the application's managed Vert.x instance and standard Quarkus TLS/proxy registries, so TLS and proxy configuration work exactly as for static `quarkus.oidc-client.*` clients
-* **Caching** — Stored in Quarkus Flow's internal registry with dual lookup (by name + by EndpointKey). Only the client is cached, never the tokens it negotiates
+* **Caching** — Stored in Quarkus Flow's internal registry with dual lookup (by name + by EndpointKey).
+Only the client is cached, never the tokens it negotiates
 * **Expression resolution** — For dynamic clients, `${ $secret.xxx }` expressions are resolved at runtime using workflow context (accessing Quarkus Vault, Kubernetes Secrets, etc.)
-* **Token negotiation** — A new token is requested from the authorization server **every time** a call needs an `Authorization` header. There is no token caching, no expiry tracking, no background refresh; `refresh-interval` has no effect on these clients
+* **Token negotiation** — Exchanged and client-credentials tokens are cached by Quarkus Flow (see <<token-caching>>); other grants request a new token every time a call needs an `Authorization` header.
+`refresh-interval` has no effect on these clients
 * **Dynamic grant parameters** — PASSWORD and TOKEN_EXCHANGE grants resolve username/password or subject/actor tokens from expressions and pass them to the token endpoint at request time
 * **Shutdown** — Quarkus Flow closes every cached client when the application shuts down
 
-If you prefer clients whose configuration is fully managed by the `quarkus-oidc-client` extension, define a named client in `application.properties` and route the workflow to it, as described in <<route-to-named-client, section 10>>. Named clients are created and closed by the `quarkus-oidc-client` extension itself — but note that Quarkus Flow still requests a new token per call even when routing to a named client.
+If you prefer clients whose configuration is fully managed by the `quarkus-oidc-client` extension, define a named client in `application.properties` and route the workflow to it, as described in <<route-to-named-client, section 10>>.
+Named clients are created and closed by the `quarkus-oidc-client` extension itself; token caching works the same way for them.
+
+[[token-caching]]
+=== Token caching
+
+Quarkus Flow caches the tokens it obtains for token exchange and client credentials:
+
+[cols="1,3"]
+|===
+|Grant |Cached per
+
+|Token exchange
+|OIDC client, subject token, audiences and scopes. The subject token is kept as a SHA-256 hash, never in plaintext.
+
+|Client credentials
+|OIDC client, audiences and scopes.
+
+|Password, refresh token
+|Not cached: a new token is requested on every call.
+|===
+
+* **Calls running at the same time** for the same key share one token request.
+* **Tokens are linked to workflow instances.** When the last instance that used a token completes, fails or is cancelled, the token is evicted.
+Suspended instances keep their tokens.
+So the calls of one instance, and instances running at the same time, share a token; an instance that starts after the previous one ended requests a new one.
+* **Refresh window.** A token that expires within `quarkus.flow.oidc.token-cache.refresh-window` is treated as expired, so the next call requests a new one.
+Every `monitor-interval`, a background task evicts such tokens from memory.
+Tokens aren't renewed in the background: the next call that needs one requests it.
+* **Tokens without `expires_in`** aren't cached.
+* **Failed requests** aren't cached: the next call tries again.
+* **The cache is in memory.** Tokens are lost on restart.
+
+[source,properties]
+----
+# Defaults
+quarkus.flow.oidc.token-cache.enabled=true
+quarkus.flow.oidc.token-cache.refresh-window=30s
+# 0 turns the background eviction off
+quarkus.flow.oidc.token-cache.monitor-interval=60s
+----
+
+To store tokens elsewhere, provide a CDI bean implementing `io.quarkiverse.flow.oidc.cache.TokenCacheRepository`; it replaces the in-memory default.
+
+With `quarkus-micrometer` in the application, these metrics are recorded under the Quarkus Flow metrics prefix (`quarkus.flow.metrics.prefix`, default `quarkus.flow`):
+
+[cols="2,1,2"]
+|===
+|Metric |Type |Tags
+
+|`quarkus.flow.oidc.token.requests.total`
+|Counter
+|`grant`, `outcome` (`success`, `failure`)
+
+|`quarkus.flow.oidc.token.cache.lookups.total`
+|Counter
+|`result` (`hit`, `miss`)
+
+|`quarkus.flow.oidc.token.evictions.total`
+|Counter
+|`reason` (`orphan`, `near-expiry`)
+
+|`quarkus.flow.oidc.token.cache.size`
+|Gauge
+|
+
+|`quarkus.flow.oidc.token.propagations.total`
+|Counter
+|`outcome` (`forwarded`, `missing`)
+|===
 
 [[best-practices]]
 == Best practices
@@ -550,7 +825,9 @@ workflow("orders")
         http("release").uri(inventory, use("inventory")))   // Shared client
 ----
 
-**Why inline auth creates isolated clients:** Inline authentication is task-specific by design. Even with identical credentials, each inline `oauth2(...)` or `oidc(...)` call gets its own isolated OIDC client. This follows the 1:1 DSL semantics: one inline declaration = one isolated client.
+**Why inline auth creates isolated clients:** Inline authentication is task-specific by design.
+Even with identical credentials, each inline `oauth2(...)` or `oidc(...)` call gets its own isolated OIDC client.
+This follows the 1:1 DSL semantics: one inline declaration = one isolated client.
 
 **Understand when clients are shared**
 
@@ -575,19 +852,10 @@ Even a single scope difference creates a separate client:
 .authentication("api", a -> a.oauth2(o -> o.scopes("read", "write")))
 ----
 
-**Why tokens aren't cached**
+**Let Quarkus Flow cache tokens**
 
-Quarkus Flow requests a **new token from the authorization server on every authenticated call**. Tokens are never cached.
-
-**Why:**
-
-* **Simplicity** — No expiry tracking, no refresh logic, no clock skew handling
-* **Security** — Expired tokens never used, revoked tokens detected immediately
-* **Correctness** — Dynamic grant parameters (PASSWORD, TOKEN_EXCHANGE) resolved fresh per request
-
-**What IS cached:** The `OidcClient` itself (HTTP connection pool, TLS config, resolved configuration). Only token negotiation happens per request.
-
-If token caching is critical for your use case, configure a pre-authenticated HTTP client and pass tokens via xref:http-openapi-tasks.adoc[request decorators] instead.
+Exchanged and client-credentials tokens are cached and shared by the calls of an instance and by instances running at the same time (see <<token-caching>>).
+Keep the token cache on, and keep the refresh window larger than the time a call takes, so a token never expires in flight.
 
 [[configuration-best-practices]]
 === Configuration
@@ -681,19 +949,22 @@ quarkus.flow.oidc.client.myauth.name=myProdClient
 
 ⚠️ **Pitfall:** Two OAuth2 configurations with the same `clientId` but different `clientSecret` values create **two separate OIDC clients**, not one.
 
-✅ **Why:** The `EndpointKey` includes **all** configuration fields, including `clientSecret`. Different secrets = different keys = different cached clients.
+✅ **Why:** The `EndpointKey` includes **all** configuration fields, including `clientSecret`.
+Different secrets = different keys = different cached clients.
 
 **OIDC vs OAuth2 creates different clients**
 
 ⚠️ **Pitfall:** `oidc(...)` and `oauth2(...)` for the same authority create **two separate clients** even if all other fields match.
 
-✅ **Why:** OIDC enables discovery (`discovery-enabled=true`), OAuth2 disables it (`discovery-enabled=false`). Different discovery flags = different `EndpointKey`.
+✅ **Why:** OIDC enables discovery (`discovery-enabled=true`), OAuth2 disables it (`discovery-enabled=false`).
+Different discovery flags = different `EndpointKey`.
 
 **Expressions prevent build-time optimization**
 
 ⚠️ **Pitfall:** Using `${ $secret.xxx }` expressions in a YAML workflow prevents build-time client configuration generation.
 
-✅ **Expected:** Policies with expressions are registered **lazily at runtime** after expression resolution, not at build-time. This is by design — the values aren't known until runtime.
+✅ **Expected:** Policies with expressions are registered **lazily at runtime** after expression resolution, not at build-time.
+This is by design — the values aren't known until runtime.
 
 [[troubleshooting]]
 === Troubleshooting
@@ -722,6 +993,7 @@ Check:
 2. **Token endpoint is correct** — For OAuth2, verify `.endpoints(e -> e.token("/oauth2/token"))`
 3. **Grant type is correct** — `CLIENT_CREDENTIALS`, `PASSWORD`, `TOKEN_EXCHANGE`, etc.
 4. **Scopes are valid** — Some auth servers require specific scopes
+5. **A subject token was found** — When the error title is `No subject token for token propagation` or `No subject token for token exchange`, no request was sent: its `details` say why (see <<missing-subject-token>>)
 
 **Timeout errors**
 
@@ -736,7 +1008,8 @@ If token negotiation times out:
 
 If you get "OIDC client not found" errors:
 
-1. **Check client name** — Named policies: use exact policy name. Inline auth: auto-generated as `namespace:name:version.task.taskName`
+1. **Check client name** — Named policies: use exact policy name.
+Inline auth: auto-generated as `namespace:name:version.task.taskName`
 2. **Check routing config** — If using `quarkus.flow.oidc.client.<key>.name`, verify the target client exists
 3. **Check logs** — Look for "Registering OIDC client" messages to see what was created
 

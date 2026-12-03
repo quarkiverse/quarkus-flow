@@ -17,10 +17,13 @@ import cloud.openworkflow.sdk.impl.auth.AuthProviderFactory;
 import cloud.openworkflow.sdk.impl.auth.DefaultAuthProviderFactory;
 import cloud.openworkflow.sdk.impl.auth.OAuthPolicyData;
 import cloud.openworkflow.sdk.impl.auth.WorkflowAuthProvider;
+import io.quarkiverse.flow.oidc.cache.TokenCacheRepository;
+import io.quarkiverse.flow.oidc.metrics.FlowOidcMetrics;
 import io.quarkiverse.flow.oidc.registry.EndpointKey;
 import io.quarkiverse.flow.oidc.registry.OidcClientRegistry;
 import io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar;
 import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
+import io.quarkiverse.flow.oidc.subject.SubjectTokenResolver;
 
 /**
  * An {@link AuthProviderFactory} that routes OAuth2/OIDC token negotiation through Quarkus OIDC clients.
@@ -28,7 +31,7 @@ import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
  * <b>Lifecycle & Timing:</b>
  * <p>
  * This factory is called by the Open Workflow SDK <b>once at application startup</b> per workflow,
- * not per HTTP request. When {@link #getAuth} is called:
+ * not per HTTP request. When {@link #authFromPolicy} is called:
  * <ol>
  * <li>Static OIDC clients (policies without runtime expressions) are registered eagerly via
  * {@link io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar#registerStaticOidcClientsFor}</li>
@@ -52,15 +55,27 @@ public class OidcAuthProviderFactory extends DefaultAuthProviderFactory {
     private final OidcClientRegistry clientRegistry;
     private final OidcConfigResolver configResolver;
     private final OidcClientWorkflowRegistrar workflowRegistrar;
+    private final SubjectTokenResolver subjectTokenResolver;
+    private final TokenCacheRepository tokenCache;
+    private final boolean tokenCacheEnabled;
+    private final FlowOidcMetrics metrics;
 
     private String authName;
 
     public OidcAuthProviderFactory(OidcClientRegistry clientRegistry,
             OidcClientWorkflowRegistrar workflowRegistrar,
-            OidcConfigResolver configResolver) {
+            OidcConfigResolver configResolver,
+            SubjectTokenResolver subjectTokenResolver,
+            TokenCacheRepository tokenCache,
+            boolean tokenCacheEnabled,
+            FlowOidcMetrics metrics) {
         this.clientRegistry = clientRegistry;
         this.workflowRegistrar = workflowRegistrar;
         this.configResolver = configResolver;
+        this.subjectTokenResolver = subjectTokenResolver;
+        this.tokenCache = tokenCache;
+        this.tokenCacheEnabled = tokenCacheEnabled;
+        this.metrics = metrics;
     }
 
     @Override
@@ -158,6 +173,10 @@ public class OidcAuthProviderFactory extends DefaultAuthProviderFactory {
                 clientRegistry,
                 configResolver,
                 workflowRegistrar,
+                subjectTokenResolver,
+                tokenCache,
+                tokenCacheEnabled,
+                metrics,
                 resolveEndpointKey(app, authData),
                 resolveDynamicGrantParams(app, authData));
     }

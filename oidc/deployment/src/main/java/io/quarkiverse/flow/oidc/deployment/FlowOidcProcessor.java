@@ -1,6 +1,7 @@
 package io.quarkiverse.flow.oidc.deployment;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,11 +10,23 @@ import io.quarkiverse.flow.deployment.DiscoveredWorkflowBuildItem;
 import io.quarkiverse.flow.oidc.FlowOidcAuthCustomizer;
 import io.quarkiverse.flow.oidc.TokenAuthPolicy;
 import io.quarkiverse.flow.oidc.TokenAuthPolicyExtractor;
+import io.quarkiverse.flow.oidc.cache.InMemoryTokenCacheRepository;
+import io.quarkiverse.flow.oidc.cache.TokenCacheLifecycleListener;
+import io.quarkiverse.flow.oidc.cache.TokenCacheMonitor;
+import io.quarkiverse.flow.oidc.metrics.MicrometerFlowOidcMetrics;
+import io.quarkiverse.flow.oidc.metrics.NoopFlowOidcMetrics;
+import io.quarkiverse.flow.oidc.registry.OidcClientRegistry;
+import io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar;
+import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
+import io.quarkiverse.flow.oidc.subject.SubjectTokenCaptureListener;
+import io.quarkiverse.flow.oidc.subject.SubjectTokenResolver;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.RunTimeConfigurationDefaultBuildItem;
+import io.quarkus.deployment.metrics.MetricsCapabilityBuildItem;
+import io.quarkus.runtime.metrics.MetricsFactory;
 
 public class FlowOidcProcessor {
 
@@ -46,11 +59,30 @@ public class FlowOidcProcessor {
 
         // Register runtime beans by name (they're in runtime module, not available here at build time)
         beans.produce(AdditionalBeanBuildItem.builder()
-                .addBeanClass("io.quarkiverse.flow.oidc.registry.OidcClientRegistry")
-                .addBeanClass("io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar")
-                .addBeanClass("io.quarkiverse.flow.oidc.registry.OidcConfigResolver")
+                .addBeanClass(OidcClientRegistry.class)
+                .addBeanClass(OidcClientWorkflowRegistrar.class)
+                .addBeanClass(OidcConfigResolver.class)
+                .addBeanClass(InMemoryTokenCacheRepository.class)
+                .addBeanClass(TokenCacheLifecycleListener.class)
+                .addBeanClass(TokenCacheMonitor.class)
+                .addBeanClass(SubjectTokenResolver.class)
+                .addBeanClass(SubjectTokenCaptureListener.class)
+                .addBeanClass(NoopFlowOidcMetrics.class)
                 .setUnremovable()
                 .build());
+    }
+
+    @BuildStep
+    void registerMicrometerMetrics(Optional<MetricsCapabilityBuildItem> metricsCapability,
+            BuildProducer<AdditionalBeanBuildItem> beans) {
+        boolean micrometer = metricsCapability
+                .map(capability -> capability.metricsSupported(MetricsFactory.MICROMETER)).orElse(false);
+        if (micrometer) {
+            beans.produce(AdditionalBeanBuildItem.builder()
+                    .addBeanClass(MicrometerFlowOidcMetrics.class)
+                    .setUnremovable()
+                    .build());
+        }
     }
 
     @BuildStep

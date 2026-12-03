@@ -1,0 +1,22 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/exchange/oauth2/token",
+    "bodyPatterns": [
+      {
+        "contains": "subject_token=noexpiry-"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "access_token": "exchanged-token",
+      "token_type": "Bearer"
+    }
+  }
+}

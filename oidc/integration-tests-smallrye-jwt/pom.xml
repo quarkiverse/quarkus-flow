@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>io.quarkiverse.flow</groupId>
+        <artifactId>quarkus-flow-oidc-parent</artifactId>
+        <version>2.0.0-SNAPSHOT</version>
+    </parent>
+    <properties>
+        <skipITs>true</skipITs>
+        <quarkus.wiremock.version>1.8.1</quarkus.wiremock.version>
+        <test.common.dir>${project.basedir}/../test-common</test.common.dir>
+    </properties>
+
+    <artifactId>quarkus-flow-oidc-integration-tests-smallrye-jwt</artifactId>
+    <name>Quarkus Flow :: OIDC :: Integration Tests :: smallrye-jwt</name>
+    <description>
+        Runs the test-common tests with smallrye-jwt as the bearer token mechanism.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.quarkiverse.flow</groupId>
+            <artifactId>quarkus-flow-oidc-test-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- The bearer token mechanism under test -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-jwt</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.quarkiverse.wiremock</groupId>
+            <artifactId>quarkus-wiremock</artifactId>
+            <version>${quarkus.wiremock.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Forcing dependency for parallel -->
+        <dependency>
+            <groupId>io.quarkiverse.flow</groupId>
+            <artifactId>quarkus-flow-deployment</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkiverse.flow</groupId>
+            <artifactId>quarkus-flow-oidc-deployment</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>io.quarkus</groupId>
+                <artifactId>quarkus-maven-plugin</artifactId>
+                <extensions>true</extensions>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>build</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <!-- The stubs come from test-common -->
+                        <quarkus.wiremock.devservices.files-mapping>${test.common.dir}/src/main/resources</quarkus.wiremock.devservices.files-mapping>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
