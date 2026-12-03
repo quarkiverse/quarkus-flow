@@ -145,14 +145,14 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
         }
         TokenCacheKey key = TokenCacheKey.of(clientIdentity(endpointKey, clientName), subjectToken,
                 String.join(",", endpointKey.audiences().stream().sorted().toList()), endpointKey.scopes());
-        // getOrAcquire calls the acquirer before returning when this call starts the acquisition
         AtomicBoolean acquired = new AtomicBoolean();
         CompletableFuture<CachedToken> token = tokenCache.getOrAcquire(key, workflow.instanceData().id(), () -> {
             acquired.set(true);
             return negotiate(workflow, task, uri, endpointKey, clientName, params)
                     .thenApply(OidcClientAuthProvider::toCachedToken);
         });
-        metrics.cacheLookup(!acquired.get());
+
+        token.whenComplete((t, e) -> metrics.cacheLookup(!acquired.get()));
         return token.thenApply(CachedToken::accessToken);
     }
 
