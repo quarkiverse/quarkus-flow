@@ -15,9 +15,9 @@ import io.quarkus.test.junit.TestProfile;
  * <p>
  * Manual verification: Check test logs for JSON events from io.quarkiverse.flow.structuredlogging logger.
  * Expected log entries:
- * - {"eventType":"cloud.openworkflow.sdk.workflow.started.v1", "instanceId":"...", "workflowName":"hello", ...}
- * - {"eventType":"cloud.openworkflow.sdk.task.started.v1", "taskName":"...", ...}
- * - {"eventType":"cloud.openworkflow.sdk.workflow.completed.v1", ...}
+ * - {"eventType":"org.open-workflow-specification.workflow.started.v1", "instanceId":"...", "workflowName":"hello", ...}
+ * - {"eventType":"org.open-workflow-specification.task.started.v1", "taskName":"...", ...}
+ * - {"eventType":"org.open-workflow-specification.workflow.completed.v1", ...}
  */
 @QuarkusTest
 @TestProfile(StructuredLoggingTest.EnableStructuredLogging.class)
