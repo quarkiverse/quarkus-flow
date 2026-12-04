@@ -114,9 +114,9 @@ public class OidcAuthProviderFactory extends DefaultAuthProviderFactory {
         } else if (authData.getGrant() == OAuth2AuthenticationDataGrant.URN_IETF_PARAMS_OAUTH_GRANT_TYPE_TOKEN_EXCHANGE) {
             // TOKEN_EXCHANGE grant requires subject and actor tokens
             Optional<WorkflowValueResolver<Map<String, String>>> subjectResolver = resolveTokenParam(app, authData.getSubject(),
-                    "subject_token", "subject_token_type");
+                    OidcClientAuthProvider.SUBJECT_TOKEN, OidcClientAuthProvider.SUBJECT_TOKEN_TYPE);
             Optional<WorkflowValueResolver<Map<String, String>>> actorResolver = resolveTokenParam(app, authData.getActor(),
-                    "actor_token", "actor_token_type");
+                    OidcClientAuthProvider.ACTOR_TOKEN, OidcClientAuthProvider.ACTOR_TOKEN_TYPE);
             return (workflow, task, model) -> {
                 Map<String, String> params = new HashMap<>();
                 subjectResolver.ifPresent(resolver -> params.putAll(resolver.apply(workflow, task, model)));

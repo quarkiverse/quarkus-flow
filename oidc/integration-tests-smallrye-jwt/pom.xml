@@ -13,7 +13,7 @@
     </properties>
 
     <artifactId>quarkus-flow-oidc-integration-tests-smallrye-jwt</artifactId>
-    <name>Quarkus Flow :: OIDC :: Integration Tests :: SmallRyw JWT</name>
+    <name>Quarkus Flow :: OIDC :: Integration Tests :: SmallRye JWT</name>
     <description>
         Runs the test-common tests with smallrye-jwt as the bearer token mechanism.
     </description>

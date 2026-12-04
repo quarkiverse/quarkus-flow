@@ -105,6 +105,21 @@ class EndpointKeyTest {
     }
 
     @Test
+    @DisplayName("equals() - different client authentication method produces different keys")
+    void equals_different_client_auth_method() {
+        // Given: Two configs that differ only in how the client authenticates
+        EndpointKey basic = new EndpointKey("https://auth.example.com", "/oauth2/token", null, false, "my-client",
+                "my-secret", OAuth2AuthenticationDataClient.ClientAuthentication.CLIENT_SECRET_BASIC,
+                OAuth2AuthenticationData.OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS, null, null);
+        EndpointKey post = new EndpointKey("https://auth.example.com", "/oauth2/token", null, false, "my-client",
+                "my-secret", OAuth2AuthenticationDataClient.ClientAuthentication.CLIENT_SECRET_POST,
+                OAuth2AuthenticationData.OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS, null, null);
+
+        // Then
+        assertThat(basic).isNotEqualTo(post);
+    }
+
+    @Test
     @DisplayName("equals() - different authority produces different keys")
     void equals_different_authority() {
         // Given: Two configs with different authority
