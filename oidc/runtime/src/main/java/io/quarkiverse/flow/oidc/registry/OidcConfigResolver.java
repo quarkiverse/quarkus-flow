@@ -70,6 +70,42 @@ public final class OidcConfigResolver {
         return override != null ? override.connectionTimeout() : null;
     }
 
+    private static Boolean overrideTokenPropagation(Map<String, FlowOidcConfig.ClientOverrideConfig> overrides, String key) {
+        FlowOidcConfig.ClientOverrideConfig override = overrides.get(key);
+        return override != null ? override.tokenPropagation().enabled().orElse(null) : null;
+    }
+
+    /**
+     * Resolves whether the subject token is forwarded unchanged for the given workflow, task, and named auth policy,
+     * following the same most-specific-wins cascade as {@link #resolveOidcClientName}. Entries that don't set
+     * {@code token-propagation.enabled} are skipped, so a less specific key still applies.
+     *
+     * @param workflowId the workflow identity
+     * @param taskName the task name within the workflow (maybe {@code null} or blank)
+     * @param authPolicyName the named authentication policy (maybe {@code null} or blank)
+     * @return the most specific {@code token-propagation.enabled} value, or {@code false} if none is set
+     */
+    public boolean resolveTokenPropagation(WorkflowDefinitionId workflowId, String taskName, String authPolicyName) {
+        Map<String, FlowOidcConfig.ClientOverrideConfig> clients = config.client();
+
+        // 6-level cascade
+        Boolean cascadeResult = ClientConfigCascade.resolve(key -> overrideTokenPropagation(clients, key), workflowId,
+                taskName);
+        if (cascadeResult != null) {
+            return cascadeResult;
+        }
+
+        // Level 7: Named authentication policy
+        if (authPolicyName != null && !authPolicyName.isBlank()) {
+            Boolean namedPropagation = overrideTokenPropagation(clients, authPolicyName);
+            if (namedPropagation != null) {
+                return namedPropagation;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Resolves the Quarkus OIDC client name for the given workflow, task, and named auth policy.
      *
@@ -173,8 +209,9 @@ public final class OidcConfigResolver {
      * @return the connection timeout to use when awaiting token negotiation
      */
     public Duration namedConnectionTimeout(String clientName) {
-        if (clientName == null)
+        if (clientName == null) {
             return config.connectionTimeout();
+        }
         final OidcClientConfig named = oidcClientsConfig.namedClients().get(clientName);
         return named != null && named.connectionTimeout() != null
                 ? named.connectionTimeout()

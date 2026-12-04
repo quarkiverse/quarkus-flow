@@ -1,0 +1,24 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/propagation-service/whoami",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer user-.*"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "authorization": "{{request.headers.Authorization}}"
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

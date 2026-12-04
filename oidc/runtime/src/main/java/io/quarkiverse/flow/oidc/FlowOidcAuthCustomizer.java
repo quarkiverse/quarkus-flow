@@ -7,10 +7,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import io.quarkiverse.flow.oidc.cache.TokenCacheRepository;
 import io.quarkiverse.flow.oidc.impl.OidcAuthProviderFactory;
+import io.quarkiverse.flow.oidc.metrics.FlowOidcMetrics;
 import io.quarkiverse.flow.oidc.registry.OidcClientRegistry;
 import io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar;
 import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
+import io.quarkiverse.flow.oidc.subject.SubjectTokenResolver;
 import io.quarkiverse.flow.recorders.WorkflowApplicationBuilderCustomizer;
 
 /**
@@ -34,6 +37,15 @@ public class FlowOidcAuthCustomizer implements WorkflowApplicationBuilderCustomi
     @Inject
     OidcConfigResolver configResolver;
 
+    @Inject
+    SubjectTokenResolver subjectTokenResolver;
+
+    @Inject
+    TokenCacheRepository tokenCache;
+
+    @Inject
+    FlowOidcMetrics metrics;
+
     @Override
     public void customize(WorkflowApplication.Builder builder) {
         if (!flowOidcConfig.enabled()) {
@@ -41,7 +53,7 @@ public class FlowOidcAuthCustomizer implements WorkflowApplicationBuilderCustomi
             return;
         }
         OidcAuthProviderFactory factory = new OidcAuthProviderFactory(clientRegistry, workflowRegistrar,
-                configResolver);
+                configResolver, subjectTokenResolver, tokenCache, flowOidcConfig.tokenCache().enabled(), metrics);
         LOG.info("Flow OIDC: Registering OidcAuthProviderFactory: {}", factory);
         builder.withAuthProviderFactory(factory);
         LOG.info("Flow OIDC: OAuth2/OIDC token negotiation delegated to quarkus-oidc-client.");
