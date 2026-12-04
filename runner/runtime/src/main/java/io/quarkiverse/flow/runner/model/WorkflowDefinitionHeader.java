@@ -2,8 +2,8 @@ package io.quarkiverse.flow.runner.model;
 
 import java.util.Map;
 
-import io.serverlessworkflow.api.types.SchemaUnion;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.SchemaUnion;
+import cloud.openworkflow.sdk.api.types.Workflow;
 
 public record WorkflowDefinitionHeader(String namespace, String name, String version, String dsl, String title,
         String summary, Map<String, Object> metadata, SchemaUnion inputSchema, Map<String, Link> links) {

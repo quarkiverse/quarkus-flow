@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import com.fasterxml.jackson.databind.BeanDescription;
-import com.fasterxml.jackson.databind.SerializationConfig;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
-import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
-
+import cloud.openworkflow.sdk.api.types.ExportAs;
+import cloud.openworkflow.sdk.api.types.ForIn;
+import cloud.openworkflow.sdk.api.types.FunctionArguments;
+import cloud.openworkflow.sdk.api.types.InputFrom;
+import cloud.openworkflow.sdk.api.types.OutputAs;
+import cloud.openworkflow.sdk.api.types.TaskMetadata;
 import io.quarkiverse.flow.dsl.types.ContextFunction;
 import io.quarkiverse.flow.dsl.types.FilterFunction;
 import io.quarkiverse.flow.dsl.types.LoopFunction;
@@ -23,12 +23,11 @@ import io.quarkiverse.flow.dsl.types.LoopPredicateIndexFilter;
 import io.quarkiverse.flow.dsl.types.SerializableConsumer;
 import io.quarkiverse.flow.dsl.types.SerializableFunction;
 import io.quarkiverse.flow.dsl.types.SerializablePredicate;
-import io.serverlessworkflow.api.types.ExportAs;
-import io.serverlessworkflow.api.types.ForIn;
-import io.serverlessworkflow.api.types.FunctionArguments;
-import io.serverlessworkflow.api.types.InputFrom;
-import io.serverlessworkflow.api.types.OutputAs;
-import io.serverlessworkflow.api.types.TaskMetadata;
+import tools.jackson.databind.BeanDescription;
+import tools.jackson.databind.SerializationConfig;
+import tools.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.ser.BeanPropertyWriter;
+import tools.jackson.databind.ser.ValueSerializerModifier;
 
 @SuppressWarnings("unchecked")
 public class FuncJacksonModule extends SimpleModule {
@@ -53,29 +52,27 @@ public class FuncJacksonModule extends SimpleModule {
         super.addDeserializer(TaskMetadata.class, new TaskMetadataDeserializer());
         super.addSerializer(FunctionArguments.class, new FunctionArgumentsSerializer());
         super.addDeserializer(FunctionArguments.class, new FunctionArgumentsDeserializer());
-        super.addDeserializer(Function.class, new FunctionDeserializer(Function.class));
-        super.addDeserializer(Predicate.class, new FunctionDeserializer(Predicate.class));
-        super.addDeserializer(Consumer.class, new FunctionDeserializer(Consumer.class));
-        super.addDeserializer(ContextFunction.class, new FunctionDeserializer(ContextFunction.class));
-        super.addDeserializer(FilterFunction.class, new FunctionDeserializer(FilterFunction.class));
-        super.addDeserializer(LoopFunction.class, new FunctionDeserializer(LoopFunction.class));
+        super.addDeserializer(Function.class, new FunctionDeserializer<>(Function.class));
+        super.addDeserializer(Predicate.class, new FunctionDeserializer<>(Predicate.class));
+        super.addDeserializer(Consumer.class, new FunctionDeserializer<>(Consumer.class));
+        super.addDeserializer(ContextFunction.class, new FunctionDeserializer<>(ContextFunction.class));
+        super.addDeserializer(FilterFunction.class, new FunctionDeserializer<>(FilterFunction.class));
+        super.addDeserializer(LoopFunction.class, new FunctionDeserializer<>(LoopFunction.class));
         super.addDeserializer(
-                LoopFunctionIndex.class, new FunctionDeserializer(LoopFunctionIndex.class));
-        super.addDeserializer(LoopPredicate.class, new FunctionDeserializer(LoopPredicate.class));
+                LoopFunctionIndex.class, new FunctionDeserializer<>(LoopFunctionIndex.class));
+        super.addDeserializer(LoopPredicate.class, new FunctionDeserializer<>(LoopPredicate.class));
         super.addDeserializer(
-                LoopPredicateIndex.class, new FunctionDeserializer(LoopPredicateIndex.class));
+                LoopPredicateIndex.class, new FunctionDeserializer<>(LoopPredicateIndex.class));
         super.addDeserializer(
-                LoopPredicateIndexContext.class, new FunctionDeserializer(LoopPredicateIndexContext.class));
+                LoopPredicateIndexContext.class, new FunctionDeserializer<>(LoopPredicateIndexContext.class));
         super.addDeserializer(
-                LoopPredicateIndexFilter.class, new FunctionDeserializer(LoopPredicateIndexFilter.class));
+                LoopPredicateIndexFilter.class, new FunctionDeserializer<>(LoopPredicateIndexFilter.class));
 
         super.setSerializerModifier(
-                new BeanSerializerModifier() {
+                new ValueSerializerModifier() {
                     @Override
-                    public List<BeanPropertyWriter> changeProperties(
-                            SerializationConfig config,
-                            BeanDescription beanDesc,
-                            List<BeanPropertyWriter> beanProperties) {
+                    public List<BeanPropertyWriter> changeProperties(SerializationConfig config,
+                            BeanDescription.Supplier beanDesc, List<BeanPropertyWriter> beanProperties) {
                         if (beanDesc.getBeanClass().equals(SerializedLambda.class)) {
                             beanProperties.add(new SerializedLambdaWriter(beanProperties.get(0)));
                         }

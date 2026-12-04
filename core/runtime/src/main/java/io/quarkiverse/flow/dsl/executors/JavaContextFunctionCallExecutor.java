@@ -2,9 +2,9 @@ package io.quarkiverse.flow.dsl.executors;
 
 import java.util.Optional;
 
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.WorkflowContext;
 import io.quarkiverse.flow.dsl.types.ContextFunction;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowContext;
 
 public class JavaContextFunctionCallExecutor<T, V> extends AbstractJavaCallExecutor<T, V> {
 

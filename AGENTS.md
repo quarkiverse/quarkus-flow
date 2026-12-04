@@ -1,6 +1,6 @@
 # Quarkus Flow - Agent Guide
 
-**Quarkus Flow** is a lightweight workflow engine for Quarkus based on the [Open Workflow spec](https://open-workflow-specification.org/). Multi-module Maven project (Java 17+): `core/`, `messaging/`, `langchain4j/`, `persistence/`, `durable-kubernetes/`, `scheduler/`, `grpc/`, `runner/`, `examples/`, `docs/` (Antora), `bom/`.
+**Quarkus Flow** is a lightweight workflow engine for Quarkus based on the [Open Workflow spec](https://open-workflow-specification.org/). Multi-module Maven project (Java 21+): `core/`, `messaging/`, `langchain4j/`, `persistence/`, `durable-kubernetes/`, `scheduler/`, `grpc/`, `runner/`, `examples/`, `docs/` (Antora), `bom/`.
 
 ## Session start
 

@@ -10,11 +10,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers;
+import cloud.openworkflow.sdk.impl.persistence.hashing.HashFactory;
+import cloud.openworkflow.sdk.impl.persistence.test.AbstractHandlerPersistenceTest;
 import io.quarkiverse.flow.persistence.mvstore.MVStoreConfig;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceHandlers;
-import io.serverlessworkflow.impl.persistence.hashing.HashFactory;
-import io.serverlessworkflow.impl.persistence.test.AbstractHandlerPersistenceTest;
 
 @QuarkusTest
 @DisabledOnOs(OS.WINDOWS)

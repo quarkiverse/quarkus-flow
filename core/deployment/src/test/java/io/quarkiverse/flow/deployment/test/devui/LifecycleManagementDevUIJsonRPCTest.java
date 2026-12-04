@@ -13,12 +13,11 @@ import org.jboss.shrinkwrap.api.spec.JavaArchive;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
 import io.quarkus.devui.tests.DevUIJsonRPCTest;
 import io.quarkus.test.QuarkusDevModeTest;
 import io.restassured.RestAssured;
 import io.vertx.core.json.JsonArray;
+import tools.jackson.databind.JsonNode;
 
 public class LifecycleManagementDevUIJsonRPCTest extends DevUIJsonRPCTest {
 
@@ -27,12 +26,13 @@ public class LifecycleManagementDevUIJsonRPCTest extends DevUIJsonRPCTest {
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class)
                     .addAsResource(new StringAsset("""
                             quarkus.flow.devui.backend.storage.enabled=true
+                            quarkus.http.port=0
                             """),
                             "application.properties")
                     .addClasses(GreetingResource.class, DevUIWorkflow.class));
 
     public LifecycleManagementDevUIJsonRPCTest() {
-        super("quarkus-flow", "http://localhost:8080");
+        super("quarkus-flow");
     }
 
     @Test
@@ -92,7 +92,7 @@ public class LifecycleManagementDevUIJsonRPCTest extends DevUIJsonRPCTest {
         SoftAssertions softly = new SoftAssertions();
 
         for (JsonNode jsonNode : root) {
-            softly.assertThat(jsonNode.get("status").asText()).isEqualTo("COMPLETED");
+            softly.assertThat(jsonNode.get("status").asString()).isEqualTo("COMPLETED");
         }
 
         JsonNode faulted = this.executeJsonRPCMethod("findByStatus", Map.of("status", "FAULTED", "page", 0, "size", 10));
@@ -114,14 +114,14 @@ public class LifecycleManagementDevUIJsonRPCTest extends DevUIJsonRPCTest {
 
         SoftAssertions softly = new SoftAssertions();
 
-        String instanceId = workflowInstance.get("instanceId").asText();
+        String instanceId = workflowInstance.get("instanceId").asString();
         softly.assertThat(instanceId).isNotNull();
         softly.assertThat(instanceId).isNotBlank();
 
         JsonNode jsonNode = this.executeJsonRPCMethod("findByWorkflowInstanceId", Map.of(
                 "instanceId", instanceId));
 
-        softly.assertThat(jsonNode.get("instanceId").asText()).isEqualTo(instanceId).as(
+        softly.assertThat(jsonNode.get("instanceId").asString()).isEqualTo(instanceId).as(
                 "the instance ID must be the same value");
 
         softly.assertAll();
@@ -140,7 +140,7 @@ public class LifecycleManagementDevUIJsonRPCTest extends DevUIJsonRPCTest {
                 .pollInterval(Duration.ofMillis(500))
                 .untilAsserted(() -> {
                     JsonNode result = this.executeJsonRPCMethod("findByWorkflowInstanceId", Map.of("instanceId", instanceId));
-                    Assertions.assertThat(result.get("status").asText()).isEqualTo("COMPLETED");
+                    Assertions.assertThat(result.get("status").asString()).isEqualTo("COMPLETED");
                 });
 
         JsonNode root = this.executeJsonRPCMethod("listAllWorkflowInstances", Map.of(
@@ -149,14 +149,15 @@ public class LifecycleManagementDevUIJsonRPCTest extends DevUIJsonRPCTest {
                 "sort", "LAST_UPDATE_DESC"));
 
         JsonNode workflowInstance = root.valueStream()
-                .filter(node -> instanceId.equals(node.path("instanceId").asText()))
+                .filter(node -> instanceId.equals(node.path("instanceId").asString()))
                 .findFirst()
                 .orElseThrow();
 
         SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(workflowInstance.path("input").path("name").asText()).isEqualTo("Quarkiverse");
+            softly.assertThat(workflowInstance.path("input").path("name").asString()).isEqualTo("Quarkiverse");
             softly.assertThat(workflowInstance.path("input").has("null")).isFalse();
-            softly.assertThat(workflowInstance.path("output").path("message").asText()).isEqualTo("Message from Alice to me!");
+            softly.assertThat(workflowInstance.path("output").path("message").asString())
+                    .isEqualTo("Message from Alice to me!");
             softly.assertThat(workflowInstance.path("output").has("null")).isFalse();
         });
     }

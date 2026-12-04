@@ -9,9 +9,9 @@ import jakarta.enterprise.inject.Vetoed;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.internal.WorkflowAgentMetadata;
 import io.quarkiverse.flow.internal.WorkflowInvocationMetadata;
-import io.serverlessworkflow.api.types.Workflow;
 
 @DisplayName("AgenticFlow agent metadata")
 class AgenticFlowAgentMetadataTest {

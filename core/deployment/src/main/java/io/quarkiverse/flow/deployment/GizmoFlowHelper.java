@@ -4,11 +4,11 @@ import jakarta.inject.Inject;
 
 import org.objectweb.asm.Opcodes;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
 import io.quarkus.gizmo.ClassCreator;
 import io.quarkus.gizmo.FieldCreator;
 import io.quarkus.gizmo.MethodDescriptor;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowDefinition;
 import io.smallrye.common.annotation.Identifier;
 
 public interface GizmoFlowHelper {

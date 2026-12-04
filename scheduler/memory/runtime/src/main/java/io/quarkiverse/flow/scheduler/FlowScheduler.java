@@ -7,14 +7,14 @@ import java.util.function.Consumer;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.scheduler.Cancellable;
+import cloud.openworkflow.sdk.impl.scheduler.EventWorkflowScheduler;
+import cloud.openworkflow.sdk.impl.scheduler.ExecutorServiceWorkflowScheduler;
+import cloud.openworkflow.sdk.impl.scheduler.ScheduledInstanceRunnable;
 import io.quarkus.arc.lookup.LookupUnlessProperty;
 import io.quarkus.scheduler.Scheduler;
 import io.quarkus.scheduler.Scheduler.JobDefinition;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.scheduler.Cancellable;
-import io.serverlessworkflow.impl.scheduler.EventWorkflowScheduler;
-import io.serverlessworkflow.impl.scheduler.ExecutorServiceWorkflowScheduler;
-import io.serverlessworkflow.impl.scheduler.ScheduledInstanceRunnable;
 
 @ApplicationScoped
 @LookupUnlessProperty(name = "quarkus.scheduler.enabled", stringValue = "false")

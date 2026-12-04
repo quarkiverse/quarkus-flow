@@ -3,7 +3,7 @@ package org.acme.http;
 import static io.quarkiverse.flow.dsl.FlowDSL.openapi;
 
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.net.URI;

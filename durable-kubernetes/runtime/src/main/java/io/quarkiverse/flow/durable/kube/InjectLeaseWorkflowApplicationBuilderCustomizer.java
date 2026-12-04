@@ -7,10 +7,10 @@ import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import io.quarkiverse.flow.durable.kube.config.FlowDurableKubeConfig;
 import io.quarkiverse.flow.recorders.WorkflowApplicationBuilderCustomizer;
 import io.quarkus.runtime.Quarkus;
-import io.serverlessworkflow.impl.WorkflowApplication;
 
 @ApplicationScoped
 public class InjectLeaseWorkflowApplicationBuilderCustomizer implements WorkflowApplicationBuilderCustomizer {

@@ -69,7 +69,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Naming strategy to be used when generating `Identifier++#++value()` for `io.quarkiverse.flow.Flow` and `io.serverlessworkflow.impl.WorkflowDefinition` beans generated from YAML/JSON DSL.
+Naming strategy to be used when generating `Identifier++#++value()` for `io.quarkiverse.flow.Flow` and `cloud.openworkflow.sdk.impl.WorkflowDefinition` beans generated from YAML/JSON DSL.
 
 Given a workflow definition with namespace (`namespace: foo`) name (`name: bar`):
 
@@ -95,7 +95,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Prefix used to construct the `Identifier++#++value()` when generating `io.quarkiverse.flow.Flow` and `io.serverlessworkflow.impl.WorkflowDefinition` beans.
+Prefix used to construct the `Identifier++#++value()` when generating `io.quarkiverse.flow.Flow` and `cloud.openworkflow.sdk.impl.WorkflowDefinition` beans.
 
 Must be a valid Java package name.
 
@@ -1743,7 +1743,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Name of the custom `io.quarkus.credentials.CredentialsProvider` bean name to use as a global source for Workflow Secrets. This means that every `io.serverlessworkflow.impl.WorkflowDefinition` will use the same credential provider.
+Name of the custom `io.quarkus.credentials.CredentialsProvider` bean name to use as a global source for Workflow Secrets. This means that every `cloud.openworkflow.sdk.impl.WorkflowDefinition` will use the same credential provider.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1764,7 +1764,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Specific custom `io.quarkus.credentials.CredentialsProvider` per workflow secret definition. In this case, you can specify one credential provider per `io.serverlessworkflow.impl.WorkflowDefinition` secret. Use the secret name as a key, e.g.:
+Specific custom `io.quarkus.credentials.CredentialsProvider` per workflow secret definition. In this case, you can specify one credential provider per `cloud.openworkflow.sdk.impl.WorkflowDefinition` secret. Use the secret name as a key, e.g.:
 
 ```
 quarkus.flow.secrets.credentials-provider-names.myCustomSecret=theNamedCredentialsProvider

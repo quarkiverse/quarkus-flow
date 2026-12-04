@@ -32,10 +32,6 @@ import io.quarkus.test.junit.TestProfile;
  * <p>
  * Manual verification: Check test logs for JSON events from io.quarkiverse.flow.structuredlogging logger.
  * Events should appear in console output.
- * Expected log entries:
- * - {"eventType":"io.serverlessworkflow.workflow.started.v1", "instanceId":"...", "workflowName":"hello", ...}
- * - {"eventType":"io.serverlessworkflow.task.started.v1", "taskName":"...", ...}
- * - {"eventType":"io.serverlessworkflow.workflow.completed.v1", ...}
  */
 @QuarkusTest
 @TestProfile(StructuredLoggingContainerModeTest.ContainerModeProfile.class)
@@ -72,9 +68,7 @@ public class StructuredLoggingContainerModeTest {
                         defaultFileLogPath)
                 .doesNotExist();
 
-        // Manual verification: Check test logs for JSON events like:
-        // INFO [io.quarkiverse.flow.structuredlogging] {"eventType":"io.serverlessworkflow.workflow.started.v1",...}
-        //
+        // Manual verification: Check test logs for JSON events
         // Events should appear in console output via console handler, NOT in a file
     }
 

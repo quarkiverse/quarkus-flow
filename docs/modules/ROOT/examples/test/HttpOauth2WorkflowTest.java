@@ -10,11 +10,10 @@ import org.acme.HttpOauth2Workflow;
 import org.acme.SecureWireMockResource;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.WorkflowModel;
+import tools.jackson.databind.JsonNode;
 
 @QuarkusTest
 @QuarkusTestResource(SecureWireMockResource.class)
@@ -38,6 +37,6 @@ public class HttpOauth2WorkflowTest {
         // 4. Validate the engine successfully fetched and utilized the token
         assertFalse(rootNode.isEmpty(), "The result state should not be empty");
         assertEquals(99, rootNode.get("id").asInt());
-        assertEquals("Secure Doggo", rootNode.get("name").asText());
+        assertEquals("Secure Doggo", rootNode.get("name").asString());
     }
 }

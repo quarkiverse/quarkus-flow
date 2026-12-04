@@ -3,11 +3,11 @@ package io.quarkiverse.flow.persistence.common.hashing;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import cloud.openworkflow.sdk.impl.persistence.hashing.*;
 import io.quarkiverse.flow.persistence.common.FlowPersistenceConfig;
 import io.quarkiverse.flow.persistence.common.hashing.HashingPersistenceConfig.MD5;
 import io.quarkiverse.flow.persistence.common.hashing.HashingPersistenceConfig.SDK;
 import io.quarkus.arc.DefaultBean;
-import io.serverlessworkflow.impl.persistence.hashing.*;
 
 @ApplicationScoped
 @DefaultBean

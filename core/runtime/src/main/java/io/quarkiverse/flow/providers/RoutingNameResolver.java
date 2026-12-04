@@ -2,9 +2,9 @@ package io.quarkiverse.flow.providers;
 
 import java.util.Map;
 
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.quarkiverse.flow.config.ClientConfigCascade;
 import io.quarkiverse.flow.config.FlowHttpConfig;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
 
 public class RoutingNameResolver {
 

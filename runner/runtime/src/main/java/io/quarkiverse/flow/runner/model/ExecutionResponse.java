@@ -2,9 +2,9 @@ package io.quarkiverse.flow.runner.model;
 
 import java.time.Instant;
 
-import io.serverlessworkflow.impl.WorkflowInstance;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.serverlessworkflow.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 
 @Deprecated
 public record ExecutionResponse(

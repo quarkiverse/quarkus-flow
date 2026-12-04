@@ -2,15 +2,15 @@ package io.quarkiverse.flow.opentelemetry.runtime;
 
 import org.eclipse.microprofile.config.ConfigProvider;
 
+import cloud.openworkflow.sdk.api.types.CallFunction;
+import cloud.openworkflow.sdk.api.types.TaskBase;
+import cloud.openworkflow.sdk.impl.executors.CallableTask;
+import cloud.openworkflow.sdk.impl.executors.CallableTaskProxyBuilder;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.Scope;
 import io.quarkiverse.flow.dsl.types.AgentFunction;
 import io.quarkiverse.flow.dsl.types.CallJava;
 import io.quarkiverse.flow.opentelemetry.runtime.config.FlowOTelConfig;
-import io.serverlessworkflow.api.types.CallFunction;
-import io.serverlessworkflow.api.types.TaskBase;
-import io.serverlessworkflow.impl.executors.CallableTask;
-import io.serverlessworkflow.impl.executors.CallableTaskProxyBuilder;
 
 /**
  * Makes a call task's {@code task.execute} span current while the task body runs.

@@ -3,11 +3,11 @@ package io.quarkiverse.flow.dsl.executors;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowContext;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.serverlessworkflow.impl.WorkflowModelFactory;
-import io.serverlessworkflow.impl.executors.CallableTask;
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.WorkflowContext;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowModelFactory;
+import cloud.openworkflow.sdk.impl.executors.CallableTask;
 
 @SuppressWarnings("unchecked")
 public abstract class AbstractJavaCallExecutor<T, V> implements CallableTask {

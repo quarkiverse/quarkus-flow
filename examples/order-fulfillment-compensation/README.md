@@ -16,7 +16,7 @@ A complete example demonstrating the **Compensation/Saga Pattern** for distribut
 
 ### Prerequisites
 
-- Java 17+ and Maven
+- Java 21+ and Maven
 
 ### 1) Run the app
 

@@ -37,12 +37,21 @@
             <artifactId>quarkus-flow-scheduler-deployment</artifactId>
             <version>${project.version}</version>
         </dependency>
-
-        <dependency>
+              <dependency>
             <groupId>io.quarkiverse.langchain4j</groupId>
             <artifactId>quarkus-langchain4j-core</artifactId>
             <version>${io.quarkiverse.langchain4j.version}</version>
-        </dependency>
+            <exclusions>
+            	<exclusion>
+            		<groupId>com.fasterxml.jackson.core</groupId>
+            		<artifactId>jackson-databind</artifactId>
+            	</exclusion>
+            	<exclusion>
+            		<groupId>com.fasterxml.jackson.core</groupId>
+            		<artifactId>jackson-core</artifactId>
+            	</exclusion>
+            </exclusions>
+              </dependency>
         <dependency>
             <groupId>io.quarkiverse.langchain4j</groupId>
             <artifactId>quarkus-langchain4j-ollama</artifactId>
@@ -81,10 +90,20 @@
             <groupId>org.wiremock</groupId>
             <artifactId>wiremock</artifactId>
             <scope>compile</scope>
+            <exclusions>
+            	<exclusion>
+            		<groupId>com.fasterxml.jackson.core</groupId>
+            		<artifactId>jackson-databind</artifactId>
+            	</exclusion>
+            	<exclusion>
+            		<groupId>com.fasterxml.jackson.core</groupId>
+            		<artifactId>jackson-core</artifactId>
+            	</exclusion>
+            </exclusions>
         </dependency>
         <dependency>
-            <groupId>io.smallrye.reactive</groupId>
-            <artifactId>smallrye-reactive-messaging-in-memory</artifactId>
+           <groupId>io.smallrye.reactive</groupId>
+           <artifactId>smallrye-reactive-messaging-testing</artifactId>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>

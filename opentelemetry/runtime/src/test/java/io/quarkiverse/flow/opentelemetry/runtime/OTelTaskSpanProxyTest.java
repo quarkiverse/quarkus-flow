@@ -18,6 +18,20 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import cloud.openworkflow.sdk.api.types.CallA2A;
+import cloud.openworkflow.sdk.api.types.CallAsyncAPI;
+import cloud.openworkflow.sdk.api.types.CallFunction;
+import cloud.openworkflow.sdk.api.types.CallGRPC;
+import cloud.openworkflow.sdk.api.types.CallHTTP;
+import cloud.openworkflow.sdk.api.types.CallMCP;
+import cloud.openworkflow.sdk.api.types.CallOpenAPI;
+import cloud.openworkflow.sdk.api.types.TaskBase;
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.WorkflowContext;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowMutableInstance;
+import cloud.openworkflow.sdk.impl.WorkflowMutablePosition;
+import cloud.openworkflow.sdk.impl.executors.CallableTask;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanBuilder;
 import io.opentelemetry.api.trace.Tracer;
@@ -30,20 +44,6 @@ import io.opentelemetry.sdk.trace.data.SpanData;
 import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
 import io.quarkiverse.flow.dsl.types.AgentFunction;
 import io.quarkiverse.flow.dsl.types.CallJava;
-import io.serverlessworkflow.api.types.CallA2A;
-import io.serverlessworkflow.api.types.CallAsyncAPI;
-import io.serverlessworkflow.api.types.CallFunction;
-import io.serverlessworkflow.api.types.CallGRPC;
-import io.serverlessworkflow.api.types.CallHTTP;
-import io.serverlessworkflow.api.types.CallMCP;
-import io.serverlessworkflow.api.types.CallOpenAPI;
-import io.serverlessworkflow.api.types.TaskBase;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowContext;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.serverlessworkflow.impl.WorkflowMutableInstance;
-import io.serverlessworkflow.impl.WorkflowMutablePosition;
-import io.serverlessworkflow.impl.executors.CallableTask;
 
 @DisplayName("OTelTaskSpanProxy")
 class OTelTaskSpanProxyTest {

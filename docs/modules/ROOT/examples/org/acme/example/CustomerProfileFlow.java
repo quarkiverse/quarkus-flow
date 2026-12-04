@@ -1,9 +1,9 @@
 package org.acme.example;
 
+import static cloud.openworkflow.sdk.fluent.spec.dsl.DSL.basic;
+import static cloud.openworkflow.sdk.fluent.spec.dsl.DSL.secret;
 import static io.quarkiverse.flow.dsl.FlowDSL.get;
 import static io.quarkiverse.flow.dsl.FlowWorkflowBuilder.workflow;
-import static io.serverlessworkflow.fluent.spec.dsl.DSL.basic;
-import static io.serverlessworkflow.fluent.spec.dsl.DSL.secret;
 
 import java.net.URI;
 
@@ -11,8 +11,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
 
 @ApplicationScoped
 public class CustomerProfileFlow extends Flow {

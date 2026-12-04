@@ -3,20 +3,19 @@ package io.quarkiverse.flow.dsl;
 import java.util.Map;
 import java.util.Objects;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-
+import cloud.openworkflow.sdk.fluent.spec.dsl.AbstractEventFilterSpec;
+import cloud.openworkflow.sdk.impl.TaskContextData;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
+import cloud.openworkflow.sdk.impl.jackson.JsonUtils;
 import io.cloudevents.CloudEvent;
 import io.cloudevents.CloudEventData;
 import io.cloudevents.core.CloudEventUtils;
 import io.cloudevents.core.data.PojoCloudEventData;
-import io.cloudevents.jackson.PojoCloudEventDataMapper;
+import io.cloudevents.jackson3.PojoCloudEventDataMapper;
 import io.quarkiverse.flow.dsl.types.ContextPredicate;
 import io.quarkiverse.flow.dsl.types.FilterPredicate;
 import io.quarkiverse.flow.dsl.types.SerializablePredicate;
-import io.serverlessworkflow.fluent.spec.dsl.AbstractEventFilterSpec;
-import io.serverlessworkflow.impl.TaskContextData;
-import io.serverlessworkflow.impl.WorkflowContextData;
-import io.serverlessworkflow.impl.jackson.JsonUtils;
+import tools.jackson.core.type.TypeReference;
 
 /**
  * Fluent DSL specification builder for configuring CloudEvent filters within an Open Workflow

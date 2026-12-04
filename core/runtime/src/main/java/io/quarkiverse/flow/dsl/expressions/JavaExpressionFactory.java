@@ -7,6 +7,13 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import cloud.openworkflow.sdk.api.types.TaskBase;
+import cloud.openworkflow.sdk.api.types.TaskMetadata;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowPredicate;
+import cloud.openworkflow.sdk.impl.expressions.AbstractExpressionFactory;
+import cloud.openworkflow.sdk.impl.expressions.ExpressionDescriptor;
+import cloud.openworkflow.sdk.impl.expressions.ObjectExpression;
 import io.cloudevents.CloudEventData;
 import io.quarkiverse.flow.dsl.types.ContextFunction;
 import io.quarkiverse.flow.dsl.types.ContextPredicate;
@@ -19,13 +26,6 @@ import io.quarkiverse.flow.dsl.types.TypedFilterPredicate;
 import io.quarkiverse.flow.dsl.types.TypedFunction;
 import io.quarkiverse.flow.dsl.types.TypedPredicate;
 import io.quarkiverse.flow.dsl.types.utils.TypesUtils;
-import io.serverlessworkflow.api.types.TaskBase;
-import io.serverlessworkflow.api.types.TaskMetadata;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.serverlessworkflow.impl.WorkflowPredicate;
-import io.serverlessworkflow.impl.expressions.AbstractExpressionFactory;
-import io.serverlessworkflow.impl.expressions.ExpressionDescriptor;
-import io.serverlessworkflow.impl.expressions.ObjectExpression;
 
 @SuppressWarnings("unchecked")
 public class JavaExpressionFactory extends AbstractExpressionFactory {

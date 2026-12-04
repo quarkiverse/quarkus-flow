@@ -7,14 +7,14 @@ import java.util.concurrent.ExecutionException;
 
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.api.types.CallTask;
+import cloud.openworkflow.sdk.api.types.Document;
+import cloud.openworkflow.sdk.api.types.Task;
+import cloud.openworkflow.sdk.api.types.TaskItem;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import io.quarkiverse.flow.dsl.types.CallJava;
 import io.quarkiverse.flow.dsl.types.ContextFunction;
-import io.serverlessworkflow.api.types.CallTask;
-import io.serverlessworkflow.api.types.Document;
-import io.serverlessworkflow.api.types.Task;
-import io.serverlessworkflow.api.types.TaskItem;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowApplication;
 
 class CallJavaContextFunctionTest {
 

@@ -4,9 +4,9 @@ import static io.quarkiverse.flow.dsl.FlowDSL.set;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import io.serverlessworkflow.api.types.Workflow;
 
 @ApplicationScoped
 public class HelloWorkflow extends Flow {

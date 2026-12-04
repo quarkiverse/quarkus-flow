@@ -2,8 +2,8 @@ package org.acme;
 
 import io.quarkiverse.flow.Flow;
 import io.quarkus.logging.Log;
-import io.serverlessworkflow.impl.WorkflowInstance;
-import io.serverlessworkflow.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 import io.smallrye.common.annotation.Blocking;
 import io.smallrye.common.annotation.Identifier;
 import io.smallrye.mutiny.Uni;
@@ -14,6 +14,8 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import tools.jackson.databind.ObjectMapper;
+
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
@@ -94,8 +96,7 @@ public class TryWorkflowsResource {
 
         // Broadcast CFP data to WebSocket clients
         try {
-            String cfpJson = new com.fasterxml.jackson.databind.ObjectMapper()
-                    .registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule())
+            String cfpJson = new ObjectMapper()
                     .writeValueAsString(cfp);
             webSocket.broadcast("{\"type\":\"wait-event\",\"status\":\"waiting\",\"callForPapers\":" + cfpJson + "}");
         } catch (Exception e) {
@@ -108,7 +109,7 @@ public class TryWorkflowsResource {
                     Log.info("Approval decision received: " + result);
 
                     try {
-                        String resultJson = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(result);
+                        String resultJson = new ObjectMapper().writeValueAsString(result);
                         webSocket.broadcast("{\"type\":\"wait-event\",\"status\":\"completed\",\"result\":" + resultJson + "}");
                     } catch (Exception e) {
                         Log.error("Error serializing result", e);

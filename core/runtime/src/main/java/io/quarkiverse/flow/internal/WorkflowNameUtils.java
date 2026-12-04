@@ -2,8 +2,8 @@ package io.quarkiverse.flow.internal;
 
 import java.util.Set;
 
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
-import io.serverlessworkflow.impl.WorkflowUtils;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.WorkflowUtils;
 
 public final class WorkflowNameUtils {
 

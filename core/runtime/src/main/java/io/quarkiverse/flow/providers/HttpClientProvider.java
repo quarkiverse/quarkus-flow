@@ -32,12 +32,12 @@ import org.jboss.resteasy.reactive.common.jaxrs.MultiQueryParamMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.quarkiverse.flow.config.FlowHttpConfig;
 import io.quarkiverse.flow.config.HttpClientConfig;
 import io.quarkus.arc.Arc;
 import io.quarkus.proxy.ProxyConfiguration;
 import io.quarkus.proxy.ProxyConfigurationRegistry;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
 
 /**
  * Registry of JAX-RS {@link Client} instances used by Quarkus Flow HTTP/OpenAPI tasks.

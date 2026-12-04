@@ -16,7 +16,7 @@ A minimal-but-complete example that orchestrates a **Dual-Loop AI Workflow** (AI
 
 ### Prerequisites
 
-- Java 17+ and Maven
+- Java 21+ and Maven
 - Docker **or** Podman (for Quarkus Dev Services: Kafka)
 - [Ollama](https://ollama.com/) installed and running locally
 

@@ -7,28 +7,31 @@ import java.util.Map;
 import jakarta.ws.rs.core.MediaType;
 
 import org.jboss.shrinkwrap.api.ShrinkWrap;
+import org.jboss.shrinkwrap.api.asset.StringAsset;
 import org.jboss.shrinkwrap.api.spec.JavaArchive;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.quarkus.devui.tests.DevUIJsonRPCTest;
 import io.quarkus.test.QuarkusDevModeTest;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
+import tools.jackson.databind.JsonNode;
 
 public class FlowInvokerWorkflowDevUIJsonRPCTest extends DevUIJsonRPCTest {
 
     @RegisterExtension
     static final QuarkusDevModeTest devMode = new QuarkusDevModeTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class)
+                    .addAsResource(new StringAsset("""
+                            quarkus.http.port=0
+                            """),
+                            "application.properties")
                     .addClasses(
                             AgenticDevUIWorkflow.class,
                             DevUIAgenticServiceBean.class));
 
     public FlowInvokerWorkflowDevUIJsonRPCTest() {
-        super("quarkus-flow",
-                "http://localhost:8080");
+        super("quarkus-flow");
     }
 
     @Test
@@ -43,10 +46,10 @@ public class FlowInvokerWorkflowDevUIJsonRPCTest extends DevUIJsonRPCTest {
                         }
                         """));
 
-        assertEquals(MediaType.TEXT_PLAIN, node.get("mimetype").asText());
+        assertEquals(MediaType.TEXT_PLAIN, node.get("mimetype").asString());
 
         // Payload returned by DevUIAgenticServiceBean.complex(...)
-        assertEquals("v1=topic-value,v2=42,v3=true", node.get("data").asText());
+        assertEquals("v1=topic-value,v2=42,v3=true", node.get("data").asString());
     }
 
 }

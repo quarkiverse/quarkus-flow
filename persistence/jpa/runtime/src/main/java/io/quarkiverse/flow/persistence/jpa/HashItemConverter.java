@@ -8,11 +8,11 @@ import jakarta.inject.Inject;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
-import io.serverlessworkflow.impl.marshaller.WorkflowBufferFactory;
-import io.serverlessworkflow.impl.marshaller.WorkflowInputBuffer;
-import io.serverlessworkflow.impl.marshaller.WorkflowOutputBuffer;
-import io.serverlessworkflow.impl.persistence.hashing.HashFactory;
-import io.serverlessworkflow.impl.persistence.hashing.HashItem;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowBufferFactory;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowInputBuffer;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowOutputBuffer;
+import cloud.openworkflow.sdk.impl.persistence.hashing.HashFactory;
+import cloud.openworkflow.sdk.impl.persistence.hashing.HashItem;
 
 @Converter(autoApply = true)
 @ApplicationScoped

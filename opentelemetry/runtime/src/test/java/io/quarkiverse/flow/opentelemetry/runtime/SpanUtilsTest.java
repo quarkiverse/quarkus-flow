@@ -13,6 +13,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.api.types.CallFunction;
+import cloud.openworkflow.sdk.api.types.CallHTTP;
+import cloud.openworkflow.sdk.api.types.TaskBase;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.opentelemetry.api.trace.SpanBuilder;
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
@@ -20,10 +24,6 @@ import io.opentelemetry.sdk.trace.data.SpanData;
 import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
 import io.quarkiverse.flow.dsl.types.UniqueIdBiFunction;
-import io.serverlessworkflow.api.types.CallFunction;
-import io.serverlessworkflow.api.types.CallHTTP;
-import io.serverlessworkflow.api.types.TaskBase;
-import io.serverlessworkflow.api.types.Workflow;
 
 /**
  * Verifies that {@link SpanUtils#enrichAgentCall(SpanBuilder, TaskBase, String)} types the spans of tasks created

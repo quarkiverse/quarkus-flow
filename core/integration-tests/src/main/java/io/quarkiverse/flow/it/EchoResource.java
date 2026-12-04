@@ -9,8 +9,8 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.QueryParam;
 
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.impl.WorkflowDefinition;
 import io.smallrye.common.annotation.Identifier;
 
 @Path("/echo")

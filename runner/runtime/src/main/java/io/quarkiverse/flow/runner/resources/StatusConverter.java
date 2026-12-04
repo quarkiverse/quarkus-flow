@@ -7,7 +7,7 @@ import java.util.Set;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.ext.ParamConverter;
 
-import io.serverlessworkflow.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 
 class StatusConverter implements ParamConverter<WorkflowStatus> {
     @Override

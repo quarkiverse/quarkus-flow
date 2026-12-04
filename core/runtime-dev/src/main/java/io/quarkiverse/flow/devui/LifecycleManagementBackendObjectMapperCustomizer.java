@@ -2,19 +2,18 @@ package io.quarkiverse.flow.devui;
 
 import jakarta.inject.Singleton;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-
-import io.quarkus.jackson.ObjectMapperCustomizer;
+import io.quarkus.jackson.JsonMapperBuilderCustomizer;
+import tools.jackson.databind.json.JsonMapper.Builder;
+import tools.jackson.databind.module.SimpleModule;
 
 @Singleton
-public class LifecycleManagementBackendObjectMapperCustomizer implements ObjectMapperCustomizer {
+public class LifecycleManagementBackendObjectMapperCustomizer implements JsonMapperBuilderCustomizer {
 
     @Override
-    public void customize(ObjectMapper objectMapper) {
+    public void customize(Builder builder) {
         SimpleModule simpleModule = new SimpleModule();
         simpleModule.addSerializer(FlowInstance.class, new FlowInstanceSerializer());
         simpleModule.addDeserializer(FlowInstance.class, new FlowInstanceDeserializer());
-        objectMapper.registerModule(simpleModule);
+        builder.addModule(simpleModule);
     }
 }

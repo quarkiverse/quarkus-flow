@@ -10,7 +10,7 @@ This example demonstrates how to add OpenTelemetry instrumentation to your workf
 
 ## Prerequisites
 
-- JDK 17 or later
+- JDK 21 or later
 - Maven
 - Docker compose (required for executing Jaeger locally)
 

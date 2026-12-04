@@ -334,7 +334,7 @@ Explore how quarkus-flow uses the ServerlessWorkflow SDK:
 /graphify query "Which classes extend SDK Workflow?"
 
 # Trace integration points
-/graphify path "Flow" "io.serverlessworkflow.api.Workflow"
+/graphify path "Flow" "cloud.openworkflow.sdk.api.Workflow"
 
 # Impact analysis
 /graphify query "What depends on SDK TaskBase?"

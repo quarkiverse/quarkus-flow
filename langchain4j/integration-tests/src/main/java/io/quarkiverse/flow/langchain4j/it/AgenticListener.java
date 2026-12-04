@@ -5,10 +5,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
-import io.serverlessworkflow.impl.lifecycle.TaskStartedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowCompletedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowExecutionListener;
-import io.serverlessworkflow.impl.lifecycle.WorkflowStartedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskStartedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCompletedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowStartedEvent;
 
 @ApplicationScoped
 public class AgenticListener implements WorkflowExecutionListener {

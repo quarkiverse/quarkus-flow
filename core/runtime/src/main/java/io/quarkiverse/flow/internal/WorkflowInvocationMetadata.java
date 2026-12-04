@@ -9,10 +9,10 @@ import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.api.types.WorkflowMetadata;
-import io.serverlessworkflow.fluent.spec.DocumentBuilder;
-import io.serverlessworkflow.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.WorkflowMetadata;
+import cloud.openworkflow.sdk.fluent.spec.DocumentBuilder;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
 
 /**
  * Helper for storing and reading "invocation" metadata on a workflow document.

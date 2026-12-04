@@ -13,14 +13,14 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
         <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
-        <quarkus.platform.version>3.40.1.2</quarkus.platform.version>
+        <quarkus.platform.version>4.0.1</quarkus.platform.version>
         <quarkus.flow.version>2.0.0-SNAPSHOT</quarkus.flow.version>
         <skipITs>true</skipITs>
         <surefire-plugin.version>3.6.1</surefire-plugin.version>
-        <io.quarkiverse.langchain4j.version>1.15.1</io.quarkiverse.langchain4j.version>
+        <io.quarkiverse.langchain4j.version>2.0.0</io.quarkiverse.langchain4j.version>
         <version.assertj>3.27.7</version.assertj>
         <org.wiremock.version>3.13.2</org.wiremock.version>
-        <com.networknt.json-schema-validator.version>2.0.8</com.networknt.json-schema-validator.version>
+        <com.networknt.json-schema-validator.version>3.0.9</com.networknt.json-schema-validator.version>
     </properties>
 
     <dependencyManagement>

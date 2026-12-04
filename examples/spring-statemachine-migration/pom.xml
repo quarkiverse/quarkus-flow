@@ -16,7 +16,7 @@
 
         <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
-        <quarkus.platform.version>3.40.1.2</quarkus.platform.version>
+        <quarkus.platform.version>4.0.1</quarkus.platform.version>
 
         <quarkus.flow.version>2.0.0-SNAPSHOT</quarkus.flow.version>
         <surefire-plugin.version>3.6.1</surefire-plugin.version>
@@ -67,7 +67,7 @@
         <!-- In-memory connector: run the workflow test without Docker/Kafka -->
         <dependency>
             <groupId>io.smallrye.reactive</groupId>
-            <artifactId>smallrye-reactive-messaging-in-memory</artifactId>
+            <artifactId>smallrye-reactive-messaging-testing</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -79,8 +79,7 @@
         <dependency>
             <groupId>org.awaitility</groupId>
             <artifactId>awaitility</artifactId>
-            <version>${version.awaitility}</version>
-            <scope>test</scope>
+           <scope>test</scope>
         </dependency>
     </dependencies>
 

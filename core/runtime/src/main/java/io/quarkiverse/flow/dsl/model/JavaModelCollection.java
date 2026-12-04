@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import io.serverlessworkflow.impl.CollectionConversionUtils;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.serverlessworkflow.impl.WorkflowModelCollection;
+import cloud.openworkflow.sdk.impl.CollectionConversionUtils;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowModelCollection;
 
 @SuppressWarnings("unchecked")
 public class JavaModelCollection implements Collection<WorkflowModel>, WorkflowModelCollection {

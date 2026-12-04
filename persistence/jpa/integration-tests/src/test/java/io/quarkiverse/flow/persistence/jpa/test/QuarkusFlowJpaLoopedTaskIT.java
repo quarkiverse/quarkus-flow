@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.persistence.CompletedTaskInfo;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceWorkflowInfo;
 import io.quarkiverse.flow.persistence.jpa.JpaInstanceOperations;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.WorkflowInstance;
-import io.serverlessworkflow.impl.WorkflowStatus;
-import io.serverlessworkflow.impl.persistence.CompletedTaskInfo;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceHandlers;
-import io.serverlessworkflow.impl.persistence.PersistenceWorkflowInfo;
 
 /**
  * A task that ran more than once has one row per iteration; reading the instance must not fail on them.

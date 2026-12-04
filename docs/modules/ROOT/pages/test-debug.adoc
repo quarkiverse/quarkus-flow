@@ -15,7 +15,7 @@ This guide shows how to:
 
 * A Quarkus application with xref:getting-started.adoc[Quarkus Flow set up].
 * JUnit 5 tests using `@QuarkusTest` (or `QuarkusExtensionTest` if writing extension tests).
-* REST Assured (included in `quarkus-junit5-mockito` or `quarkus-rest-client`) for HTTP endpoint testing.
+* REST Assured (included in `quarkus-junit-mockito` or `quarkus-rest-client`) for HTTP endpoint testing.
 
 == 1. Unit-test workflow logic
 
@@ -53,7 +53,7 @@ Assume you have a modern, reactive JAX-RS resource like this:
 [source,java]
 ----
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.WorkflowInstance;
+import cloud.openworkflow.sdk.api.WorkflowInstance;
 import io.smallrye.common.annotation.Identifier;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;

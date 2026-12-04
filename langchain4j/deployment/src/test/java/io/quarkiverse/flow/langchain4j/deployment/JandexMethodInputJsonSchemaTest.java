@@ -23,11 +23,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 
 import dev.langchain4j.agentic.declarative.K;
 import dev.langchain4j.agentic.declarative.LoopCounter;
@@ -36,6 +31,11 @@ import dev.langchain4j.agentic.scope.AgenticScope;
 import dev.langchain4j.invocation.InvocationParameters;
 import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.V;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.ser.std.ToStringSerializer;
 
 class JandexMethodInputJsonSchemaTest {
 
@@ -86,8 +86,8 @@ class JandexMethodInputJsonSchemaTest {
         ObjectNode schema = JandexMethodInputJsonSchema.generateSchemaNode(index, method);
 
         assertThat(schema).isNotNull();
-        assertThat(schema.get("type").asText()).isEqualTo("object");
-        assertThat(schema.get("$schema").asText()).isEqualTo("http://json-schema.org/draft-07/schema#");
+        assertThat(schema.get("type").asString()).isEqualTo("object");
+        assertThat(schema.get("$schema").asString()).isEqualTo("http://json-schema.org/draft-07/schema#");
 
         ObjectNode properties = (ObjectNode) schema.get("properties");
         assertThat(properties).isNotNull();
@@ -101,9 +101,9 @@ class JandexMethodInputJsonSchemaTest {
 
         ArrayNode required = (ArrayNode) schema.get("required");
         assertThat(required).hasSize(3);
-        assertThat(required.get(0).asText()).isEqualTo("text");
-        assertThat(required.get(1).asText()).isEqualTo("number");
-        assertThat(required.get(2).asText()).isEqualTo("flag");
+        assertThat(required.get(0).asString()).isEqualTo("text");
+        assertThat(required.get(1).asString()).isEqualTo("number");
+        assertThat(required.get(2).asString()).isEqualTo("flag");
     }
 
     @Test
@@ -184,7 +184,7 @@ class JandexMethodInputJsonSchemaTest {
         JsonNode enumProp = propertyOf("withRenamedEnum", "theme", RenamedEnum.class);
 
         assertThat(typesOf(enumProp)).containsExactly("string", "null");
-        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("light", "DARK", "null");
+        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("light", "DARK", "");
     }
 
     @Test
@@ -229,7 +229,7 @@ class JandexMethodInputJsonSchemaTest {
     void test_disabled_json_value_keeps_the_constant_names() throws Exception {
         JsonNode enumProp = propertyOf("withDisabledValueEnum", "mode", DisabledValueEnum.class);
 
-        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("ON", "OFF", "null");
+        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("ON", "OFF", "");
     }
 
     @Test
@@ -237,7 +237,7 @@ class JandexMethodInputJsonSchemaTest {
     void test_json_value_false_disables_an_inherited_json_value() throws Exception {
         JsonNode enumProp = propertyOf("withDisabledInheritedValueEnum", "weight", DisabledInheritedValueEnum.class);
 
-        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("LIGHT", "HEAVY", "null");
+        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("LIGHT", "HEAVY", "");
     }
 
     @Test
@@ -254,7 +254,7 @@ class JandexMethodInputJsonSchemaTest {
     void test_string_json_format_shape_keeps_the_constant_names() throws Exception {
         JsonNode enumProp = propertyOf("withStringShapeEnum", "side", StringShapeEnum.class);
 
-        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("LEFT", "RIGHT", "null");
+        assertThat(enumValuesOf(enumProp)).containsExactlyInAnyOrder("LEFT", "RIGHT", "");
     }
 
     @Test
@@ -651,7 +651,7 @@ class JandexMethodInputJsonSchemaTest {
                 ? StreamSupport.stream(type.spliterator(), false)
                         .map(JsonNode::asText)
                         .toList()
-                : List.of(type.asText());
+                : List.of(type.asString());
     }
 
     private MethodInfo getMethod(String name, Class<?>... paramTypes) {

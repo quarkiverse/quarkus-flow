@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 import io.quarkus.runtime.Startup;
 
 /**
- * Observes {@link MemberLeaseEvent} to coordinate {@link io.serverlessworkflow.impl.WorkflowApplication} beans which workflow
+ * Observes {@link MemberLeaseEvent} to coordinate {@link cloud.openworkflow.sdk.impl.WorkflowApplication} beans which workflow
  * instances shard identification.
  */
 @ApplicationScoped

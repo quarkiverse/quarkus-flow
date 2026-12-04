@@ -2,7 +2,7 @@ package io.quarkiverse.flow.deployment;
 
 import java.util.Objects;
 
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 
 public interface WorkflowNamingConverter {
 

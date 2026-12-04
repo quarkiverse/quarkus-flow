@@ -12,8 +12,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.api.types.TaskItem;
 import io.quarkiverse.flow.dsl.configurers.FuncTaskConfigurer;
-import io.serverlessworkflow.api.types.TaskItem;
 
 /**
  * The name given to {@code grpc(name)}, {@code openapi(name)} and {@code http(name)} must be kept when the step is passed

@@ -3,8 +3,8 @@ package io.quarkiverse.flow.dsl.spi;
 import java.util.Objects;
 import java.util.function.Predicate;
 
+import cloud.openworkflow.sdk.api.types.TaskBase;
 import io.quarkiverse.flow.dsl.types.TypedPredicate;
-import io.serverlessworkflow.api.types.TaskBase;
 
 public interface ConditionalTaskBuilder<SELF> {
 

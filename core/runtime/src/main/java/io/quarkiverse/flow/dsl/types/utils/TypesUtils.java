@@ -1,7 +1,7 @@
 package io.quarkiverse.flow.dsl.types.utils;
 
-import io.serverlessworkflow.api.types.TaskBase;
-import io.serverlessworkflow.api.types.TaskMetadata;
+import cloud.openworkflow.sdk.api.types.TaskBase;
+import cloud.openworkflow.sdk.api.types.TaskMetadata;
 
 public class TypesUtils {
 

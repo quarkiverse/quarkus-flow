@@ -1,7 +1,7 @@
 package io.quarkiverse.flow.runner.model;
 
-import io.serverlessworkflow.impl.WorkflowInstance;
-import io.serverlessworkflow.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 
 public record StatusResponse(String instanceId, WorkflowStatus status) {
 

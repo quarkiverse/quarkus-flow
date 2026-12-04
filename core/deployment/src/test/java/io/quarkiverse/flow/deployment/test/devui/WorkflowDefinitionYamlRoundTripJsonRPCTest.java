@@ -13,12 +13,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
+import cloud.openworkflow.sdk.api.WorkflowFormat;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.quarkus.test.QuarkusDevModeTest;
-import io.serverlessworkflow.api.WorkflowFormat;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
+import tools.jackson.databind.JsonNode;
 
 public class WorkflowDefinitionYamlRoundTripJsonRPCTest extends FlowDevUITestBase {
 
@@ -33,7 +32,8 @@ public class WorkflowDefinitionYamlRoundTripJsonRPCTest extends FlowDevUITestBas
     static final QuarkusDevModeTest devMode = new QuarkusDevModeTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class)
                     .addAsResource(new StringAsset(
-                            "quarkus.flow.definitions.dir=flow\n"),
+                            "quarkus.flow.definitions.dir=flow\n"
+                                    + "quarkus.http.port=0\n"),
                             "application.properties")
                     .addAsResource(new FileAsset(ECHO_NAME_YAML), "flow/echo-name.yaml"));
 
@@ -41,7 +41,7 @@ public class WorkflowDefinitionYamlRoundTripJsonRPCTest extends FlowDevUITestBas
     private static final WorkflowDefinitionId YAML_ECHO_ID = new WorkflowDefinitionId("company", "echo-name", "0.1.0");
 
     public WorkflowDefinitionYamlRoundTripJsonRPCTest() {
-        super("quarkus-flow", "http://localhost:8080");
+        super("quarkus-flow");
     }
 
     @Test
@@ -50,16 +50,16 @@ public class WorkflowDefinitionYamlRoundTripJsonRPCTest extends FlowDevUITestBas
         JsonNode first = executeJsonRPCMethod("getWorkflowDefinition", Map.of("id", YAML_ECHO_ID));
         JsonNode second = executeJsonRPCMethod("getWorkflowDefinition", Map.of("id", YAML_ECHO_ID));
 
-        assertThat(first.asText())
+        assertThat(first.asString())
                 .as("second call must return the same JSON as the first")
-                .isEqualTo(second.asText());
+                .isEqualTo(second.asString());
     }
 
     @Test
     @DisplayName("getWorkflowDefinition returns a semantically equivalent Workflow for a YAML source")
     void getYamlWorkflowDefinitionIsSemanticallyEquivalent() throws Exception {
         String json = executeJsonRPCMethod("getWorkflowDefinition",
-                Map.of("id", YAML_ECHO_ID)).asText();
+                Map.of("id", YAML_ECHO_ID)).asString();
 
         Workflow roundTripped = WorkflowFormat.JSON.mapper().readValue(json, Workflow.class);
 

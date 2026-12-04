@@ -10,6 +10,22 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import cloud.openworkflow.sdk.api.types.FlowDirectiveEnum;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData;
+import cloud.openworkflow.sdk.fluent.spec.AbstractEventConsumptionStrategyBuilder;
+import cloud.openworkflow.sdk.fluent.spec.EventFilterBuilder;
+import cloud.openworkflow.sdk.fluent.spec.OAuth2AuthenticationPolicyBuilder;
+import cloud.openworkflow.sdk.fluent.spec.OAuth2AuthenticationPolicyBuilder.OAuth2AuthenticationPropertiesEndpointsBuilder;
+import cloud.openworkflow.sdk.fluent.spec.ScheduleBuilder;
+import cloud.openworkflow.sdk.fluent.spec.TimeoutBuilder;
+import cloud.openworkflow.sdk.fluent.spec.WorkflowTaskBuilder;
+import cloud.openworkflow.sdk.fluent.spec.configurers.AuthenticationConfigurer;
+import cloud.openworkflow.sdk.fluent.spec.configurers.WorkflowConfigurer;
+import cloud.openworkflow.sdk.fluent.spec.dsl.DSL;
+import cloud.openworkflow.sdk.fluent.spec.dsl.UseSpec;
+import cloud.openworkflow.sdk.fluent.spec.dsl.WorkflowSpec;
+import cloud.openworkflow.sdk.impl.TaskContextData;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
 import io.cloudevents.CloudEventData;
 import io.quarkiverse.flow.dsl.configurers.FuncCallGrpcConfigurer;
 import io.quarkiverse.flow.dsl.configurers.FuncCallHttpConfigurer;
@@ -26,22 +42,6 @@ import io.quarkiverse.flow.dsl.types.SerializableFunction;
 import io.quarkiverse.flow.dsl.types.SerializablePredicate;
 import io.quarkiverse.flow.dsl.types.UniqueIdBiFunction;
 import io.quarkiverse.flow.dsl.types.utils.ReflectionUtils;
-import io.serverlessworkflow.api.types.FlowDirectiveEnum;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationData;
-import io.serverlessworkflow.fluent.spec.AbstractEventConsumptionStrategyBuilder;
-import io.serverlessworkflow.fluent.spec.EventFilterBuilder;
-import io.serverlessworkflow.fluent.spec.OAuth2AuthenticationPolicyBuilder;
-import io.serverlessworkflow.fluent.spec.OAuth2AuthenticationPolicyBuilder.OAuth2AuthenticationPropertiesEndpointsBuilder;
-import io.serverlessworkflow.fluent.spec.ScheduleBuilder;
-import io.serverlessworkflow.fluent.spec.TimeoutBuilder;
-import io.serverlessworkflow.fluent.spec.WorkflowTaskBuilder;
-import io.serverlessworkflow.fluent.spec.configurers.AuthenticationConfigurer;
-import io.serverlessworkflow.fluent.spec.configurers.WorkflowConfigurer;
-import io.serverlessworkflow.fluent.spec.dsl.DSL;
-import io.serverlessworkflow.fluent.spec.dsl.UseSpec;
-import io.serverlessworkflow.fluent.spec.dsl.WorkflowSpec;
-import io.serverlessworkflow.impl.TaskContextData;
-import io.serverlessworkflow.impl.WorkflowContextData;
 
 /**
  * Fluent, ergonomic shortcuts for building function-centric workflows.
@@ -2725,22 +2725,22 @@ public final class FlowDSL {
 
     /**
      * @see DSL#oauth2(String,
-     *      io.serverlessworkflow.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant)
+     *      cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant)
      */
     public static AuthenticationConfigurer oauth2(
             String authority,
-            io.serverlessworkflow.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant grant) {
+            cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant grant) {
         return DSL.oauth2(authority, grant);
     }
 
     /**
      * @see DSL#oauth2(String,
-     *      io.serverlessworkflow.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant,
+     *      cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant,
      *      String, String)
      */
     public static AuthenticationConfigurer oauth2(
             String authority,
-            io.serverlessworkflow.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant grant,
+            cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant grant,
             String clientId,
             String clientSecret) {
         return DSL.oauth2(authority, grant, clientId, clientSecret);

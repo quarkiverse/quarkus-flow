@@ -4,7 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.event.TransactionPhase;
 
-import io.serverlessworkflow.impl.persistence.hashing.HashMappingCoordinator;
+import cloud.openworkflow.sdk.impl.persistence.hashing.HashMappingCoordinator;
 
 @ApplicationScoped
 public class JpaTransactionListener {

@@ -100,7 +100,7 @@ if (result.status() == FAILED && attempts < MAX_RETRIES) {
 
 ### Prerequisites
 
-- Java 17+
+- Java 21+
 - Maven 3.8+
 - Docker or Podman (for Kafka Dev Services)
 

@@ -9,7 +9,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 
-import io.serverlessworkflow.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 
 @Path("/grpc-greeting")
 @Produces(MediaType.TEXT_PLAIN)

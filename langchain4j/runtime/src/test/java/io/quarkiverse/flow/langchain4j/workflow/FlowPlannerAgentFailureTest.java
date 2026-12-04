@@ -17,6 +17,11 @@ import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCancelledEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCompletedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowFailedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowStartedEvent;
 import dev.langchain4j.agentic.AgenticServices;
 import dev.langchain4j.agentic.UntypedAgent;
 import dev.langchain4j.agentic.agent.ErrorRecoveryResult;
@@ -24,11 +29,6 @@ import io.quarkiverse.flow.langchain4j.workflow.runtime.RuntimeWorkflowApplicati
 import io.quarkiverse.flow.langchain4j.workflow.service.FlowParallelAgentService;
 import io.quarkiverse.flow.langchain4j.workflow.service.FlowSequentialAgentService;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.lifecycle.WorkflowCancelledEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowCompletedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowExecutionListener;
-import io.serverlessworkflow.impl.lifecycle.WorkflowFailedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowStartedEvent;
 
 /**
  * When an agent of a Flow-backed agentic system fails, the workflows generated for it end, and no thread stays blocked

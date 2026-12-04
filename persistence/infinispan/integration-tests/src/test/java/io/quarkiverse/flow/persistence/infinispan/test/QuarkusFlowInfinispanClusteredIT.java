@@ -6,12 +6,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers;
+import cloud.openworkflow.sdk.impl.persistence.test.AbstractHandlerPersistenceTest;
 import io.quarkiverse.flow.persistence.spi.InstanceLocator;
 import io.quarkus.redis.datasource.RedisDataSource;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceHandlers;
-import io.serverlessworkflow.impl.persistence.test.AbstractHandlerPersistenceTest;
 
 @QuarkusTest
 @QuarkusTestResource(value = InfinispanRespClusteredResource.class, restrictToAnnotatedClass = true)

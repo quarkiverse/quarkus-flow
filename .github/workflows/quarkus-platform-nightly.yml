@@ -42,7 +42,7 @@ jobs:
       - name: Run Quarkus Flow tests in Quarkus Platform with the SNAPSHOT
         id: platform-build
         continue-on-error: true
-        run: ./mvnw -B clean install -f quarkus-platform-checks/pom.xml -Pquarkus-platform-build-and-test -Dno-format -Dquarkus.log.level=OFF -Drestassured.config.http.client.params.SO_TIMEOUT=${{ env.RESTASSURED_TIMEOUT_MS }} -ntp
+        run: ./mvnw -B clean install -f quarkus-platform-checks/pom.xml -Pquarkus-platform-build-and-test -Dno-format -Dquarkus.log.level=OFF -Dquarkus.banner.enabled=false -Dquarkus.log.category.\"io.quarkus\".level=INFO -Drestassured.config.http.client.params.SO_TIMEOUT=${{ env.RESTASSURED_TIMEOUT_MS }} -ntp
 
       - name: Prepare build reports archive
         if: always()

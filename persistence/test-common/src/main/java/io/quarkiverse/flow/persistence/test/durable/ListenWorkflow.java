@@ -6,11 +6,11 @@ import static io.quarkiverse.flow.dsl.FlowDSL.toOne;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
 import io.quarkus.logging.Log;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowModel;
 
 @ApplicationScoped
 public class ListenWorkflow extends Flow {

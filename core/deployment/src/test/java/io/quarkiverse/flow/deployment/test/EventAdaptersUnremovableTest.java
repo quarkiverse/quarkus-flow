@@ -13,13 +13,13 @@ import org.jboss.shrinkwrap.api.spec.JavaArchive;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import cloud.openworkflow.sdk.impl.events.AbstractTypeConsumer;
+import cloud.openworkflow.sdk.impl.events.EventConsumer;
+import cloud.openworkflow.sdk.impl.events.EventPublisher;
 import io.cloudevents.CloudEvent;
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.InjectableInstance;
 import io.quarkus.test.QuarkusExtensionTest;
-import io.serverlessworkflow.impl.events.AbstractTypeConsumer;
-import io.serverlessworkflow.impl.events.EventConsumer;
-import io.serverlessworkflow.impl.events.EventPublisher;
 
 public class EventAdaptersUnremovableTest {
 

@@ -9,11 +9,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import io.serverlessworkflow.api.WorkflowFormat;
-import io.serverlessworkflow.api.types.TaskMetadata;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.WorkflowFormat;
+import cloud.openworkflow.sdk.api.types.TaskMetadata;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Validates that the FuncJacksonModule deserialization does not allow

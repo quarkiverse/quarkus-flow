@@ -22,7 +22,7 @@ When enabled, correlation metadata attributes are automatically added to emitted
 The default correlation metadata includes:
 
  - `flowinstanceid` the instance ID, see `WorkflowInstance++#++id()`
- - `flowtaskid` the task's position that where the request was made, see `io.serverlessworkflow.impl.TaskContext++#++position()`
+ - `flowtaskid` the task's position that where the request was made, see `cloud.openworkflow.sdk.impl.TaskContext++#++position()`
 
 
 ifdef::add-copy-button-to-env-var[]

@@ -5,7 +5,7 @@ import static io.quarkiverse.flow.dsl.FlowDSL.agent;
 import static io.quarkiverse.flow.dsl.FlowDSL.get;
 
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.Map;

@@ -5,19 +5,19 @@ import static io.quarkiverse.flow.dsl.executors.JavaFuncUtils.safeObject;
 import java.util.Collection;
 import java.util.Optional;
 
+import cloud.openworkflow.sdk.api.types.ForTask;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowMutablePosition;
+import cloud.openworkflow.sdk.impl.WorkflowPredicate;
+import cloud.openworkflow.sdk.impl.WorkflowValueResolver;
+import cloud.openworkflow.sdk.impl.executors.ForExecutor.ForExecutorBuilder;
+import cloud.openworkflow.sdk.impl.expressions.ExpressionDescriptor;
 import io.quarkiverse.flow.dsl.types.LoopPredicate;
 import io.quarkiverse.flow.dsl.types.LoopPredicateIndex;
 import io.quarkiverse.flow.dsl.types.LoopPredicateIndexContext;
 import io.quarkiverse.flow.dsl.types.LoopPredicateIndexFilter;
 import io.quarkiverse.flow.dsl.types.TypedFunction;
 import io.quarkiverse.flow.dsl.types.utils.ForTaskFunction;
-import io.serverlessworkflow.api.types.ForTask;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowMutablePosition;
-import io.serverlessworkflow.impl.WorkflowPredicate;
-import io.serverlessworkflow.impl.WorkflowValueResolver;
-import io.serverlessworkflow.impl.executors.ForExecutor.ForExecutorBuilder;
-import io.serverlessworkflow.impl.expressions.ExpressionDescriptor;
 
 public class JavaForExecutorBuilder extends ForExecutorBuilder {
 

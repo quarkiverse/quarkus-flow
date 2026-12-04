@@ -8,10 +8,10 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import io.serverlessworkflow.impl.marshaller.DefaultBufferFactory;
-import io.serverlessworkflow.impl.marshaller.WorkflowBufferFactory;
-import io.serverlessworkflow.impl.marshaller.WorkflowInputBuffer;
-import io.serverlessworkflow.impl.marshaller.WorkflowOutputBuffer;
+import cloud.openworkflow.sdk.impl.marshaller.DefaultBufferFactory;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowBufferFactory;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowInputBuffer;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowOutputBuffer;
 
 class JavaModelSerializationTest {
 

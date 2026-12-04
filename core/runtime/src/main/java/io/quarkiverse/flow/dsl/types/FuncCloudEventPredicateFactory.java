@@ -1,10 +1,10 @@
 package io.quarkiverse.flow.dsl.types;
 
-import io.serverlessworkflow.api.types.EventProperties;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.events.CloudEventPredicate;
-import io.serverlessworkflow.impl.events.CloudEventPredicateFactory;
-import io.serverlessworkflow.impl.events.DefaultCloudEventPredicate;
+import cloud.openworkflow.sdk.api.types.EventProperties;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.events.CloudEventPredicate;
+import cloud.openworkflow.sdk.impl.events.CloudEventPredicateFactory;
+import cloud.openworkflow.sdk.impl.events.DefaultCloudEventPredicate;
 
 public class FuncCloudEventPredicateFactory implements CloudEventPredicateFactory {
 

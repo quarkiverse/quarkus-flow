@@ -1,9 +1,8 @@
 package io.quarkiverse.flow.dsl.serialization.jackson;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-
-import io.serverlessworkflow.api.types.jackson.ForInMixIn;
+import cloud.openworkflow.sdk.api.types.jackson.ForInMixIn;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 @JsonSerialize(using = FuncForInSerializer.class)
 @JsonDeserialize(using = FuncForInDeserializer.class)

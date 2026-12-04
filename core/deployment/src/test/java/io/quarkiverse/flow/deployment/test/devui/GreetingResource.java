@@ -25,7 +25,7 @@ import jakarta.ws.rs.Path;
 
 import org.jboss.resteasy.reactive.ResponseStatus;
 
-import io.serverlessworkflow.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
 import io.smallrye.mutiny.Uni;
 
 @Path("/hello")

@@ -2,11 +2,11 @@ package io.quarkiverse.flow.dsl;
 
 import java.util.function.Predicate;
 
+import cloud.openworkflow.sdk.fluent.spec.AbstractListenTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.ConditionalTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.FuncTaskTransformations;
 import io.quarkiverse.flow.dsl.types.utils.TaskPredicate;
 import io.quarkiverse.flow.dsl.types.utils.TypesUtils;
-import io.serverlessworkflow.fluent.spec.AbstractListenTaskBuilder;
 
 public class FuncListenTaskBuilder
         extends AbstractListenTaskBuilder<FuncTaskItemListBuilder, FuncListenToBuilder>

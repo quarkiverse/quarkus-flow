@@ -12,13 +12,13 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
+import cloud.openworkflow.sdk.impl.WorkflowInstanceData;
+import cloud.openworkflow.sdk.impl.WorkflowMutableInstance;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.lifecycle.EventType;
+import cloud.openworkflow.sdk.impl.persistence.metadata.MetaTransient;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.StatusCode;
-import io.serverlessworkflow.impl.WorkflowInstanceData;
-import io.serverlessworkflow.impl.WorkflowMutableInstance;
-import io.serverlessworkflow.impl.WorkflowStatus;
-import io.serverlessworkflow.impl.lifecycle.EventType;
-import io.serverlessworkflow.impl.persistence.metadata.MetaTransient;
 
 @MetaTransient
 public class WorkflowInstrumentationContext implements AutoCloseable {

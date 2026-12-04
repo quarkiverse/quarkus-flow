@@ -1,16 +1,16 @@
 package io.quarkiverse.flow.dsl.spi;
 
+import cloud.openworkflow.sdk.api.types.Input;
+import cloud.openworkflow.sdk.api.types.InputFrom;
+import cloud.openworkflow.sdk.api.types.Output;
+import cloud.openworkflow.sdk.api.types.OutputAs;
+import cloud.openworkflow.sdk.fluent.spec.spi.TransformationHandlers;
 import io.quarkiverse.flow.dsl.types.ContextFunction;
 import io.quarkiverse.flow.dsl.types.FilterFunction;
 import io.quarkiverse.flow.dsl.types.SerializableFunction;
 import io.quarkiverse.flow.dsl.types.TypedContextFunction;
 import io.quarkiverse.flow.dsl.types.TypedFilterFunction;
 import io.quarkiverse.flow.dsl.types.TypedFunction;
-import io.serverlessworkflow.api.types.Input;
-import io.serverlessworkflow.api.types.InputFrom;
-import io.serverlessworkflow.api.types.Output;
-import io.serverlessworkflow.api.types.OutputAs;
-import io.serverlessworkflow.fluent.spec.spi.TransformationHandlers;
 
 public interface FuncTransformations<SELF extends FuncTransformations<SELF>>
         extends TransformationHandlers {

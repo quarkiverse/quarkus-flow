@@ -19,7 +19,7 @@ You’ll need:
 - Docker
 - Kind
 - kubectl
-- JDK 17+
+- JDK 21+
 - Maven (or use `./mvnw`)
 
 Verify:

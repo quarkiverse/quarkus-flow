@@ -8,6 +8,14 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import cloud.openworkflow.sdk.api.types.CallTask;
+import cloud.openworkflow.sdk.api.types.ForIn;
+import cloud.openworkflow.sdk.api.types.ForTask;
+import cloud.openworkflow.sdk.api.types.ForTaskConfiguration;
+import cloud.openworkflow.sdk.api.types.Task;
+import cloud.openworkflow.sdk.api.types.TaskItem;
+import cloud.openworkflow.sdk.fluent.spec.TaskBaseBuilder;
+import cloud.openworkflow.sdk.fluent.spec.spi.ForEachTaskFluent;
 import io.quarkiverse.flow.dsl.spi.ConditionalTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.FuncTaskTransformations;
 import io.quarkiverse.flow.dsl.types.CallJava;
@@ -16,14 +24,6 @@ import io.quarkiverse.flow.dsl.types.LoopPredicate;
 import io.quarkiverse.flow.dsl.types.LoopPredicateIndex;
 import io.quarkiverse.flow.dsl.types.SerializableFunction;
 import io.quarkiverse.flow.dsl.types.utils.ForTaskFunction;
-import io.serverlessworkflow.api.types.CallTask;
-import io.serverlessworkflow.api.types.ForIn;
-import io.serverlessworkflow.api.types.ForTask;
-import io.serverlessworkflow.api.types.ForTaskConfiguration;
-import io.serverlessworkflow.api.types.Task;
-import io.serverlessworkflow.api.types.TaskItem;
-import io.serverlessworkflow.fluent.spec.TaskBaseBuilder;
-import io.serverlessworkflow.fluent.spec.spi.ForEachTaskFluent;
 
 public class FuncForTaskBuilder extends TaskBaseBuilder<FuncForTaskBuilder>
         implements FuncTaskTransformations<FuncForTaskBuilder>,

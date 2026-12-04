@@ -28,8 +28,8 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
-          <groupId>io.serverlessworkflow</groupId>
-          <artifactId>serverlessworkflow-impl-core</artifactId>
+          <groupId>cloud.openworkflow.sdk</groupId>
+          <artifactId>openworkflow-impl-core</artifactId>
         </dependency>
     </dependencies>
 

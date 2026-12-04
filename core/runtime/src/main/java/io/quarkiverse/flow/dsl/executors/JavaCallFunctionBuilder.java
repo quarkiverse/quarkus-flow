@@ -8,16 +8,16 @@ import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.api.types.CallFunction;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowMutablePosition;
+import cloud.openworkflow.sdk.impl.executors.CallFunctionExecutorBuilder;
+import cloud.openworkflow.sdk.impl.executors.CallableTaskFactory;
 import io.quarkiverse.flow.dsl.types.CallJava;
 import io.quarkiverse.flow.dsl.types.ContextFunction;
 import io.quarkiverse.flow.dsl.types.FilterFunction;
 import io.quarkiverse.flow.dsl.types.LoopFunction;
 import io.quarkiverse.flow.dsl.types.LoopFunctionIndex;
-import io.serverlessworkflow.api.types.CallFunction;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowMutablePosition;
-import io.serverlessworkflow.impl.executors.CallFunctionExecutorBuilder;
-import io.serverlessworkflow.impl.executors.CallableTaskFactory;
 
 @SuppressWarnings("unchecked")
 public class JavaCallFunctionBuilder extends CallFunctionExecutorBuilder {

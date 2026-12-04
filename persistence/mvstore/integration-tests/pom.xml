@@ -25,9 +25,9 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-          <groupId>io.serverlessworkflow</groupId>
-          <artifactId>serverlessworkflow-persistence-tests</artifactId>
-          <version>${io.serverlessworkflow.version}</version>
+          <groupId>cloud.openworkflow.sdk</groupId>
+          <artifactId>openworkflow-persistence-tests</artifactId>
+          <version>${cloud.openworkflow.version}</version>
           <scope>test</scope>
         </dependency>
 

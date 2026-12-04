@@ -6,10 +6,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.Entity;
 import jakarta.transaction.Transactional;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
-import io.serverlessworkflow.api.types.Workflow;
 
 @ApplicationScoped
 public class SaveProposalWorkflow extends Flow {

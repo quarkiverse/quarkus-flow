@@ -1,11 +1,11 @@
 package io.quarkiverse.flow.dsl.executors;
 
-import io.serverlessworkflow.api.types.Task;
-import io.serverlessworkflow.api.types.TaskBase;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowMutablePosition;
-import io.serverlessworkflow.impl.executors.DefaultTaskExecutorFactory;
-import io.serverlessworkflow.impl.executors.TaskExecutorBuilder;
+import cloud.openworkflow.sdk.api.types.Task;
+import cloud.openworkflow.sdk.api.types.TaskBase;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowMutablePosition;
+import cloud.openworkflow.sdk.impl.executors.DefaultTaskExecutorFactory;
+import cloud.openworkflow.sdk.impl.executors.TaskExecutorBuilder;
 
 public class JavaTaskExecutorFactory extends DefaultTaskExecutorFactory {
 

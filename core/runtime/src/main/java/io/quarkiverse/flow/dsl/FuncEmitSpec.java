@@ -3,6 +3,8 @@ package io.quarkiverse.flow.dsl;
 import java.nio.charset.StandardCharsets;
 import java.util.function.Function;
 
+import cloud.openworkflow.sdk.fluent.spec.dsl.EventEmitPropertiesSpec;
+import cloud.openworkflow.sdk.impl.jackson.JsonUtils;
 import io.cloudevents.CloudEventData;
 import io.cloudevents.core.data.BytesCloudEventData;
 import io.cloudevents.core.data.PojoCloudEventData;
@@ -11,8 +13,6 @@ import io.quarkiverse.flow.dsl.types.ContextFunction;
 import io.quarkiverse.flow.dsl.types.EventDataFunction;
 import io.quarkiverse.flow.dsl.types.SerializableFunction;
 import io.quarkiverse.flow.dsl.types.utils.ReflectionUtils;
-import io.serverlessworkflow.fluent.spec.dsl.EventEmitPropertiesSpec;
-import io.serverlessworkflow.impl.jackson.JsonUtils;
 
 public final class FuncEmitSpec
         extends EventEmitPropertiesSpec<FuncEmitSpec, FuncEmitEventPropertiesBuilder>

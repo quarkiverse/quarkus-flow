@@ -2,7 +2,7 @@ package io.quarkiverse.flow.devui;
 
 import java.util.List;
 
-import io.serverlessworkflow.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 
 /**
  * Store abstraction for workflow instances in dev mode.

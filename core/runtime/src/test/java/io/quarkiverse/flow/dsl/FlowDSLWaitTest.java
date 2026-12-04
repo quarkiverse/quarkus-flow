@@ -1,7 +1,7 @@
 package io.quarkiverse.flow.dsl;
 
+import static cloud.openworkflow.sdk.fluent.spec.dsl.DSL.timeoutSeconds;
 import static io.quarkiverse.flow.dsl.FlowDSL.tasks;
-import static io.serverlessworkflow.fluent.spec.dsl.DSL.timeoutSeconds;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -9,7 +9,7 @@ import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
 
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.Workflow;
 
 public class FlowDSLWaitTest {
 

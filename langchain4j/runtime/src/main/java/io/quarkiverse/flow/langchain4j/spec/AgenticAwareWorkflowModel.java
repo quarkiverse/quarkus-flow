@@ -5,15 +5,14 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-
+import cloud.openworkflow.sdk.impl.AbstractWorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.jackson.JsonUtils;
+import cloud.openworkflow.sdk.impl.model.jackson.JacksonModel;
 import dev.langchain4j.agentic.scope.AgenticScope;
-import io.serverlessworkflow.impl.AbstractWorkflowModel;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.serverlessworkflow.impl.jackson.JsonUtils;
-import io.serverlessworkflow.impl.model.jackson.JacksonModel;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 @JsonSerialize(using = AgenticAwareWorkflowModelSerializer.class)
 @JsonDeserialize(using = AgenticAwareWorkflowModelDeserializer.class)

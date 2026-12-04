@@ -1,20 +1,5 @@
 package io.quarkiverse.flow.structuredlogging;
 
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_CANCELLED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_COMPLETED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_FAULTED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_RESUMED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_STARTED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_STATUS_CHANGED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_INSTANCE_SUSPENDED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_CANCELLED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_COMPLETED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_FAULTED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_RESUMED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_RETRIED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_STARTED;
-import static io.quarkiverse.flow.structuredlogging.StructuredLoggingEventTypes.WORKFLOW_TASK_SUSPENDED;
-
 import java.util.logging.Handler;
 
 import jakarta.inject.Inject;
@@ -24,25 +9,25 @@ import org.jboss.logging.Logger;
 import org.jboss.logmanager.ExtHandler;
 import org.jboss.logmanager.formatters.PatternFormatter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
+import cloud.openworkflow.sdk.impl.lifecycle.EventType;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskCancelledEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskCompletedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskFailedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskResumedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskRetriedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskStartedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskSuspendedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCancelledEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCompletedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowFailedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowResumedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowStartedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowStatusEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowSuspendedEvent;
 import io.quarkiverse.flow.config.FlowStructuredLoggingConfig;
 import io.quarkus.arc.lookup.LookupIfProperty;
-import io.serverlessworkflow.impl.lifecycle.TaskCancelledEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskCompletedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskFailedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskResumedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskRetriedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskStartedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskSuspendedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowCancelledEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowCompletedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowExecutionListener;
-import io.serverlessworkflow.impl.lifecycle.WorkflowFailedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowResumedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowStartedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowStatusEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowSuspendedEvent;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Workflow execution listener that emits structured JSON logs for all lifecycle events.
@@ -70,49 +55,49 @@ public class StructuredLoggingListener implements WorkflowExecutionListener {
 
     @Override
     public void onWorkflowStarted(WorkflowStartedEvent event) {
-        if (shouldLog(WORKFLOW_INSTANCE_STARTED)) {
+        if (shouldLog(EventType.Constants.WORKFLOW_STARTED)) {
             log(formatter.formatWorkflowStarted(event));
         }
     }
 
     @Override
     public void onWorkflowCompleted(WorkflowCompletedEvent event) {
-        if (shouldLog(WORKFLOW_INSTANCE_COMPLETED)) {
+        if (shouldLog(EventType.Constants.WORKFLOW_COMPLETED)) {
             log(formatter.formatWorkflowCompleted(event));
         }
     }
 
     @Override
     public void onWorkflowFailed(WorkflowFailedEvent event) {
-        if (shouldLog(WORKFLOW_INSTANCE_FAULTED)) {
+        if (shouldLog(EventType.Constants.WORKFLOW_FAULTED)) {
             log(formatter.formatWorkflowFailed(event));
         }
     }
 
     @Override
     public void onWorkflowCancelled(WorkflowCancelledEvent event) {
-        if (shouldLog(WORKFLOW_INSTANCE_CANCELLED)) {
+        if (shouldLog(EventType.Constants.WORKFLOW_CANCELLED)) {
             log(formatter.formatWorkflowCancelled(event));
         }
     }
 
     @Override
     public void onWorkflowSuspended(WorkflowSuspendedEvent event) {
-        if (shouldLog(WORKFLOW_INSTANCE_SUSPENDED)) {
+        if (shouldLog(EventType.Constants.WORKFLOW_SUSPENDED)) {
             log(formatter.formatWorkflowSuspended(event));
         }
     }
 
     @Override
     public void onWorkflowResumed(WorkflowResumedEvent event) {
-        if (shouldLog(WORKFLOW_INSTANCE_RESUMED)) {
+        if (shouldLog(EventType.Constants.WORKFLOW_RESUMED)) {
             log(formatter.formatWorkflowResumed(event));
         }
     }
 
     @Override
     public void onWorkflowStatusChanged(WorkflowStatusEvent event) {
-        if (shouldLog(WORKFLOW_INSTANCE_STATUS_CHANGED)) {
+        if (shouldLog(EventType.Constants.WORKFLOW_STATUS_CHANGED)) {
             log(formatter.formatWorkflowStatusChanged(event));
         }
     }
@@ -121,49 +106,49 @@ public class StructuredLoggingListener implements WorkflowExecutionListener {
 
     @Override
     public void onTaskStarted(TaskStartedEvent event) {
-        if (shouldLog(WORKFLOW_TASK_STARTED)) {
+        if (shouldLog(EventType.Constants.TASK_STARTED)) {
             log(formatter.formatTaskStarted(event));
         }
     }
 
     @Override
     public void onTaskCompleted(TaskCompletedEvent event) {
-        if (shouldLog(WORKFLOW_TASK_COMPLETED)) {
+        if (shouldLog(EventType.Constants.TASK_COMPLETED)) {
             log(formatter.formatTaskCompleted(event));
         }
     }
 
     @Override
     public void onTaskFailed(TaskFailedEvent event) {
-        if (shouldLog(WORKFLOW_TASK_FAULTED)) {
+        if (shouldLog(EventType.Constants.TASK_FAULTED)) {
             log(formatter.formatTaskFailed(event));
         }
     }
 
     @Override
     public void onTaskCancelled(TaskCancelledEvent event) {
-        if (shouldLog(WORKFLOW_TASK_CANCELLED)) {
+        if (shouldLog(EventType.Constants.TASK_CANCELLED)) {
             log(formatter.formatTaskCancelled(event));
         }
     }
 
     @Override
     public void onTaskSuspended(TaskSuspendedEvent event) {
-        if (shouldLog(WORKFLOW_TASK_SUSPENDED)) {
+        if (shouldLog(EventType.Constants.TASK_SUSPENDED)) {
             log(formatter.formatTaskSuspended(event));
         }
     }
 
     @Override
     public void onTaskResumed(TaskResumedEvent event) {
-        if (shouldLog(WORKFLOW_TASK_RESUMED)) {
+        if (shouldLog(EventType.Constants.TASK_RESUMED)) {
             log(formatter.formatTaskResumed(event));
         }
     }
 
     @Override
     public void onTaskRetried(TaskRetriedEvent event) {
-        if (shouldLog(WORKFLOW_TASK_RETRIED)) {
+        if (shouldLog(EventType.Constants.TASK_RETRIED)) {
             log(formatter.formatTaskRetried(event));
         }
     }

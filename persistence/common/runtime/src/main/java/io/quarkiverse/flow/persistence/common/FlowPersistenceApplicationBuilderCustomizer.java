@@ -6,13 +6,13 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceApplicationBuilder;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceWriter;
+import cloud.openworkflow.sdk.impl.scheduler.AllStrategyCorrelationInfoFactory;
 import io.quarkiverse.flow.recorders.WorkflowApplicationBuilderCustomizer;
 import io.quarkus.arc.Unremovable;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.persistence.PersistenceApplicationBuilder;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceHandlers;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceWriter;
-import io.serverlessworkflow.impl.scheduler.AllStrategyCorrelationInfoFactory;
 
 @ApplicationScoped
 @Unremovable

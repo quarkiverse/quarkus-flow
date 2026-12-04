@@ -28,9 +28,9 @@
 ARG VARIANT=minimal
 
 # ============================================================================
-# Base Image - Red Hat UBI 9 with OpenJDK 17
+# Base Image - Red Hat UBI 9 with OpenJDK 21
 # ============================================================================
-FROM registry.access.redhat.com/ubi9/openjdk-17-runtime:1.24
+FROM registry.access.redhat.com/ubi9/openjdk-21-runtime:1.24
 
 # Re-declare ARG after FROM to make it available in this stage
 ARG VARIANT=minimal

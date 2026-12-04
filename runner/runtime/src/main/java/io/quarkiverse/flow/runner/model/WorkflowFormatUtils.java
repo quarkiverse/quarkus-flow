@@ -6,7 +6,7 @@ import jakarta.ws.rs.NotSupportedException;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 
-import io.serverlessworkflow.api.WorkflowFormat;
+import cloud.openworkflow.sdk.api.WorkflowFormat;
 
 public final class WorkflowFormatUtils {
 

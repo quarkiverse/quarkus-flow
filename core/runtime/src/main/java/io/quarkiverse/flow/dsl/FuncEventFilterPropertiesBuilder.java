@@ -2,13 +2,13 @@ package io.quarkiverse.flow.dsl;
 
 import java.util.function.Predicate;
 
+import cloud.openworkflow.sdk.fluent.spec.AbstractEventPropertiesBuilder;
 import io.cloudevents.CloudEvent;
 import io.cloudevents.CloudEventData;
 import io.quarkiverse.flow.dsl.types.ContextPredicate;
 import io.quarkiverse.flow.dsl.types.EventDataPredicate;
 import io.quarkiverse.flow.dsl.types.EventPropertiesPredicate;
 import io.quarkiverse.flow.dsl.types.FilterPredicate;
-import io.serverlessworkflow.fluent.spec.AbstractEventPropertiesBuilder;
 
 public class FuncEventFilterPropertiesBuilder
         extends AbstractEventPropertiesBuilder<FuncEventFilterPropertiesBuilder> {

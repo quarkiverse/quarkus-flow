@@ -18,12 +18,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
+import cloud.openworkflow.sdk.impl.LifecycleEvents;
+import cloud.openworkflow.sdk.impl.lifecycle.LifeCycleEventType;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Test that structured logging produces pure JSON when quarkus-logging-json is present.
@@ -100,12 +101,12 @@ public class StructuredLoggingWithQuarkusLoggingJsonTest {
                     .isTrue();
 
             // Should be an Open Workflow CloudEvent type
-            String eventType = event.get("eventType").asText();
+            String eventType = event.get("eventType").asString();
             assertThat(eventType)
                     .withFailMessage(
-                            "Event type should be an Open Workflow CloudEvent type (io.serverlessworkflow.*). Found: %s",
+                            "Event type should be an Open Workflow CloudEvent type (cloud.openworkflow.sdk.*). Found: %s",
                             eventType)
-                    .startsWith("io.serverlessworkflow.");
+                    .startsWith(LifeCycleEventType.V8.prefix());
 
             // Should NOT have quarkus-logging-json wrapper fields
             assertThat(event.has("timestamp"))
@@ -143,7 +144,7 @@ public class StructuredLoggingWithQuarkusLoggingJsonTest {
         List<String> eventTypes = logLines.stream()
                 .map(line -> {
                     try {
-                        return objectMapper.readTree(line).get("eventType").asText();
+                        return objectMapper.readTree(line).get("eventType").asString();
                     } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
@@ -151,8 +152,8 @@ public class StructuredLoggingWithQuarkusLoggingJsonTest {
                 .toList();
 
         assertThat(eventTypes)
-                .contains("io.serverlessworkflow.workflow.started.v1")
-                .contains("io.serverlessworkflow.workflow.completed.v1");
+                .contains(LifecycleEvents.WORKFLOW_STARTED)
+                .contains(LifecycleEvents.WORKFLOW_COMPLETED);
     }
 
     public static class WithQuarkusLoggingJson implements QuarkusTestProfile {

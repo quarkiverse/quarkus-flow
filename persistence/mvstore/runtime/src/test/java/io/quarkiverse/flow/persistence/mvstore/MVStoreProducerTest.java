@@ -7,9 +7,9 @@ import org.h2.mvstore.MVStoreException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import io.serverlessworkflow.impl.marshaller.DefaultBufferFactory;
-import io.serverlessworkflow.impl.marshaller.WorkflowBufferFactory;
-import io.serverlessworkflow.impl.persistence.mvstore.MVStorePersistenceStore;
+import cloud.openworkflow.sdk.impl.marshaller.DefaultBufferFactory;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowBufferFactory;
+import cloud.openworkflow.sdk.impl.persistence.mvstore.MVStorePersistenceStore;
 
 public class MVStoreProducerTest {
 

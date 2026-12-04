@@ -7,9 +7,9 @@ import jakarta.inject.Singleton;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.scheduler.Cancellable;
-import io.serverlessworkflow.impl.scheduler.EventWorkflowScheduler;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.scheduler.Cancellable;
+import cloud.openworkflow.sdk.impl.scheduler.EventWorkflowScheduler;
 
 @Singleton
 public class NoOpScheduler extends EventWorkflowScheduler {

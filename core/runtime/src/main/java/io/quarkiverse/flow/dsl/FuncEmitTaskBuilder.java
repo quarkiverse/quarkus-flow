@@ -1,8 +1,8 @@
 package io.quarkiverse.flow.dsl;
 
+import cloud.openworkflow.sdk.fluent.spec.AbstractEmitTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.ConditionalTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.FuncTaskTransformations;
-import io.serverlessworkflow.fluent.spec.AbstractEmitTaskBuilder;
 
 public class FuncEmitTaskBuilder
         extends AbstractEmitTaskBuilder<FuncEmitTaskBuilder, FuncEmitEventPropertiesBuilder>

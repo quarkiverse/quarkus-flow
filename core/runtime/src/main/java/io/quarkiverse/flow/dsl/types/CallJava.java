@@ -5,10 +5,10 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import cloud.openworkflow.sdk.api.types.CallFunction;
+import cloud.openworkflow.sdk.api.types.FunctionArguments;
+import cloud.openworkflow.sdk.api.types.TaskBase;
 import io.quarkiverse.flow.dsl.types.utils.ReflectionUtils;
-import io.serverlessworkflow.api.types.CallFunction;
-import io.serverlessworkflow.api.types.FunctionArguments;
-import io.serverlessworkflow.api.types.TaskBase;
 
 public abstract class CallJava {
 

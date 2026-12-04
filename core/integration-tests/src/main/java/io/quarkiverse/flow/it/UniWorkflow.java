@@ -2,9 +2,9 @@ package io.quarkiverse.flow.it;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import io.serverlessworkflow.api.types.Workflow;
 import io.smallrye.mutiny.Uni;
 
 @ApplicationScoped

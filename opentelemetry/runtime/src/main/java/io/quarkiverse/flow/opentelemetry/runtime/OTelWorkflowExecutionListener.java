@@ -1,5 +1,13 @@
 package io.quarkiverse.flow.opentelemetry.runtime;
 
+import static cloud.openworkflow.sdk.impl.lifecycle.EventType.TASK_CANCELLED;
+import static cloud.openworkflow.sdk.impl.lifecycle.EventType.TASK_COMPLETED;
+import static cloud.openworkflow.sdk.impl.lifecycle.EventType.TASK_RESUMED;
+import static cloud.openworkflow.sdk.impl.lifecycle.EventType.TASK_SUSPENDED;
+import static cloud.openworkflow.sdk.impl.lifecycle.EventType.WORKFLOW_CANCELLED;
+import static cloud.openworkflow.sdk.impl.lifecycle.EventType.WORKFLOW_COMPLETED;
+import static cloud.openworkflow.sdk.impl.lifecycle.EventType.WORKFLOW_RESUMED;
+import static cloud.openworkflow.sdk.impl.lifecycle.EventType.WORKFLOW_SUSPENDED;
 import static io.opentelemetry.semconv.ErrorAttributes.ERROR_TYPE;
 import static io.quarkiverse.flow.opentelemetry.runtime.SpanConstants.END_REASON_CANCELLED;
 import static io.quarkiverse.flow.opentelemetry.runtime.SpanConstants.END_REASON_COMPLETED;
@@ -13,14 +21,6 @@ import static io.quarkiverse.flow.opentelemetry.runtime.SpanUtils.appendWorkflow
 import static io.quarkiverse.flow.opentelemetry.runtime.SpanUtils.generateTaskSpanName;
 import static io.quarkiverse.flow.opentelemetry.runtime.WorkflowInstrumentationContext.getWorkflowInstrumentationContext;
 import static io.quarkiverse.flow.opentelemetry.runtime.WorkflowInstrumentationContext.setWorkflowInstrumentationContext;
-import static io.serverlessworkflow.impl.lifecycle.EventType.TASK_CANCELLED;
-import static io.serverlessworkflow.impl.lifecycle.EventType.TASK_COMPLETED;
-import static io.serverlessworkflow.impl.lifecycle.EventType.TASK_RESUMED;
-import static io.serverlessworkflow.impl.lifecycle.EventType.TASK_SUSPENDED;
-import static io.serverlessworkflow.impl.lifecycle.EventType.WORKFLOW_CANCELLED;
-import static io.serverlessworkflow.impl.lifecycle.EventType.WORKFLOW_COMPLETED;
-import static io.serverlessworkflow.impl.lifecycle.EventType.WORKFLOW_RESUMED;
-import static io.serverlessworkflow.impl.lifecycle.EventType.WORKFLOW_SUSPENDED;
 
 import java.time.Instant;
 import java.util.concurrent.ConcurrentHashMap;
@@ -30,6 +30,27 @@ import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.api.types.TaskBase;
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionData;
+import cloud.openworkflow.sdk.impl.WorkflowMutableInstance;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskCancelledEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskCompletedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskFailedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskResumedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskRetriedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskStartedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskSuspendedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCancelledEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCompletedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowFailedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowResumedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowStartedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowSuspendedEvent;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanBuilder;
 import io.opentelemetry.api.trace.SpanContext;
@@ -38,27 +59,6 @@ import io.opentelemetry.api.trace.TraceFlags;
 import io.opentelemetry.api.trace.TraceState;
 import io.opentelemetry.context.Context;
 import io.quarkiverse.flow.opentelemetry.runtime.config.FlowOTelConfig;
-import io.serverlessworkflow.api.types.TaskBase;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowContextData;
-import io.serverlessworkflow.impl.WorkflowDefinitionData;
-import io.serverlessworkflow.impl.WorkflowMutableInstance;
-import io.serverlessworkflow.impl.lifecycle.TaskCancelledEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskCompletedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskFailedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskResumedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskRetriedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskStartedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskSuspendedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowCancelledEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowCompletedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowExecutionListener;
-import io.serverlessworkflow.impl.lifecycle.WorkflowFailedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowResumedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowStartedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowSuspendedEvent;
 
 public class OTelWorkflowExecutionListener implements WorkflowExecutionListener {
 

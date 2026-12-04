@@ -4,9 +4,9 @@ import static io.quarkiverse.flow.dsl.FlowDSL.withInstanceId;
 
 import java.util.List;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import dev.langchain4j.agentic.scope.DefaultAgenticScope;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import io.serverlessworkflow.api.types.Workflow;
 
 public abstract class ParallelAgenticFlow extends AgenticFlow {
 

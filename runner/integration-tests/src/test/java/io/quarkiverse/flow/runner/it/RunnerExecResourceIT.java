@@ -10,9 +10,9 @@ import jakarta.inject.Inject;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.TestProfile;
-import io.serverlessworkflow.impl.WorkflowApplication;
 
 @SuppressWarnings("unchecked")
 @QuarkusTest

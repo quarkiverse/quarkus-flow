@@ -24,6 +24,13 @@ import org.slf4j.LoggerFactory;
 import com.github.zafarkhaja.semver.ParseException;
 import com.github.zafarkhaja.semver.Version;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowException;
+import cloud.openworkflow.sdk.impl.events.EventConsumer;
+import cloud.openworkflow.sdk.impl.events.EventPublisher;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionCompletableListener;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
 import io.quarkiverse.flow.config.FlowDefinitionsConfig;
 import io.quarkiverse.flow.customizer.ObjectMapperCloudEventCustomizer;
 import io.quarkiverse.flow.health.WorkflowEngineHealthCheck;
@@ -65,13 +72,6 @@ import io.quarkus.gizmo.ClassCreator;
 import io.quarkus.gizmo.FieldCreator;
 import io.quarkus.resteasy.reactive.spi.ExceptionMapperBuildItem;
 import io.quarkus.runtime.metrics.MetricsFactory;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowException;
-import io.serverlessworkflow.impl.events.EventConsumer;
-import io.serverlessworkflow.impl.events.EventPublisher;
-import io.serverlessworkflow.impl.lifecycle.WorkflowExecutionCompletableListener;
-import io.serverlessworkflow.impl.lifecycle.WorkflowExecutionListener;
 import io.smallrye.common.annotation.Identifier;
 
 class FlowProcessor {

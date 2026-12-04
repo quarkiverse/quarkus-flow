@@ -96,7 +96,7 @@ See [`runner/app/`](runner/app/) for complete documentation.
 
 | Component | Version |
 |-----------|---------|
-| Quarkus | 3.39.0+ |
+| Quarkus | 4.0.0+ |
 | JDK | 17, 21, 25 |
 | Open Workflow Specification DSL | 1.0.0 |
 | Open Workflow SDK | 7.29.0.Final |
@@ -164,7 +164,7 @@ Create a workflow (extend `io.quarkiverse.flow.Flow`):
 ```java
 import jakarta.enterprise.context.ApplicationScoped;
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
 
 import static io.quarkiverse.flow.dsl.FlowDSL.*;

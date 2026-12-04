@@ -44,9 +44,9 @@ public class StructuredLoggingFileModeTest {
                 .isNotNull();
 
         // Manual verification: Check target/structured-logging-file-mode-test.log for JSON events like:
-        // {"eventType":"io.serverlessworkflow.workflow.started.v1",...}
-        // {"eventType":"io.serverlessworkflow.task.started.v1",...}
-        // {"eventType":"io.serverlessworkflow.workflow.completed.v1",...}
+        // {"eventType":"org.open-workflow-specification.workflow.started.v1",...}
+        // {"eventType":"org.open-workflow-specification.task.started.v1",...}
+        // {"eventType":"org.open-workflow-specification.workflow.completed.v1",...}
         //
         // Note: When running tests in parallel, file handler output timing can vary,
         // so we only verify the workflow executes successfully (similar to StructuredLoggingTest)

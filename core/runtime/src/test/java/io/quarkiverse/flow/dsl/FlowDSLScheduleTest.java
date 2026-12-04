@@ -16,9 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import io.serverlessworkflow.api.types.InputFrom;
-import io.serverlessworkflow.api.types.Schedule;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.InputFrom;
+import cloud.openworkflow.sdk.api.types.Schedule;
+import cloud.openworkflow.sdk.api.types.Workflow;
 
 /** Tests for Schedule chaining via FlowWorkflowBuilder. */
 class FlowDSLScheduleTest {

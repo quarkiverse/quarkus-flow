@@ -10,7 +10,7 @@ import jakarta.persistence.Transient;
 
 import org.hibernate.annotations.EmbeddedColumnNaming;
 
-import io.serverlessworkflow.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 
 @Entity
 @DiscriminatorValue("1")

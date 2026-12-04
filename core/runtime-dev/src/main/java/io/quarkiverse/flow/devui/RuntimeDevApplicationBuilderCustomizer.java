@@ -3,10 +3,10 @@ package io.quarkiverse.flow.devui;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Any;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import io.quarkiverse.flow.recorders.WorkflowApplicationBuilderCustomizer;
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.ArcContainer;
-import io.serverlessworkflow.impl.WorkflowApplication;
 
 @ApplicationScoped
 public class RuntimeDevApplicationBuilderCustomizer implements WorkflowApplicationBuilderCustomizer {

@@ -7,17 +7,17 @@ import java.util.function.Function;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
 
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.events.EventRegistrationBuilder;
+import cloud.openworkflow.sdk.impl.persistence.CorrelationOperations;
+import cloud.openworkflow.sdk.impl.persistence.OperationAllStrategyCorrelationInfo;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceExecutor;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceOperations;
+import cloud.openworkflow.sdk.impl.scheduler.AllStrategyCorrelationInfo;
+import cloud.openworkflow.sdk.impl.scheduler.AllStrategyCorrelationInfoFactory;
 import io.cloudevents.CloudEvent;
 import io.quarkus.narayana.jta.QuarkusTransaction;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.events.EventRegistrationBuilder;
-import io.serverlessworkflow.impl.persistence.CorrelationOperations;
-import io.serverlessworkflow.impl.persistence.OperationAllStrategyCorrelationInfo;
-import io.serverlessworkflow.impl.persistence.PersistenceExecutor;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceHandlers;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceOperations;
-import io.serverlessworkflow.impl.scheduler.AllStrategyCorrelationInfo;
-import io.serverlessworkflow.impl.scheduler.AllStrategyCorrelationInfoFactory;
 
 public class JpaPersistenceHandlerProducer {
 

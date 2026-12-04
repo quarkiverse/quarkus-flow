@@ -15,12 +15,12 @@
             <artifactId>quarkus-arc</artifactId>
         </dependency>
         <dependency>
-          <groupId>io.serverlessworkflow</groupId>
-          <artifactId>serverlessworkflow-persistence-mvstore</artifactId>
+          <groupId>cloud.openworkflow.sdk</groupId>
+          <artifactId>openworkflow-persistence-mvstore</artifactId>
         </dependency>
         <dependency>
-          <groupId>io.serverlessworkflow</groupId>
-          <artifactId>serverlessworkflow-persistence-api</artifactId>
+          <groupId>cloud.openworkflow.sdk</groupId>
+          <artifactId>openworkflow-persistence-api</artifactId>
         </dependency>
         <dependency>
             <groupId>io.quarkiverse.flow</groupId>

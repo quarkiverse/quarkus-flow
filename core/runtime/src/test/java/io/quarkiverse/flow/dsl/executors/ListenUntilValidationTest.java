@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowApplication;
 
 public class ListenUntilValidationTest {
 
@@ -23,9 +23,9 @@ public class ListenUntilValidationTest {
                                                 "waitOrders",
                                                 toAll("order.created")
                                                         .until(
-                                                                (io.serverlessworkflow.impl.WorkflowModelCollection events) -> events
+                                                                (cloud.openworkflow.sdk.impl.WorkflowModelCollection events) -> events
                                                                         .stream().count() >= 3,
-                                                                io.serverlessworkflow.impl.WorkflowModelCollection.class)))
+                                                                cloud.openworkflow.sdk.impl.WorkflowModelCollection.class)))
                                 .build();
 
                         app.workflowDefinition(workflow);
@@ -48,9 +48,9 @@ public class ListenUntilValidationTest {
                                                 "waitOrders",
                                                 toOne("order.created")
                                                         .until(
-                                                                (io.serverlessworkflow.impl.WorkflowModelCollection events) -> events
+                                                                (cloud.openworkflow.sdk.impl.WorkflowModelCollection events) -> events
                                                                         .stream().count() >= 3,
-                                                                io.serverlessworkflow.impl.WorkflowModelCollection.class)))
+                                                                cloud.openworkflow.sdk.impl.WorkflowModelCollection.class)))
                                 .build();
 
                         app.workflowDefinition(workflow);

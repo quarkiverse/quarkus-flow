@@ -7,7 +7,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import io.serverlessworkflow.api.types.TaskItem;
+import cloud.openworkflow.sdk.api.types.TaskItem;
 
 public class FuncTaskItemDefaultNamingTest {
 

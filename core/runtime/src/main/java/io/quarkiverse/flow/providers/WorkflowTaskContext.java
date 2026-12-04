@@ -1,6 +1,6 @@
 package io.quarkiverse.flow.providers;
 
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 
 public record WorkflowTaskContext(WorkflowDefinitionId workflowId, String taskName) {
 
