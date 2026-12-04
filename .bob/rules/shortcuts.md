@@ -5,11 +5,11 @@ Quick access to project documentation and resources.
 ## Project Documentation
 
 For complete project information, refer to these files in the project root:
-- **CLAUDE.md** - Complete guide for working with Quarkus Flow (build commands, testing, conventions, etc.)
+- **AGENTS.md** - Guide for working with Quarkus Flow (build commands, testing, conventions, etc.)
 - **CONTRIBUTING.md** - Contribution guidelines
 - **README.md** - Project overview and quick start
 
-When the user asks about project conventions, testing, or build processes, read the relevant sections from CLAUDE.md.
+When the user asks about project conventions, testing, or build processes, read the relevant sections from AGENTS.md.
 
 ## Key Commands
 
@@ -37,9 +37,7 @@ When the user asks about project conventions, testing, or build processes, read 
 
 ## Quick Reference
 
-For detailed information, read the corresponding sections in CLAUDE.md:
-- **Testing**: See CLAUDE.md "Testing" section
-- **Code Conventions**: See CLAUDE.md "Code Conventions" section
-- **Git & PR Guidelines**: See CLAUDE.md "Git & PR Guidelines" section
-- **Module Dependencies**: See CLAUDE.md "Module Dependencies" section
-- **Common Pitfalls**: See CLAUDE.md "Common Pitfalls" section
+For detailed information, read the corresponding sections in AGENTS.md:
+- **Testing**: See AGENTS.md "Build & test" section
+- **Code Conventions**: See AGENTS.md "Conventions" section
+- **Git & PR Guidelines**: See the [`.agents/skills/`](../../.agents/skills/) skills
