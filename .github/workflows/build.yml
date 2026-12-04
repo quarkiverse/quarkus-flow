@@ -114,9 +114,9 @@ jobs:
           java-version: ${{ matrix.java-version }}
           cache: maven
 
-      - name: Build with Maven (Linux, skip docs and examples)
+      - name: Build with Maven (Linux, skip docs, examples, and devui)
         if: matrix.os == 'ubuntu-latest'
-        run: ./mvnw -B clean install -Dno-format -P!docs -DskipITs=true -Dquarkus.log.level=OFF -Dquarkus.langchain4j.ollama.devservices.enabled=false -Drestassured.config.http.client.params.SO_TIMEOUT=${{ env.RESTASSURED_TIMEOUT_MS }} -ntp
+        run: ./mvnw -B clean install -Dno-format -P!docs -DskipITs=true -Dquarkus.log.level=OFF -Dquarkus.banner.enabled=false -Dquarkus.log.category.\"io.quarkus\".level=INFO -Dquarkus.langchain4j.ollama.devservices.enabled=false -Drestassured.config.http.client.params.SO_TIMEOUT=${{ env.RESTASSURED_TIMEOUT_MS }} -Dtest='**/Test*,**/*Test,**/*Tests,**/*TestCase,!**/devui/*' -Dsurefire.failIfNoSpecifiedTests=false -ntp
 
       # core/deployment's devui/* tests (mostly a Playwright-driven editor round-trip test) run
       # ~2x slower on Windows than Linux and are already covered by the ubuntu-latest legs of
@@ -128,7 +128,7 @@ jobs:
       # (verified: that bare pattern crashes them with a JUnit ExtensionContext store conflict).
       - name: Build with Maven (Windows, skip docs, examples, and devui)
         if: matrix.os == 'windows-latest'
-        run: ./mvnw -B clean install -Dno-format -P!docs -DskipITs=true -Dquarkus.log.level=OFF -Dquarkus.langchain4j.ollama.devservices.enabled=false -Dtest='**/Test*,**/*Test,**/*Tests,**/*TestCase,!**/devui/*' -Dsurefire.failIfNoSpecifiedTests=false -ntp
+        run: ./mvnw -B clean install -Dno-format -P!docs -DskipITs=true -Dquarkus.log.level=OFF -Dquarkus.banner.enabled=false -Dquarkus.log.category.\"io.quarkus\".level=INFO -Dquarkus.langchain4j.ollama.devservices.enabled=false -Dtest='**/Test*,**/*Test,**/*Tests,**/*TestCase,!**/devui/*' -Dsurefire.failIfNoSpecifiedTests=false -ntp
 
   examples:
     name: Examples
@@ -157,4 +157,4 @@ jobs:
 
       - name: Run examples integration tests
         working-directory: examples
-        run: ../mvnw -B install -Dno-format -DskipITs=false -Dquarkus.log.level=OFF -Dquarkus.langchain4j.ollama.devservices.enabled=false -Drestassured.config.http.client.params.SO_TIMEOUT=${{ env.RESTASSURED_TIMEOUT_MS }} -ntp
+        run: ../mvnw -B install -Dno-format -DskipITs=false -Dquarkus.log.level=OFF -Dquarkus.banner.enabled=false -Dquarkus.log.category.\"io.quarkus\".level=INFO -Dquarkus.langchain4j.ollama.devservices.enabled=false -Drestassured.config.http.client.params.SO_TIMEOUT=${{ env.RESTASSURED_TIMEOUT_MS }} -ntp

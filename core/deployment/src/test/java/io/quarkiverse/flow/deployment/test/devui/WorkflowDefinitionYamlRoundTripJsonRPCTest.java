@@ -32,7 +32,8 @@ public class WorkflowDefinitionYamlRoundTripJsonRPCTest extends FlowDevUITestBas
     static final QuarkusDevModeTest devMode = new QuarkusDevModeTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class)
                     .addAsResource(new StringAsset(
-                            "quarkus.flow.definitions.dir=flow\n"),
+                            "quarkus.flow.definitions.dir=flow\n"
+                                    + "quarkus.http.port=0\n"),
                             "application.properties")
                     .addAsResource(new FileAsset(ECHO_NAME_YAML), "flow/echo-name.yaml"));
 
@@ -40,7 +41,7 @@ public class WorkflowDefinitionYamlRoundTripJsonRPCTest extends FlowDevUITestBas
     private static final WorkflowDefinitionId YAML_ECHO_ID = new WorkflowDefinitionId("company", "echo-name", "0.1.0");
 
     public WorkflowDefinitionYamlRoundTripJsonRPCTest() {
-        super("quarkus-flow", "http://localhost:8080");
+        super("quarkus-flow");
     }
 
     @Test

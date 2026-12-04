@@ -10,8 +10,8 @@ import tools.jackson.databind.JsonNode;
 
 public class FlowDevUITestBase extends DevUIJsonRPCTest {
 
-    public FlowDevUITestBase(String namespace, String testUrl) {
-        super(namespace, testUrl);
+    public FlowDevUITestBase(String namespace) {
+        super(namespace);
     }
 
     @BeforeEach
