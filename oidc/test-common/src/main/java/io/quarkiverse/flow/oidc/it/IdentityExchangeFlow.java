@@ -8,10 +8,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowDSL;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import cloud.openworkflow.sdk.api.types.Workflow;
 
 /**
  * Exchanges the caller's token (the subject, captured from the {@code SecurityIdentity}) for a service token, then

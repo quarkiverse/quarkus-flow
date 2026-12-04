@@ -8,11 +8,11 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.fluent.spec.configurers.AuthenticationConfigurer;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowDSL;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import cloud.openworkflow.sdk.api.types.Workflow;
-import cloud.openworkflow.sdk.fluent.spec.configurers.AuthenticationConfigurer;
 
 /**
  * Calls a protected service twice with an RFC 8693 token-exchange policy that declares no {@code subject}: the subject

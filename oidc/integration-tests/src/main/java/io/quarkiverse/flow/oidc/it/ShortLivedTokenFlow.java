@@ -9,11 +9,11 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.fluent.spec.configurers.AuthenticationConfigurer;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowDSL;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import cloud.openworkflow.sdk.api.types.Workflow;
-import cloud.openworkflow.sdk.fluent.spec.configurers.AuthenticationConfigurer;
 
 /**
  * Exchanges a short-lived token, waits while the token cache monitor evicts it, then calls again: the second call must
