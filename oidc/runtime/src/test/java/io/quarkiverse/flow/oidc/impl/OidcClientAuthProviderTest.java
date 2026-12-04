@@ -1,5 +1,7 @@
 package io.quarkiverse.flow.oidc.impl;
 
+import static cloud.openworkflow.sdk.api.types.OAuth2AuthenticationDataClient.ClientAuthentication.CLIENT_SECRET_BASIC;
+import static cloud.openworkflow.sdk.api.types.OAuth2AuthenticationDataClient.ClientAuthentication.CLIENT_SECRET_POST;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
@@ -28,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationDataClient.ClientAuthentication;
 import cloud.openworkflow.sdk.impl.TaskContext;
 import cloud.openworkflow.sdk.impl.WorkflowContext;
 import cloud.openworkflow.sdk.impl.WorkflowDefinition;
@@ -200,6 +203,48 @@ class OidcClientAuthProviderTest {
     }
 
     @Test
+    @DisplayName("exchange_requests_new_token_when_actor_or_token_type_differs")
+    void exchange_requests_new_token_when_actor_or_token_type_differs() {
+        when(subjectTokenResolver.resolve(any(), any())).thenReturn(Optional.of("user-token"));
+
+        Map<String, String> paramsA = Map.of(
+                OidcClientAuthProvider.ACTOR_TOKEN, "actor-1",
+                OidcClientAuthProvider.ACTOR_TOKEN_TYPE, "urn:ietf:params:oauth:token-type:jwt");
+        Map<String, String> paramsB = Map.of(
+                OidcClientAuthProvider.ACTOR_TOKEN, "actor-2",
+                OidcClientAuthProvider.ACTOR_TOKEN_TYPE, "urn:ietf:params:oauth:token-type:jwt");
+        Map<String, String> paramsC = Map.of(
+                OidcClientAuthProvider.ACTOR_TOKEN, "actor-1",
+                OidcClientAuthProvider.ACTOR_TOKEN_TYPE, "urn:ietf:params:oauth:token-type:access_token");
+        Map<String, String> paramsD = Map.of(
+                OidcClientAuthProvider.SUBJECT_TOKEN_TYPE, "urn:ietf:params:oauth:token-type:jwt");
+
+        provider(EXCHANGE, paramsA, true).content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+        provider(EXCHANGE, paramsB, true).content(workflow("i2"), task, DOWNSTREAM, "GET").join();
+        provider(EXCHANGE, paramsC, true).content(workflow("i3"), task, DOWNSTREAM, "GET").join();
+        provider(EXCHANGE, paramsD, true).content(workflow("i4"), task, DOWNSTREAM, "GET").join();
+        provider(EXCHANGE, Map.of(), true).content(workflow("i5"), task, DOWNSTREAM, "GET").join();
+
+        verify(client, times(5)).getTokens(anyMap());
+    }
+
+    @Test
+    @DisplayName("exchange_reuses_token_when_actor_and_token_types_match")
+    void exchange_reuses_token_when_actor_and_token_types_match() {
+        when(subjectTokenResolver.resolve(any(), any())).thenReturn(Optional.of("user-token"));
+
+        Map<String, String> params = Map.of(
+                OidcClientAuthProvider.ACTOR_TOKEN, "actor-1",
+                OidcClientAuthProvider.ACTOR_TOKEN_TYPE, "urn:ietf:params:oauth:token-type:jwt");
+
+        OidcClientAuthProvider provider = provider(EXCHANGE, params, true);
+        provider.content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+        provider.content(workflow("i2"), task, DOWNSTREAM, "GET").join();
+
+        verify(client, times(1)).getTokens(anyMap());
+    }
+
+    @Test
     @DisplayName("client_credentials_token_is_reused_across_calls")
     void client_credentials_token_is_reused_across_calls() {
         OidcClientAuthProvider provider = provider(OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS, Map.of(), true);
@@ -209,6 +254,36 @@ class OidcClientAuthProviderTest {
 
         verify(client, times(1)).getTokens();
         verify(metrics, times(1)).tokenRequested("client_credentials", true);
+    }
+
+    @Test
+    @DisplayName("runtime_clients_sharing_a_client_id_but_not_the_secret_do_not_share_tokens")
+    void runtime_clients_sharing_a_client_id_but_not_the_secret_do_not_share_tokens() {
+        when(configResolver.resolveOidcClientName(any(), any(), any())).thenReturn(Optional.empty());
+        when(registry.getByEndpoint(any())).thenReturn(client);
+
+        provider(runtimeEndpoint("secret-a", CLIENT_SECRET_POST), Map.of())
+                .content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+        provider(runtimeEndpoint("secret-b", CLIENT_SECRET_POST), Map.of())
+                .content(workflow("i2"), task, DOWNSTREAM, "GET").join();
+        provider(runtimeEndpoint("secret-a", CLIENT_SECRET_BASIC), Map.of())
+                .content(workflow("i3"), task, DOWNSTREAM, "GET").join();
+
+        verify(client, times(3)).getTokens();
+    }
+
+    @Test
+    @DisplayName("runtime_clients_with_the_same_configuration_share_tokens")
+    void runtime_clients_with_the_same_configuration_share_tokens() {
+        when(configResolver.resolveOidcClientName(any(), any(), any())).thenReturn(Optional.empty());
+        when(registry.getByEndpoint(any())).thenReturn(client);
+
+        provider(runtimeEndpoint("secret-a", CLIENT_SECRET_POST), Map.of())
+                .content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+        provider(runtimeEndpoint("secret-a", CLIENT_SECRET_POST), Map.of())
+                .content(workflow("i2"), task, DOWNSTREAM, "GET").join();
+
+        verify(client, times(1)).getTokens();
     }
 
     @Test
@@ -252,10 +327,24 @@ class OidcClientAuthProviderTest {
             Map<String, String> params, boolean cacheEnabled) {
         EndpointKey endpointKey = new EndpointKey("http://idp", "/oauth2/token", null, false, "flow", "secret", null,
                 grant, List.of(), List.of());
+        return provider(policyName, endpointKey, params, cacheEnabled);
+    }
+
+    private OidcClientAuthProvider provider(EndpointKey endpointKey, Map<String, String> params) {
+        return provider("policy", endpointKey, params, true);
+    }
+
+    private OidcClientAuthProvider provider(String policyName, EndpointKey endpointKey, Map<String, String> params,
+            boolean cacheEnabled) {
         WorkflowValueResolver<EndpointKey> endpointKeyResolver = (w, t, m) -> endpointKey;
         WorkflowValueResolver<Map<String, String>> paramsResolver = (w, t, m) -> params;
         return new OidcClientAuthProvider(policyName, registry, configResolver, mock(OidcClientWorkflowRegistrar.class),
                 subjectTokenResolver, tokenCache, cacheEnabled, metrics, endpointKeyResolver, paramsResolver);
+    }
+
+    private static EndpointKey runtimeEndpoint(String secret, ClientAuthentication authMethod) {
+        return new EndpointKey("http://idp", "/oauth2/token", null, false, "flow", secret, authMethod,
+                OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS, List.of(), List.of());
     }
 
     private static WorkflowContext workflow(String instanceId) {

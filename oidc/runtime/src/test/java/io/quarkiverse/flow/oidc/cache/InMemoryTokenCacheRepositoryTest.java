@@ -28,8 +28,9 @@ import org.junit.jupiter.api.Test;
 class InMemoryTokenCacheRepositoryTest {
 
     private static final Duration WINDOW = Duration.ofSeconds(30);
-    private static final TokenCacheKey KEY = TokenCacheKey.of("client", "subject-a", "aud", List.of());
-    private static final TokenCacheKey OTHER_KEY = TokenCacheKey.of("client", "subject-b", "aud", List.of());
+    private static final TokenCacheKey KEY = TokenCacheKey.builder("client").subject("subject-a").audience("aud").build();
+    private static final TokenCacheKey OTHER_KEY = TokenCacheKey.builder("client").subject("subject-b").audience("aud")
+            .build();
 
     private MutableClock clock;
     private InMemoryTokenCacheRepository repository;

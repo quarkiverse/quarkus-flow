@@ -190,28 +190,4 @@ public record EndpointKey(
                 ", clientSecret='" + (clientSecret != null ? "***" : null) + '\'' +
                 '}';
     }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o)
-            return true;
-        if (o == null || getClass() != o.getClass())
-            return false;
-        EndpointKey that = (EndpointKey) o;
-        return openIdConnect == that.openIdConnect &&
-                Objects.equals(authority, that.authority) &&
-                Objects.equals(tokenPath, that.tokenPath) &&
-                Objects.equals(revocationPath, that.revocationPath) &&
-                Objects.equals(clientId, that.clientId) &&
-                Objects.equals(clientSecret, that.clientSecret) &&
-                grant == that.grant &&
-                Objects.equals(scopes, that.scopes) &&
-                Objects.equals(audiences, that.audiences);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(authority, tokenPath, revocationPath, openIdConnect, clientId,
-                clientSecret, grant, scopes, audiences);
-    }
 }

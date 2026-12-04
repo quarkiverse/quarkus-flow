@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -63,6 +64,8 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
 
     static final String SUBJECT_TOKEN = "subject_token";
     static final String SUBJECT_TOKEN_TYPE = "subject_token_type";
+    static final String ACTOR_TOKEN = "actor_token";
+    static final String ACTOR_TOKEN_TYPE = "actor_token_type";
     static final String ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token";
 
     private final OidcClientRegistry clientRegistry;
@@ -125,6 +128,9 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
                 authPolicyName);
         final Map<String, String> params = new HashMap<>(dynamicParams);
         final String subjectToken;
+        final String subjectTokenType;
+        final String actorToken;
+        final String actorTokenType;
         if (endpointKey.grant() == OAuth2AuthenticationDataGrant.URN_IETF_PARAMS_OAUTH_GRANT_TYPE_TOKEN_EXCHANGE) {
             Optional<String> subject = subjectTokenResolver.resolve(workflow, declaredSubject);
             if (subject.isEmpty()) {
@@ -134,8 +140,14 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
             params.put(SUBJECT_TOKEN, subjectToken);
             // RFC 8693 requires the type; the policy may not declare it when the token comes from input or identity
             params.putIfAbsent(SUBJECT_TOKEN_TYPE, ACCESS_TOKEN_TYPE);
+            subjectTokenType = params.get(SUBJECT_TOKEN_TYPE);
+            actorToken = params.get(ACTOR_TOKEN);
+            actorTokenType = params.get(ACTOR_TOKEN_TYPE);
         } else if (endpointKey.grant() == OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS) {
             subjectToken = null;
+            subjectTokenType = null;
+            actorToken = null;
+            actorTokenType = null;
         } else {
             return negotiate(workflow, task, uri, endpointKey, clientName, params).thenApply(Tokens::getAccessToken);
         }
@@ -143,8 +155,13 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
         if (!tokenCacheEnabled) {
             return negotiate(workflow, task, uri, endpointKey, clientName, params).thenApply(Tokens::getAccessToken);
         }
-        TokenCacheKey key = TokenCacheKey.of(clientIdentity(endpointKey, clientName), subjectToken,
-                String.join(",", endpointKey.audiences().stream().sorted().toList()), endpointKey.scopes());
+        TokenCacheKey key = TokenCacheKey.builder(clientIdentity(endpointKey, clientName))
+                .clientCredentials(clientCredentials(endpointKey, clientName))
+                .subject(subjectToken, subjectTokenType)
+                .actor(actorToken, actorTokenType)
+                .audiences(endpointKey.audiences())
+                .scopes(endpointKey.scopes())
+                .build();
         AtomicBoolean acquired = new AtomicBoolean();
         CompletableFuture<CachedToken> token = tokenCache.getOrAcquire(key, workflow.instanceData().id(), () -> {
             acquired.set(true);
@@ -220,6 +237,19 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
         return clientName.map(name -> "named:" + name)
                 .orElseGet(() -> "endpoint:" + endpointKey.authority() + endpointKey.tokenPath() + "#"
                         + endpointKey.clientId());
+    }
+
+    /**
+     * What else tells apart clients built from the policy with the same identity; the cache key keeps only its hash.
+     * A named client is configured by Quarkus, so its name is enough.
+     */
+    private static String clientCredentials(EndpointKey endpointKey, Optional<String> clientName) {
+        if (clientName.isPresent()) {
+            return null;
+        }
+        // The secret goes last: the other fields can't contain the separator, so no two configurations collide
+        return endpointKey.openIdConnect() + "|" + endpointKey.clientAuthMethod() + "|"
+                + Objects.requireNonNullElse(endpointKey.clientSecret(), "");
     }
 
     private static CachedToken toCachedToken(Tokens tokens) {
