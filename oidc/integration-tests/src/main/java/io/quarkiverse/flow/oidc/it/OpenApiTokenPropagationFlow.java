@@ -6,10 +6,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowDSL;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import cloud.openworkflow.sdk.api.types.Workflow;
 
 /**
  * {@link TokenPropagationFlow} as an OpenAPI call: the document points the {@code whoAmI} operation to the same
