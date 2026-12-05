@@ -19,10 +19,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
 import io.quarkiverse.flow.internal.WorkflowApplicationReadyEvent;
 import io.quarkiverse.flow.internal.WorkflowRegistrarService;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowDefinition;
 
 @DisplayName("WorkflowDefinitionRuntimeLoader Tests")
 class WorkflowDefinitionRuntimeLoaderTest {

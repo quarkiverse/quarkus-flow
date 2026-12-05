@@ -1,14 +1,14 @@
 package org.acme.ssm;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import io.serverlessworkflow.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
 import io.smallrye.reactive.messaging.ce.OutgoingCloudEventMetadata;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
+import tools.jackson.databind.ObjectMapper;
+
 import java.net.URI;
 import java.util.Map;
 import java.util.UUID;
@@ -51,21 +51,19 @@ public class OrderResource {
 
     @POST
     @Path("/{instanceId}/payment")
-    public Response sendPayment(@PathParam("instanceId") String instanceId, PaymentEvent payment)
-            throws JsonProcessingException {
+    public Response sendPayment(@PathParam("instanceId") String instanceId, PaymentEvent payment) {
         emit(instanceId, OrderLifecycleWorkflow.PAYMENT_RECEIVED, payment);
         return Response.accepted().build();
     }
 
     @POST
     @Path("/{instanceId}/shipment")
-    public Response sendShipment(@PathParam("instanceId") String instanceId, ShipmentEvent shipment)
-            throws JsonProcessingException {
+    public Response sendShipment(@PathParam("instanceId") String instanceId, ShipmentEvent shipment) {
         emit(instanceId, OrderLifecycleWorkflow.SHIPMENT_DISPATCHED, shipment);
         return Response.accepted().build();
     }
 
-    private void emit(String instanceId, String type, Object payload) throws JsonProcessingException {
+    private void emit(String instanceId, String type, Object payload) {
         String body = objectMapper.writeValueAsString(payload);
         OutgoingCloudEventMetadata<?> ceMeta = OutgoingCloudEventMetadata.builder()
                 .withId(UUID.randomUUID().toString())

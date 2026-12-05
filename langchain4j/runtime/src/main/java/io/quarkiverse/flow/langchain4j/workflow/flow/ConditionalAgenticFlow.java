@@ -5,13 +5,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
 import dev.langchain4j.agentic.declarative.DeclarativeUtil;
+import dev.langchain4j.agentic.internal.HelperMethod;
 import dev.langchain4j.agentic.scope.AgenticScope;
 import dev.langchain4j.agentic.scope.DefaultAgenticScope;
 import dev.langchain4j.agentic.workflow.ConditionalAgent;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowContextData;
 
 public abstract class ConditionalAgenticFlow extends AgenticFlow {
 
@@ -23,12 +24,10 @@ public abstract class ConditionalAgenticFlow extends AgenticFlow {
      */
     public Predicate<AgenticScope> buildActivationPredicate(Class<?> agentClass, String methodName,
             List<String> paramTypeNames) {
-        try {
-            return DeclarativeUtil
-                    .agenticScopePredicate(AgenticFlow.findMethodBySignature(agentClass, methodName, paramTypeNames));
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to build activation predicate: " + methodName, e);
-        }
+        return DeclarativeUtil
+                .agenticScopePredicate(agentClass,
+                        HelperMethod.ofStatic(AgenticFlow.findMethodBySignature(agentClass, methodName, paramTypeNames)));
+
     }
 
     /**

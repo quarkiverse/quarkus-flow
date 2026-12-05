@@ -13,9 +13,9 @@ import jakarta.persistence.OneToMany;
 
 import org.hibernate.annotations.DynamicUpdate;
 
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.serverlessworkflow.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 
 @Entity
 @DynamicUpdate

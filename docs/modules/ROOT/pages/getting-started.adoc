@@ -13,7 +13,7 @@ This tutorial shows the shortest path to building, exposing, and visualizing you
 
 == Prerequisites
 
-* Java 17 or newer.
+* Java 21 or newer.
 * Maven 3.8+ (or the link:https://quarkus.io/guides/cli-tooling[Quarkus CLI]).
 * An existing Quarkus project. If you don't have one, generate it quickly:
 +

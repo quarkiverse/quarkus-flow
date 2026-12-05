@@ -7,10 +7,10 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.transaction.Transactional.TxType;
 
-import io.serverlessworkflow.impl.WorkflowDefinitionData;
-import io.serverlessworkflow.impl.persistence.PersistenceExecutor;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceOperations;
-import io.serverlessworkflow.impl.persistence.TransactedPersistenceInstanceWriter;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionData;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceExecutor;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceOperations;
+import cloud.openworkflow.sdk.impl.persistence.TransactedPersistenceInstanceWriter;
 
 @ApplicationScoped
 public class JpaInstanceWriter extends TransactedPersistenceInstanceWriter {

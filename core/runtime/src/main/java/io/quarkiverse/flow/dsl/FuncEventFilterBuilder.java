@@ -1,6 +1,6 @@
 package io.quarkiverse.flow.dsl;
 
-import io.serverlessworkflow.fluent.spec.AbstractEventFilterBuilder;
+import cloud.openworkflow.sdk.fluent.spec.AbstractEventFilterBuilder;
 
 public class FuncEventFilterBuilder
         extends AbstractEventFilterBuilder<FuncEventFilterBuilder, FuncEventFilterPropertiesBuilder> {

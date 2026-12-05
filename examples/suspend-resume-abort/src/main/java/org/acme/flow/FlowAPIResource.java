@@ -1,7 +1,7 @@
 package org.acme.flow;
 
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
 import io.smallrye.common.annotation.Identifier;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;

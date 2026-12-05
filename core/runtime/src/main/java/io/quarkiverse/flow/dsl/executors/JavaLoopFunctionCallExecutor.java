@@ -4,9 +4,9 @@ import static io.quarkiverse.flow.dsl.executors.JavaFuncUtils.safeObject;
 
 import java.util.Optional;
 
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.WorkflowContext;
 import io.quarkiverse.flow.dsl.types.LoopFunction;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowContext;
 
 public class JavaLoopFunctionCallExecutor<T, V, R> extends AbstractJavaCallExecutor<T, R> {
 

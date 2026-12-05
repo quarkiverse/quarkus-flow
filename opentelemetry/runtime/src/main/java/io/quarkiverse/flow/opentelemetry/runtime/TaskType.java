@@ -4,24 +4,24 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.concurrent.ConcurrentHashMap;
 
-import io.serverlessworkflow.api.types.CallA2A;
-import io.serverlessworkflow.api.types.CallAsyncAPI;
-import io.serverlessworkflow.api.types.CallFunction;
-import io.serverlessworkflow.api.types.CallGRPC;
-import io.serverlessworkflow.api.types.CallHTTP;
-import io.serverlessworkflow.api.types.CallOpenAPI;
-import io.serverlessworkflow.api.types.DoTask;
-import io.serverlessworkflow.api.types.EmitTask;
-import io.serverlessworkflow.api.types.ForTask;
-import io.serverlessworkflow.api.types.ForkTask;
-import io.serverlessworkflow.api.types.ListenTask;
-import io.serverlessworkflow.api.types.RaiseTask;
-import io.serverlessworkflow.api.types.RunTask;
-import io.serverlessworkflow.api.types.SetTask;
-import io.serverlessworkflow.api.types.SwitchTask;
-import io.serverlessworkflow.api.types.TaskBase;
-import io.serverlessworkflow.api.types.TryTask;
-import io.serverlessworkflow.api.types.WaitTask;
+import cloud.openworkflow.sdk.api.types.CallA2A;
+import cloud.openworkflow.sdk.api.types.CallAsyncAPI;
+import cloud.openworkflow.sdk.api.types.CallFunction;
+import cloud.openworkflow.sdk.api.types.CallGRPC;
+import cloud.openworkflow.sdk.api.types.CallHTTP;
+import cloud.openworkflow.sdk.api.types.CallOpenAPI;
+import cloud.openworkflow.sdk.api.types.DoTask;
+import cloud.openworkflow.sdk.api.types.EmitTask;
+import cloud.openworkflow.sdk.api.types.ForTask;
+import cloud.openworkflow.sdk.api.types.ForkTask;
+import cloud.openworkflow.sdk.api.types.ListenTask;
+import cloud.openworkflow.sdk.api.types.RaiseTask;
+import cloud.openworkflow.sdk.api.types.RunTask;
+import cloud.openworkflow.sdk.api.types.SetTask;
+import cloud.openworkflow.sdk.api.types.SwitchTask;
+import cloud.openworkflow.sdk.api.types.TaskBase;
+import cloud.openworkflow.sdk.api.types.TryTask;
+import cloud.openworkflow.sdk.api.types.WaitTask;
 
 public enum TaskType {
     CALL_HTTP(CallHTTP.class, "call_http"),

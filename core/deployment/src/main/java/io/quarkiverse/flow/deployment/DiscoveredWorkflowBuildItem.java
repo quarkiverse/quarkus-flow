@@ -1,10 +1,10 @@
 package io.quarkiverse.flow.deployment;
 
+import cloud.openworkflow.sdk.api.WorkflowReader;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.quarkiverse.flow.internal.WorkflowNameUtils;
 import io.quarkus.builder.item.MultiBuildItem;
-import io.serverlessworkflow.api.WorkflowReader;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
 
 /**
  * Build item representing a workflow discovered during the build phase.

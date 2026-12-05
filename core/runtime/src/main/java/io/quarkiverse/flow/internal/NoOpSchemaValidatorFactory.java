@@ -2,11 +2,10 @@ package io.quarkiverse.flow.internal;
 
 import java.util.Optional;
 
-import io.serverlessworkflow.api.types.SchemaInline;
-import io.serverlessworkflow.impl.WorkflowError;
-import io.serverlessworkflow.impl.resources.ExternalResourceHandler;
-import io.serverlessworkflow.impl.schema.SchemaValidator;
-import io.serverlessworkflow.impl.schema.SchemaValidatorFactory;
+import cloud.openworkflow.sdk.api.types.SchemaInline;
+import cloud.openworkflow.sdk.impl.WorkflowError;
+import cloud.openworkflow.sdk.impl.schema.SchemaValidator;
+import cloud.openworkflow.sdk.impl.schema.SchemaValidatorFactory;
 
 /**
  * {@link SchemaValidatorFactory} that never rejects anything, used to override the real
@@ -23,7 +22,7 @@ public class NoOpSchemaValidatorFactory implements SchemaValidatorFactory {
     }
 
     @Override
-    public SchemaValidator getValidator(ExternalResourceHandler resource) {
+    public SchemaValidator getValidator(String resouceName, byte[] content) {
         return NO_OP;
     }
 

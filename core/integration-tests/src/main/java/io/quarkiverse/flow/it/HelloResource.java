@@ -28,8 +28,8 @@ import jakarta.ws.rs.QueryParam;
 
 import org.jboss.resteasy.reactive.ResponseStatus;
 
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.impl.WorkflowDefinition;
 import io.smallrye.common.annotation.Identifier;
 import io.smallrye.mutiny.Uni;
 

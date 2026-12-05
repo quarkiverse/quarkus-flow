@@ -1,6 +1,6 @@
 package io.quarkiverse.flow.oidc.it;
 
-import static io.serverlessworkflow.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS;
+import static cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS;
 
 import java.net.URI;
 
@@ -8,10 +8,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowDSL;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import io.serverlessworkflow.api.types.Workflow;
 
 @ApplicationScoped
 public class NamedClientFlow extends Flow {

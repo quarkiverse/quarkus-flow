@@ -14,21 +14,22 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.LifecycleEvents;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskCompletedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskFailedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskStartedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCompletedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowFailedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowStartedEvent;
 import io.quarkiverse.flow.config.FlowStructuredLoggingConfig;
 import io.quarkiverse.flow.config.TimestampFormat;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.lifecycle.TaskCompletedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskFailedEvent;
-import io.serverlessworkflow.impl.lifecycle.TaskStartedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowCompletedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowExecutionListener;
-import io.serverlessworkflow.impl.lifecycle.WorkflowFailedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowStartedEvent;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Verifies that every structured logging event carries the {@code workflowApplicationId}, so the Data Index can
@@ -38,7 +39,7 @@ class EventFormatterWorkflowApplicationIdTest {
 
     private static final String APP_ID = "flow-pool-member-01";
     private static final String WORKFLOW_APPLICATION_ID = "workflowApplicationId";
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMapper.builder().build();
 
     private EventFormatter formatter;
 
@@ -68,10 +69,10 @@ class EventFormatterWorkflowApplicationIdTest {
         }
 
         assertThat(listener.eventTypes()).contains(
-                "io.serverlessworkflow.workflow.started.v1",
-                "io.serverlessworkflow.task.started.v1",
-                "io.serverlessworkflow.task.completed.v1",
-                "io.serverlessworkflow.workflow.completed.v1");
+                LifecycleEvents.WORKFLOW_STARTED,
+                LifecycleEvents.TASK_STARTED,
+                LifecycleEvents.TASK_COMPLETED,
+                LifecycleEvents.WORKFLOW_COMPLETED);
         assertThat(listener.events)
                 .allSatisfy(event -> assertThat(event)
                         .as("structured logging event %s", event.get("eventType"))
@@ -92,8 +93,8 @@ class EventFormatterWorkflowApplicationIdTest {
         }
 
         assertThat(listener.eventTypes()).contains(
-                "io.serverlessworkflow.task.faulted.v1",
-                "io.serverlessworkflow.workflow.faulted.v1");
+                LifecycleEvents.TASK_FAULTED,
+                LifecycleEvents.WORKFLOW_FAULTED);
         assertThat(listener.events)
                 .allSatisfy(event -> assertThat(event)
                         .as("structured logging event %s", event.get("eventType"))

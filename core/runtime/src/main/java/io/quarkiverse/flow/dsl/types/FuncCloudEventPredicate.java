@@ -1,14 +1,14 @@
 package io.quarkiverse.flow.dsl.types;
 
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowContext;
+import cloud.openworkflow.sdk.impl.WorkflowModelFactory;
+import cloud.openworkflow.sdk.impl.WorkflowPredicate;
+import cloud.openworkflow.sdk.impl.events.CloudEventAttrPredicate;
+import cloud.openworkflow.sdk.impl.events.DefaultCloudEventPredicate;
+import cloud.openworkflow.sdk.impl.expressions.ExpressionDescriptor;
 import io.cloudevents.CloudEvent;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowContext;
-import io.serverlessworkflow.impl.WorkflowModelFactory;
-import io.serverlessworkflow.impl.WorkflowPredicate;
-import io.serverlessworkflow.impl.events.CloudEventAttrPredicate;
-import io.serverlessworkflow.impl.events.DefaultCloudEventPredicate;
-import io.serverlessworkflow.impl.expressions.ExpressionDescriptor;
 
 public class FuncCloudEventPredicate extends DefaultCloudEventPredicate {
 

@@ -5,9 +5,9 @@ import static io.quarkiverse.flow.dsl.FlowWorkflowBuilder.workflow;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.internal.WorkflowAgentMetadata;
-import io.serverlessworkflow.api.types.Workflow;
 
 /**
  * A hand-written workflow that opts in to be typed as a GenAI {@code invoke_agent} operation through its document

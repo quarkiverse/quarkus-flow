@@ -24,20 +24,19 @@ import org.eclipse.microprofile.openapi.models.responses.APIResponse;
 import org.eclipse.microprofile.openapi.models.responses.APIResponses;
 import org.eclipse.microprofile.openapi.models.security.SecurityScheme;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
+import cloud.openworkflow.sdk.api.types.Document;
+import cloud.openworkflow.sdk.api.types.Input;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.quarkiverse.flow.internal.WorkflowVersionComparator;
 import io.quarkiverse.flow.runner.FlowRunnerConfig;
 import io.quarkiverse.flow.runner.security.AuthzConsts;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.smallrye.openapi.OpenApiFilter;
-import io.serverlessworkflow.api.types.Document;
-import io.serverlessworkflow.api.types.Input;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * OpenAPI filter that dynamically generates workflow-specific operations.
@@ -329,13 +328,13 @@ public class WorkflowOpenApiFilter implements OASFilter {
 
         // Type
         if (schemaNode.has("type")) {
-            String type = schemaNode.get("type").asText();
+            String type = schemaNode.get("type").asString();
             schema.setType(Collections.singletonList(Schema.SchemaType.valueOf(type.toUpperCase())));
         }
 
         // Description
         if (schemaNode.has("description")) {
-            schema.setDescription(schemaNode.get("description").asText());
+            schema.setDescription(schemaNode.get("description").asString());
         }
 
         // Properties (for object types)
@@ -356,7 +355,7 @@ public class WorkflowOpenApiFilter implements OASFilter {
         // Required fields
         if (schemaNode.has("required") && schemaNode.get("required").isArray()) {
             List<String> required = new ArrayList<>();
-            schemaNode.get("required").forEach(node -> required.add(node.asText()));
+            schemaNode.get("required").forEach(node -> required.add(node.asString()));
             schema.setRequired(required);
         }
 

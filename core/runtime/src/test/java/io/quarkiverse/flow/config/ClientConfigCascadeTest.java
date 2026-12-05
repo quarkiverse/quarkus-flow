@@ -8,7 +8,7 @@ import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 
 class ClientConfigCascadeTest {
 

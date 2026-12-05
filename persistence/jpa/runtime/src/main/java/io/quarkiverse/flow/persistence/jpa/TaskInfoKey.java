@@ -6,8 +6,8 @@ import java.util.Objects;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
-import io.serverlessworkflow.impl.TaskContextData;
-import io.serverlessworkflow.impl.WorkflowContextData;
+import cloud.openworkflow.sdk.impl.TaskContextData;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
 
 @Embeddable
 public class TaskInfoKey implements Serializable {

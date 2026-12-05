@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-import io.serverlessworkflow.fluent.spec.configurers.AuthenticationConfigurer;
-import io.serverlessworkflow.fluent.spec.spi.CallGrpcTaskFluent;
+import cloud.openworkflow.sdk.fluent.spec.configurers.AuthenticationConfigurer;
+import cloud.openworkflow.sdk.fluent.spec.spi.CallGrpcTaskFluent;
 
 public class FuncCallGrpcStep extends Step<FuncCallGrpcStep, FuncCallGrpcTaskBuilder> {
 

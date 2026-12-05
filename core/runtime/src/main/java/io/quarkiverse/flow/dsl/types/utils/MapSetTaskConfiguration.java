@@ -2,7 +2,7 @@ package io.quarkiverse.flow.dsl.types.utils;
 
 import java.util.Map;
 
-import io.serverlessworkflow.api.types.SetTaskConfiguration;
+import cloud.openworkflow.sdk.api.types.SetTaskConfiguration;
 
 public class MapSetTaskConfiguration {
 

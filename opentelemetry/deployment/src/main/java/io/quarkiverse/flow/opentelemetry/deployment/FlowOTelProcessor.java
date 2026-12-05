@@ -7,6 +7,8 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.impl.events.EmittedEventDecorator;
+import cloud.openworkflow.sdk.impl.executors.CallableTaskProxyBuilder;
 import io.quarkiverse.flow.internal.FlowAgentInvocationListener;
 import io.quarkiverse.flow.internal.FlowContextPropagator;
 import io.quarkiverse.flow.internal.FlowHttpClientRequestFilter;
@@ -19,9 +21,12 @@ import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.RemovedResourceBuildItem;
 import io.quarkus.maven.dependency.ArtifactKey;
 import io.quarkus.opentelemetry.runtime.config.build.OTelBuildConfig;
+<<<<<<< HEAD
 import io.serverlessworkflow.impl.events.EmittedEventDecorator;
 import io.serverlessworkflow.impl.executors.CallableTaskProxyBuilder;
 import io.serverlessworkflow.impl.executors.http.HttpRequestDecorator;
+=======
+>>>>>>> main
 
 class FlowOTelProcessor {
 

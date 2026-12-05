@@ -16,6 +16,22 @@ import org.eclipse.microprofile.config.ConfigProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.api.types.CallHTTP;
+import cloud.openworkflow.sdk.api.types.CallOpenAPI;
+import cloud.openworkflow.sdk.api.types.TaskBase;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowApplication.Builder;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.config.ConfigManager;
+import cloud.openworkflow.sdk.impl.config.SecretManager;
+import cloud.openworkflow.sdk.impl.events.EventConsumer;
+import cloud.openworkflow.sdk.impl.events.EventPublisher;
+import cloud.openworkflow.sdk.impl.executors.CallableTask;
+import cloud.openworkflow.sdk.impl.executors.CallableTaskProxyBuilder;
+import cloud.openworkflow.sdk.impl.jakarta.http.JakartaTransportFactory;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionCompletableListener;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
+import cloud.openworkflow.sdk.impl.model.jackson.JacksonModelFactory;
 import io.quarkiverse.flow.config.FlowBuildConfig;
 import io.quarkiverse.flow.config.FlowRuntimeConfig;
 import io.quarkiverse.flow.config.FlowTracingConfig;
@@ -27,27 +43,12 @@ import io.quarkiverse.flow.providers.CredentialsProviderSecretManager;
 import io.quarkiverse.flow.providers.FaultToleranceProvider;
 import io.quarkiverse.flow.providers.HttpClientProvider;
 import io.quarkiverse.flow.providers.JQScopeSupplier;
+import io.quarkiverse.flow.providers.MetadataPropagationRequestDecorator;
 import io.quarkiverse.flow.providers.PrioritizedJQExpressionFactory;
 import io.quarkiverse.flow.providers.QuarkusManagedExecutorServiceFactory;
 import io.quarkiverse.flow.providers.WorkflowTaskContext;
 import io.quarkiverse.flow.tracing.TraceLoggerExecutionListener;
 import io.quarkus.runtime.LaunchMode;
-import io.serverlessworkflow.api.types.CallHTTP;
-import io.serverlessworkflow.api.types.CallOpenAPI;
-import io.serverlessworkflow.api.types.TaskBase;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowApplication.Builder;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.serverlessworkflow.impl.config.ConfigManager;
-import io.serverlessworkflow.impl.config.SecretManager;
-import io.serverlessworkflow.impl.events.EventConsumer;
-import io.serverlessworkflow.impl.events.EventPublisher;
-import io.serverlessworkflow.impl.executors.CallableTask;
-import io.serverlessworkflow.impl.executors.CallableTaskProxyBuilder;
-import io.serverlessworkflow.impl.executors.http.HttpClientResolver;
-import io.serverlessworkflow.impl.lifecycle.WorkflowExecutionCompletableListener;
-import io.serverlessworkflow.impl.lifecycle.WorkflowExecutionListener;
-import io.serverlessworkflow.impl.model.jackson.JacksonModelFactory;
 import io.smallrye.faulttolerance.api.TypedGuard;
 
 @Singleton
@@ -237,10 +238,11 @@ public class WorkflowApplicationCreator {
     }
 
     private void injectHttpClientProvider(final Builder builder) {
-        LOG.debug("Flow: Bound HttpClientProvider bean: {}", httpClientProvider.getClass().getName());
-        builder.withAdditionalObject(HttpClientResolver.HTTP_CLIENT_PROVIDER, ((workflowContextData, taskContextData) -> {
-            return httpClientProvider.clientFor(workflowContextData.definition().id(), taskContextData.taskName());
-        }));
+        builder.withAdditionalObject(JakartaTransportFactory.HTTP_CLIENT_PROVIDER,
+                ((workflowContextData, taskContextData) -> httpClientProvider.clientFor(workflowContextData.definition().id(),
+                        taskContextData.taskName())));
+        builder.withAdditionalObject(JakartaTransportFactory.HTTP_REQUEST_DECORATOR, ((workflowContextData,
+                taskContextData) -> List.of(new MetadataPropagationRequestDecorator(workflowContextData, taskContextData))));
     }
 
     private void injectMicrometerListener(Builder builder) {

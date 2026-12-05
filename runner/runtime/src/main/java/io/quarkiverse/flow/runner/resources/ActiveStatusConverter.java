@@ -3,7 +3,7 @@ package io.quarkiverse.flow.runner.resources;
 import java.util.EnumSet;
 import java.util.Set;
 
-import io.serverlessworkflow.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 
 class ActiveStatusConverter extends StatusConverter {
 

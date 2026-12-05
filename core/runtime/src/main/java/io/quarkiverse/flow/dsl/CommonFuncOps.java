@@ -4,11 +4,11 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import cloud.openworkflow.sdk.api.types.FlowDirectiveEnum;
 import io.quarkiverse.flow.dsl.configurers.SwitchCaseConfigurer;
 import io.quarkiverse.flow.dsl.types.SerializableFunction;
 import io.quarkiverse.flow.dsl.types.SerializablePredicate;
 import io.quarkiverse.flow.dsl.types.utils.ReflectionUtils;
-import io.serverlessworkflow.api.types.FlowDirectiveEnum;
 
 interface CommonFuncOps {
 

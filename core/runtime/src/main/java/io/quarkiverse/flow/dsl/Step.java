@@ -6,6 +6,9 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import cloud.openworkflow.sdk.api.types.FlowDirectiveEnum;
+import cloud.openworkflow.sdk.fluent.spec.TaskBaseBuilder;
+import cloud.openworkflow.sdk.fluent.spec.TimeoutBuilder;
 import io.quarkiverse.flow.dsl.configurers.FuncTaskConfigurer;
 import io.quarkiverse.flow.dsl.spi.ConditionalTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.FuncTaskTransformations;
@@ -14,9 +17,6 @@ import io.quarkiverse.flow.dsl.types.FilterFunction;
 import io.quarkiverse.flow.dsl.types.SerializableFunction;
 import io.quarkiverse.flow.dsl.types.SerializablePredicate;
 import io.quarkiverse.flow.dsl.types.utils.ReflectionUtils;
-import io.serverlessworkflow.api.types.FlowDirectiveEnum;
-import io.serverlessworkflow.fluent.spec.TaskBaseBuilder;
-import io.serverlessworkflow.fluent.spec.TimeoutBuilder;
 
 /**
  * A deferred configurer that can chain when/inputFrom/outputAs/exportAs and apply them later to the

@@ -11,11 +11,11 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import io.serverlessworkflow.api.types.OAuth2AuthenticationData;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationDataClient;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationPropertiesEndpoints;
-import io.serverlessworkflow.api.types.OAuth2ConnectAuthenticationProperties;
-import io.serverlessworkflow.api.types.UriTemplate;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationDataClient;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationPropertiesEndpoints;
+import cloud.openworkflow.sdk.api.types.OAuth2ConnectAuthenticationProperties;
+import cloud.openworkflow.sdk.api.types.UriTemplate;
 
 class EndpointKeyTest {
 

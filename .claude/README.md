@@ -5,13 +5,14 @@ This directory contains configuration files for [Claude Code](https://claude.ai/
 ## Files
 
 - **`settings.json`**: Hooks and automation configuration
-- **`CLAUDE.md`** (or `../CLAUDE.md`): Project guidelines and conventions loaded at every Claude Code session start
+- **`skills/`**: Claude Code shortcuts that delegate to the canonical skills in [`../.agents/skills/`](../.agents/skills/)
+- **`AGENTS.md`** (repo root): Project guidelines and conventions loaded at every Claude Code session start
 
 ## For Contributors
 
 If you're using Claude Code to contribute to this project:
 
-1. **CLAUDE.md is automatically loaded** - it contains our project conventions and workflows
+1. **AGENTS.md is automatically loaded** - it contains our project conventions and workflows
 2. **Hooks enforce quality gates** - they prevent common mistakes like creating PRs without passing tests
 3. **You can add personal preferences** in `.claude/settings.local.json` (gitignored, not committed)
 

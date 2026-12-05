@@ -5,14 +5,13 @@ import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.cloudevents.CloudEvent;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowDSL;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
 import io.quarkiverse.flow.langchain4j.schedule.ScheduleType;
-import io.serverlessworkflow.api.types.Workflow;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * A template method class to serve as skeleton for generating schedulable workflows with Gizmo.

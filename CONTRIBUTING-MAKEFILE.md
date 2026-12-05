@@ -179,5 +179,5 @@ mvn clean install -T 15C -DskipITs=false -Dquarkus.log.level=OFF -ntp
 ## See Also
 
 - Main README: [README.md](README.md)
-- Claude Code Guide: [CLAUDE.md](CLAUDE.md)
+- Agent Guide: [AGENTS.md](AGENTS.md)
 - Contributing Guide: [CONTRIBUTING.md](CONTRIBUTING.md)

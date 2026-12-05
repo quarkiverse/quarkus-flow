@@ -1,6 +1,6 @@
 package io.quarkiverse.flow.dsl;
 
-import io.serverlessworkflow.impl.WorkflowContextData;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
 
 /**
  * Functions that expect a {@link WorkflowContextData} injection in runtime

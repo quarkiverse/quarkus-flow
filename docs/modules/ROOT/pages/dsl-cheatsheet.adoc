@@ -34,7 +34,7 @@ include::{examples-dir}/org/acme/HelloWorkflow.java[]
 
 [source,java]
 ----
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
 
 // Static imports recommended for brevity:

@@ -5,12 +5,13 @@ import static io.quarkiverse.flow.dsl.FlowDSL.consume;
 import static io.quarkiverse.flow.dsl.FlowDSL.listen;
 import static io.quarkiverse.flow.dsl.FlowDSL.toOne;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkiverse.flow.Flow;
 import io.quarkus.logging.Log;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import tools.jackson.databind.ObjectMapper;
+
 import java.util.Collection;
 import java.util.Map;
 

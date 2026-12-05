@@ -96,7 +96,7 @@ TIP: Pin to specific versions in production (`1.0.0-standard`), use `latest-*` t
 [[image-structure]]
 == Image Structure and Layering
 
-All variants are based on `registry.access.redhat.com/ubi9/openjdk-17-runtime` and follow a consistent directory structure:
+All variants are based on `registry.access.redhat.com/ubi9/openjdk-21-runtime` and follow a consistent directory structure:
 
 [source]
 ----
@@ -621,7 +621,7 @@ mp.messaging.outgoing.flow-out.topic=production-workflow-results
 ----
 quarkus.log.level=INFO
 quarkus.log.category."io.quarkiverse.flow".level=DEBUG
-quarkus.log.category."io.serverlessworkflow".level=DEBUG
+quarkus.log.category."cloud.openworkflow.sdk".level=DEBUG
 ----
 
 **Environment variables from secrets (Kubernetes):**

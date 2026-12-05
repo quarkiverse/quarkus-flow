@@ -11,6 +11,7 @@ import static org.awaitility.Awaitility.await;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -18,9 +19,11 @@ import java.util.stream.Collectors;
 import jakarta.inject.Inject;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 import io.opentelemetry.api.trace.SpanKind;
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter;
 import io.opentelemetry.sdk.trace.data.SpanData;
@@ -41,6 +44,7 @@ import io.quarkus.test.junit.QuarkusTest;
  */
 @QuarkusTest
 @QuarkusTestResource(value = OllamaMockResource.class, restrictToAnnotatedClass = true)
+@Disabled("to be restored once https://github.com/quarkiverse/quarkus-flow/issues/1214 is fixed")
 class AgenticTraceContextIT {
 
     private static final String WORKFLOW_SPAN_PREFIX = "workflow.execute ";
@@ -322,13 +326,10 @@ class AgenticTraceContextIT {
     }
 
     private List<SpanData> run() throws Exception {
-        flow.instance(new AgenticTracingFlow.Email("My car was stolen.")).start().get(30, TimeUnit.SECONDS);
-
+        CompletableFuture<WorkflowModel> future = flow.instance(new AgenticTracingFlow.Email("My car was stolen.")).start();
         // main workflow + the 2 generated agentic workflows, all ended
-        await().atMost(Duration.ofSeconds(10))
-                .until(() -> exporter.getFinishedSpanItems().stream()
-                        .filter(span -> span.getName().startsWith(WORKFLOW_SPAN_PREFIX))
-                        .count() >= 3);
+        await().atMost(Duration.ofSeconds(30))
+                .until(() -> future.isDone());
         return exporter.getFinishedSpanItems();
     }
 

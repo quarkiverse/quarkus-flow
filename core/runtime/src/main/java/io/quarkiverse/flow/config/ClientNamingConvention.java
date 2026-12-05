@@ -2,7 +2,7 @@ package io.quarkiverse.flow.config;
 
 import java.util.Objects;
 
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 
 /**
  * Centralized naming conventions for client configuration keys.

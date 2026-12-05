@@ -7,7 +7,7 @@ import jakarta.inject.Inject;
 
 import org.eclipse.microprofile.config.Config;
 
-import io.serverlessworkflow.impl.config.ConfigManager;
+import cloud.openworkflow.sdk.impl.config.ConfigManager;
 
 /**
  * ConfigManager backed by MicroProfile Config.

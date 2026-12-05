@@ -2,8 +2,8 @@ package io.quarkiverse.flow.dsl;
 
 import java.util.concurrent.CompletableFuture;
 
+import cloud.openworkflow.sdk.impl.events.InMemoryEvents;
 import io.cloudevents.CloudEvent;
-import io.serverlessworkflow.impl.events.InMemoryEvents;
 
 public class LaggedInMemoryEvents extends InMemoryEvents {
 

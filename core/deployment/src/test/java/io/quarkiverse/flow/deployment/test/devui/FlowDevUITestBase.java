@@ -5,14 +5,13 @@ import java.time.Duration;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
 import io.quarkus.devui.tests.DevUIJsonRPCTest;
+import tools.jackson.databind.JsonNode;
 
 public class FlowDevUITestBase extends DevUIJsonRPCTest {
 
-    public FlowDevUITestBase(String namespace, String testUrl) {
-        super(namespace, testUrl);
+    public FlowDevUITestBase(String namespace) {
+        super(namespace);
     }
 
     @BeforeEach

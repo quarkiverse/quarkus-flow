@@ -9,8 +9,8 @@ import org.acme.ExampleEvent;
 import org.acme.TaskContextWorkflow;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.WorkflowModel;
 
 @QuarkusTest
 public class TaskContextWorkflowTest {

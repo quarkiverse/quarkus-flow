@@ -1,6 +1,6 @@
 package io.quarkiverse.flow.dsl.types;
 
-import io.serverlessworkflow.impl.WorkflowContextData;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
 
 @FunctionalInterface
 public interface LoopPredicateIndexContext<T, V> extends FunctionObject {

@@ -10,13 +10,13 @@ import jakarta.inject.Inject;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 import dev.langchain4j.agentic.scope.AgenticScope;
 import dev.langchain4j.agentic.scope.ResultWithAgenticScope;
 import io.quarkiverse.flow.langchain4j.spec.AgenticAwareModelFactory;
 import io.quarkiverse.flow.persistence.jpa.WorkflowModelConverter;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.WorkflowModel;
 
 /**
  * Verifies issue #901 fix: AgenticScope with custom domain objects now deserializes correctly.

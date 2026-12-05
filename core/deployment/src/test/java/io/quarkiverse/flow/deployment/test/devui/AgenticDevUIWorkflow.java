@@ -4,10 +4,10 @@ import static io.quarkiverse.flow.dsl.FlowDSL.set;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
 import io.quarkiverse.flow.internal.WorkflowInvocationMetadata;
-import io.serverlessworkflow.api.types.Workflow;
 
 /**
  * Minimal workflow that is "agentic" from the Dev UI POV:

@@ -4,9 +4,9 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+import cloud.openworkflow.sdk.fluent.spec.dsl.BaseListenSpec;
 import io.quarkiverse.flow.dsl.types.ContextPredicate;
 import io.quarkiverse.flow.dsl.types.FilterPredicate;
-import io.serverlessworkflow.fluent.spec.dsl.BaseListenSpec;
 
 public abstract class BaseFuncListenSpec<SELF, LB>
         extends BaseListenSpec<SELF, LB, FuncListenToBuilder, FuncEventFilterBuilder> {

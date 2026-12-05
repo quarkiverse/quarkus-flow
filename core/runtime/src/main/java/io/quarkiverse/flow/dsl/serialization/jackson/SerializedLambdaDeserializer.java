@@ -1,18 +1,17 @@
 package io.quarkiverse.flow.dsl.serialization.jackson;
 
-import java.io.IOException;
 import java.lang.invoke.SerializedLambda;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.TreeNode;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
 import io.quarkiverse.flow.dsl.types.utils.ReflectionUtils;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.TreeNode;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
-public class SerializedLambdaDeserializer extends JsonDeserializer<SerializedLambda> {
+public class SerializedLambdaDeserializer extends ValueDeserializer<SerializedLambda> {
 
     static final String CAPTURING_CLASS = "capturingClass";
     static final String FUNCTIONAL_CLASS = "functionalInterfaceClass";
@@ -26,36 +25,35 @@ public class SerializedLambdaDeserializer extends JsonDeserializer<SerializedLam
     static final String CAPTURED_ARGS = "capturedArgs";
 
     @Override
-    public SerializedLambda deserialize(JsonParser p, DeserializationContext ctxt)
-            throws IOException {
+    public SerializedLambda deserialize(JsonParser p, DeserializationContext ctxt) {
         TreeNode tree = p.readValueAsTree();
 
         if (tree instanceof ObjectNode node) {
             try {
                 return new SerializedLambda(
-                        ReflectionUtils.loadCapturingClass(node.get(CAPTURING_CLASS).asText()),
-                        node.get(FUNCTIONAL_CLASS).asText(),
-                        node.get(FUNCTIONAL_METHOD_NAME).asText(),
-                        node.get(FUNCTIONAL_METHOD_SIGNATURE).asText(),
+                        ReflectionUtils.loadCapturingClass(node.get(CAPTURING_CLASS).asString()),
+                        node.get(FUNCTIONAL_CLASS).asString(),
+                        node.get(FUNCTIONAL_METHOD_NAME).asString(),
+                        node.get(FUNCTIONAL_METHOD_SIGNATURE).asString(),
                         node.get(METHOD_KIND).asInt(),
-                        node.get(METHOD_CLASS).asText(),
-                        node.get(METHOD_NAME).asText(),
-                        node.get(METHOD_SIGNATURE).asText(),
-                        node.get(METHOD_TYPE).asText(),
+                        node.get(METHOD_CLASS).asString(),
+                        node.get(METHOD_NAME).asString(),
+                        node.get(METHOD_SIGNATURE).asString(),
+                        node.get(METHOD_TYPE).asString(),
                         fromArray(ctxt, (ArrayNode) node.get(CAPTURED_ARGS)));
-            } catch (ReflectiveOperationException ex) {
-                throw new IOException("Error unmarshalling SerializedLambda " + node, ex);
+            } catch (ClassNotFoundException e) {
+                throw SerializationUtils.fromReflective(ctxt, e);
             }
+
         } else {
-            throw new IOException(
+            throw DatabindException.from(ctxt,
                     "Node "
                             + tree
                             + " is not an object and therefore cannot be converted into SerializedLambda");
         }
     }
 
-    private Object[] fromArray(DeserializationContext ctxt, ArrayNode node)
-            throws IOException, ReflectiveOperationException {
+    private Object[] fromArray(DeserializationContext ctxt, ArrayNode node) {
         if (node == null) {
             return new Object[0];
         } else {

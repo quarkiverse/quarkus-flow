@@ -8,7 +8,7 @@ import java.util.Map;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
+import cloud.openworkflow.sdk.api.types.Workflow;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import static io.quarkiverse.flow.dsl.FlowWorkflowBuilder.workflow;

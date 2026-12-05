@@ -10,7 +10,7 @@ how each one is reflected in metrics and dashboards.
 
 ## Prerequisites
 
-- JDK 17 or later
+- JDK 21 or later
 - Maven
 - Docker **or** Podman (required for LGTM Dev Services)
 

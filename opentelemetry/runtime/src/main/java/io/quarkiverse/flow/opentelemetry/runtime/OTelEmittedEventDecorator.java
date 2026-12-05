@@ -6,15 +6,15 @@ import org.eclipse.microprofile.config.ConfigProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.WorkflowContext;
+import cloud.openworkflow.sdk.impl.events.EmittedEventDecorator;
 import io.cloudevents.core.builder.CloudEventBuilder;
 import io.opentelemetry.api.GlobalOpenTelemetry;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.propagation.TextMapSetter;
 import io.quarkiverse.flow.opentelemetry.runtime.config.FlowOTelConfig;
 import io.quarkus.runtime.LaunchMode;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowContext;
-import io.serverlessworkflow.impl.events.EmittedEventDecorator;
 
 public class OTelEmittedEventDecorator implements EmittedEventDecorator {
     private static final Logger LOGGER = LoggerFactory.getLogger(OTelEmittedEventDecorator.class);

@@ -7,11 +7,11 @@ import jakarta.enterprise.inject.Produces;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.serverlessworkflow.impl.marshaller.WorkflowBufferFactory;
-import io.serverlessworkflow.impl.persistence.DefaultPersistenceInstanceHandlers;
-import io.serverlessworkflow.impl.persistence.PersistenceExecutor;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceHandlers;
-import io.serverlessworkflow.impl.persistence.mvstore.MVStorePersistenceStore;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowBufferFactory;
+import cloud.openworkflow.sdk.impl.persistence.DefaultPersistenceInstanceHandlers;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceExecutor;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers;
+import cloud.openworkflow.sdk.impl.persistence.mvstore.MVStorePersistenceStore;
 
 @ApplicationScoped
 public class MVStoreProducer {

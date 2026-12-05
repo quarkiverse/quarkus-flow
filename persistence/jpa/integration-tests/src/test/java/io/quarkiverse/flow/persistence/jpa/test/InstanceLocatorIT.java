@@ -15,11 +15,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 import io.quarkiverse.flow.persistence.jpa.WorkflowInstanceEntity;
 import io.quarkiverse.flow.persistence.jpa.WorkflowInstanceKey;
 import io.quarkiverse.flow.persistence.spi.InstanceLocator;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.WorkflowStatus;
 
 @QuarkusTest
 @DisabledOnOs(OS.WINDOWS)

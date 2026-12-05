@@ -5,12 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.WorkflowInstance;
-import io.serverlessworkflow.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 import io.smallrye.reactive.messaging.ce.CloudEventMetadata;
 import io.smallrye.reactive.messaging.ce.DefaultCloudEventMetadataBuilder;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySource;
+import io.smallrye.reactive.messaging.memory.TestIncoming;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
 import jakarta.enterprise.inject.Any;
 import jakarta.inject.Inject;
 import java.net.URI;
@@ -20,6 +20,7 @@ import java.util.concurrent.TimeUnit;
 import org.acme.ssm.domain.OrderRequest;
 import org.acme.ssm.domain.OrderResult;
 import org.eclipse.microprofile.reactive.messaging.Message;
+import org.eclipse.microprofile.reactive.messaging.spi.Connector;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -34,8 +35,8 @@ class OrderLifecycleWorkflowTest {
     // container overhead. In-memory is lightweight and sufficient to verify workflow state transitions
     // and event correlation. REST endpoint contracts are tested separately in integration tests.
     @Inject
-    @Any
-    InMemoryConnector connector;
+    @Connector("smallrye-testing")
+    TestingConnector connector;
 
     @Test
     @DisplayName("approved_payment_then_shipment_reaches_delivered")
@@ -44,14 +45,14 @@ class OrderLifecycleWorkflowTest {
         String id = instance.id();
         CompletableFuture<WorkflowModel> result = instance.start();
 
-        InMemorySource<Message<String>> flowIn = connector.source("flow-in");
-        flowIn.send(event(OrderLifecycleWorkflow.PAYMENT_RECEIVED, id,
+        TestIncoming<Message<String>> flowIn = connector.incoming("flow-in");
+        flowIn.deliver(event(OrderLifecycleWorkflow.PAYMENT_RECEIVED, id,
                 "{\"orderId\":\"ORDER#1\",\"approved\":true,\"reference\":\"PAY-1\"}"));
 
         await().atMost(5, SECONDS).pollInterval(100, TimeUnit.MILLISECONDS)
                 .until(() -> !result.isDone() || (result.isDone() && result.isCompletedExceptionally()));
 
-        flowIn.send(event(OrderLifecycleWorkflow.SHIPMENT_DISPATCHED, id,
+        flowIn.deliver(event(OrderLifecycleWorkflow.SHIPMENT_DISPATCHED, id,
                 "{\"orderId\":\"ORDER#1\",\"carrier\":\"DHL\",\"trackingId\":\"TRK-9\"}"));
 
         OrderResult output = result.get(5, TimeUnit.SECONDS).as(OrderResult.class).orElseThrow();
@@ -66,8 +67,8 @@ class OrderLifecycleWorkflowTest {
         String id = instance.id();
         CompletableFuture<WorkflowModel> result = instance.start();
 
-        InMemorySource<Message<String>> flowIn = connector.source("flow-in");
-        flowIn.send(event(OrderLifecycleWorkflow.PAYMENT_RECEIVED, id,
+        TestIncoming<Message<String>> flowIn = connector.incoming("flow-in");
+        flowIn.deliver(event(OrderLifecycleWorkflow.PAYMENT_RECEIVED, id,
                 "{\"orderId\":\"ORDER#2\",\"approved\":false,\"reference\":\"PAY-2\"}"));
 
         OrderResult output = result.get(5, TimeUnit.SECONDS).as(OrderResult.class).orElseThrow();

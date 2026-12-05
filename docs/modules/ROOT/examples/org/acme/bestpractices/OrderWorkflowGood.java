@@ -8,9 +8,9 @@ import static io.quarkiverse.flow.dsl.FlowDSL.toOne;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import io.serverlessworkflow.api.types.Workflow;
 
 @ApplicationScoped
 public class OrderWorkflowGood extends Flow {

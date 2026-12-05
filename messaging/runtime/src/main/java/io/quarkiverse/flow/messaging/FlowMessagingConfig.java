@@ -2,9 +2,9 @@ package io.quarkiverse.flow.messaging;
 
 import java.util.Optional;
 
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
-import io.serverlessworkflow.impl.WorkflowInstance;
 import io.smallrye.config.ConfigMapping;
 import io.smallrye.config.WithDefault;
 
@@ -22,7 +22,7 @@ public interface FlowMessagingConfig {
      * <ul>
      * <li><code>flowinstanceid</code> the instance ID, see {@link WorkflowInstance#id()}</li>
      * <li><code>flowtaskid</code> the task's position that where the request was made, see
-     * {@link io.serverlessworkflow.impl.TaskContext#position()}</li>
+     * {@link cloud.openworkflow.sdk.impl.TaskContext#position()}</li>
      * </ul>
      */
     @WithDefault("true")

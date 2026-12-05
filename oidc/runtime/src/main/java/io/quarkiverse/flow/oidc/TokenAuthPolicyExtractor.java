@@ -4,12 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import io.serverlessworkflow.api.types.AuthenticationPolicyUnion;
-import io.serverlessworkflow.api.types.EndpointConfiguration;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationData;
-import io.serverlessworkflow.api.types.TaskItem;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.expressions.ExpressionUtils;
+import cloud.openworkflow.sdk.api.types.AuthenticationPolicyUnion;
+import cloud.openworkflow.sdk.api.types.EndpointConfiguration;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData;
+import cloud.openworkflow.sdk.api.types.TaskItem;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.expressions.ExpressionUtils;
 
 /**
  * Extracts OAuth2 and OIDC authentication policies from workflow definitions.

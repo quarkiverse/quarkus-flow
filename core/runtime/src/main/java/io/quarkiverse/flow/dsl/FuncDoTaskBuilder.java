@@ -2,11 +2,11 @@ package io.quarkiverse.flow.dsl;
 
 import java.util.function.Consumer;
 
+import cloud.openworkflow.sdk.fluent.spec.BaseDoTaskBuilder;
+import cloud.openworkflow.sdk.fluent.spec.WorkflowTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.ConditionalTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.FuncDoFluent;
 import io.quarkiverse.flow.dsl.spi.FuncTaskTransformations;
-import io.serverlessworkflow.fluent.spec.BaseDoTaskBuilder;
-import io.serverlessworkflow.fluent.spec.WorkflowTaskBuilder;
 
 public class FuncDoTaskBuilder extends BaseDoTaskBuilder<FuncDoTaskBuilder, FuncTaskItemListBuilder>
         implements FuncTaskTransformations<FuncDoTaskBuilder>,

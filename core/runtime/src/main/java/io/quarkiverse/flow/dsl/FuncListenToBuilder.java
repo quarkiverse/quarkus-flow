@@ -2,17 +2,17 @@ package io.quarkiverse.flow.dsl;
 
 import java.util.function.Predicate;
 
+import cloud.openworkflow.sdk.api.types.AllEventConsumptionStrategy;
+import cloud.openworkflow.sdk.api.types.AnyEventConsumptionStrategy;
+import cloud.openworkflow.sdk.api.types.ListenTask;
+import cloud.openworkflow.sdk.api.types.ListenTo;
+import cloud.openworkflow.sdk.api.types.OneEventConsumptionStrategy;
+import cloud.openworkflow.sdk.api.types.Until;
+import cloud.openworkflow.sdk.fluent.spec.AbstractEventConsumptionStrategyBuilder;
 import io.quarkiverse.flow.dsl.types.ContextPredicate;
 import io.quarkiverse.flow.dsl.types.FilterPredicate;
 import io.quarkiverse.flow.dsl.types.utils.TaskPredicate;
 import io.quarkiverse.flow.dsl.types.utils.TypesUtils;
-import io.serverlessworkflow.api.types.AllEventConsumptionStrategy;
-import io.serverlessworkflow.api.types.AnyEventConsumptionStrategy;
-import io.serverlessworkflow.api.types.ListenTask;
-import io.serverlessworkflow.api.types.ListenTo;
-import io.serverlessworkflow.api.types.OneEventConsumptionStrategy;
-import io.serverlessworkflow.api.types.Until;
-import io.serverlessworkflow.fluent.spec.AbstractEventConsumptionStrategyBuilder;
 
 public class FuncListenToBuilder
         extends AbstractEventConsumptionStrategyBuilder<FuncListenToBuilder, ListenTo, FuncEventFilterBuilder> {

@@ -5,8 +5,8 @@ import jakarta.inject.Inject;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
-import io.serverlessworkflow.impl.persistence.hashing.HashFactory;
-import io.serverlessworkflow.impl.persistence.hashing.HashIndex;
+import cloud.openworkflow.sdk.impl.persistence.hashing.HashFactory;
+import cloud.openworkflow.sdk.impl.persistence.hashing.HashIndex;
 
 @Converter(autoApply = true)
 @ApplicationScoped

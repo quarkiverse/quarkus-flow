@@ -2,10 +2,10 @@ package io.quarkiverse.flow.langchain4j.workflow.flow;
 
 import java.util.List;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
 import dev.langchain4j.agentic.scope.DefaultAgenticScope;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowContextData;
 
 public abstract class SequentialAgenticFlow extends AgenticFlow {
 

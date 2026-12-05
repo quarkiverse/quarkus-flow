@@ -15,7 +15,7 @@ It demonstrates:
 
 ## Prerequisites
 
-- JDK 17+
+- JDK 21+
 - Maven
 - A configured LangChain4j provider (for example [Ollama](https://ollama.com/) running locally).
 

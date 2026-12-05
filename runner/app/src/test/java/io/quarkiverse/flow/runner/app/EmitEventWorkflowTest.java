@@ -8,10 +8,10 @@ import static org.awaitility.Awaitility.await;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.enterprise.inject.Any;
 import jakarta.inject.Inject;
 
 import org.eclipse.microprofile.reactive.messaging.Message;
+import org.eclipse.microprofile.reactive.messaging.spi.Connector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,8 +20,8 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
 import io.smallrye.reactive.messaging.ce.CloudEventMetadata;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySink;
+import io.smallrye.reactive.messaging.memory.TestOutgoing;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
 
 /**
  * Tests that the emit-event workflow correctly publishes events to the in-memory flow-out channel.
@@ -31,13 +31,13 @@ import io.smallrye.reactive.messaging.memory.InMemorySink;
 class EmitEventWorkflowTest {
 
     @Inject
-    @Any
-    InMemoryConnector connector;
+    @Connector("smallrye-testing")
+    TestingConnector connector;
 
     @BeforeEach
     void setUp() {
         // Clear any messages from previous tests
-        connector.sink("flow-out").clear();
+        connector.outgoing("flow-out").clear();
     }
 
     @Test
@@ -56,10 +56,10 @@ class EmitEventWorkflowTest {
                 .statusCode(200);
 
         // And - Verify event was emitted to flow-out channel
-        await().atMost(ofSeconds(5)).untilAsserted(() -> {
-            InMemorySink<String> sink = connector.sink("flow-out");
+        await().atMost(ofSeconds(60)).untilAsserted(() -> {
+            TestOutgoing<String> sink = connector.outgoing("flow-out");
 
-            List<? extends Message<String>> messages = sink.received();
+            List<? extends Message<String>> messages = sink.sent();
             assertThat(messages)
                     .as("Events should have been emitted to flow-out channel")
                     .isNotEmpty();

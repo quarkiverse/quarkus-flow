@@ -2,10 +2,10 @@ package io.quarkiverse.flow.runner.it;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.fluent.spec.WorkflowBuilder;
+import cloud.openworkflow.sdk.fluent.spec.dsl.DSL;
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.fluent.spec.WorkflowBuilder;
-import io.serverlessworkflow.fluent.spec.dsl.DSL;
 
 /**
  * Long-running workflow that sleeps for 5 seconds.

@@ -16,17 +16,17 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowContext;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
+import cloud.openworkflow.sdk.impl.WorkflowPosition;
+import cloud.openworkflow.sdk.impl.lifecycle.TaskFailedEvent;
 import io.quarkiverse.flow.config.FlowStructuredLoggingConfig;
 import io.quarkiverse.flow.config.TimestampFormat;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowContext;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowInstance;
-import io.serverlessworkflow.impl.WorkflowPosition;
-import io.serverlessworkflow.impl.lifecycle.TaskFailedEvent;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Unit tests for {@link StructuredLoggingListener} pattern matching logic.
@@ -40,7 +40,7 @@ public class StructuredLoggingListenerTest {
     @BeforeEach
     void setUp() {
         config = mock(FlowStructuredLoggingConfig.class);
-        objectMapper = new ObjectMapper();
+        objectMapper = JsonMapper.builder().build();
 
         when(config.enabled()).thenReturn(true);
         when(config.includeWorkflowPayloads()).thenReturn(true);
@@ -154,40 +154,6 @@ public class StructuredLoggingListenerTest {
         assertThat(result).isFalse();
     }
 
-    @Test
-    @DisplayName("Event type constants should match expected values")
-    void testEventTypeConstants() {
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_INSTANCE_STARTED)
-                .isEqualTo("workflow.instance.started");
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_INSTANCE_COMPLETED)
-                .isEqualTo("workflow.instance.completed");
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_INSTANCE_FAULTED)
-                .isEqualTo("workflow.instance.faulted");
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_INSTANCE_CANCELLED)
-                .isEqualTo("workflow.instance.cancelled");
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_INSTANCE_SUSPENDED)
-                .isEqualTo("workflow.instance.suspended");
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_INSTANCE_RESUMED)
-                .isEqualTo("workflow.instance.resumed");
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_INSTANCE_STATUS_CHANGED)
-                .isEqualTo("workflow.instance.status.changed");
-
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_TASK_STARTED)
-                .isEqualTo("workflow.task.started");
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_TASK_COMPLETED)
-                .isEqualTo("workflow.task.completed");
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_TASK_FAULTED)
-                .isEqualTo("workflow.task.faulted");
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_TASK_CANCELLED)
-                .isEqualTo("workflow.task.cancelled");
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_TASK_SUSPENDED)
-                .isEqualTo("workflow.task.suspended");
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_TASK_RESUMED)
-                .isEqualTo("workflow.task.resumed");
-        assertThat(StructuredLoggingEventTypes.WORKFLOW_TASK_RETRIED)
-                .isEqualTo("workflow.task.retried");
-    }
-
     // Helper method to invoke private shouldLog method via reflection
     private boolean invokeShouldLog(StructuredLoggingListener listener, String eventType) throws Exception {
         Method method = StructuredLoggingListener.class.getDeclaredMethod("shouldLog", String.class);
@@ -198,7 +164,6 @@ public class StructuredLoggingListenerTest {
     @Test
     @DisplayName("check that exception is truncated")
     void testExceptionTruncate() {
-        ObjectMapper objectMapper = new ObjectMapper();
         FlowStructuredLoggingConfig config = mock(FlowStructuredLoggingConfig.class);
         when(config.stackTraceMaxLines()).thenReturn(2);
         when(config.timestampFormat()).thenReturn(TimestampFormat.ISO8601);

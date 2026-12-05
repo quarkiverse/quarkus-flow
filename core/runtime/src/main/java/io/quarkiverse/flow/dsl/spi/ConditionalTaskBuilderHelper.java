@@ -1,7 +1,7 @@
 package io.quarkiverse.flow.dsl.spi;
 
+import cloud.openworkflow.sdk.api.types.TaskBase;
 import io.quarkiverse.flow.dsl.types.utils.TypesUtils;
-import io.serverlessworkflow.api.types.TaskBase;
 
 class ConditionalTaskBuilderHelper {
 

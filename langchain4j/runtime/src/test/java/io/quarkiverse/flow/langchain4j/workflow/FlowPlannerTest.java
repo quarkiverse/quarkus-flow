@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
 import dev.langchain4j.agentic.planner.AgentInstance;
 import dev.langchain4j.agentic.planner.AgenticSystemTopology;
 import dev.langchain4j.agentic.planner.InitPlanningContext;
@@ -20,7 +21,6 @@ import io.quarkiverse.flow.langchain4j.workflow.builder.*;
 import io.quarkiverse.flow.langchain4j.workflow.flow.*;
 import io.quarkiverse.flow.langchain4j.workflow.runtime.*;
 import io.quarkiverse.flow.langchain4j.workflow.service.*;
-import io.serverlessworkflow.impl.WorkflowDefinition;
 
 /**
  * Unit tests for {@link FlowPlanner}.

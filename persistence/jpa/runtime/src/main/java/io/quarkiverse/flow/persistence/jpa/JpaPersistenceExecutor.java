@@ -9,7 +9,7 @@ import jakarta.inject.Inject;
 import org.eclipse.microprofile.context.ManagedExecutor;
 import org.eclipse.microprofile.context.ThreadContext;
 
-import io.serverlessworkflow.impl.persistence.AbstractAsyncPersistenceExecutor;
+import cloud.openworkflow.sdk.impl.persistence.AbstractAsyncPersistenceExecutor;
 import io.smallrye.context.api.ManagedExecutorConfig;
 
 @ApplicationScoped

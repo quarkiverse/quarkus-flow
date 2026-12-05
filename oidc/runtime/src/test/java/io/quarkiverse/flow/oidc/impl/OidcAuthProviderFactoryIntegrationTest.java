@@ -1,7 +1,7 @@
 package io.quarkiverse.flow.oidc.impl;
 
-import static io.serverlessworkflow.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS;
-import static io.serverlessworkflow.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant.PASSWORD;
+import static cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS;
+import static cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant.PASSWORD;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -13,6 +13,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.api.types.EndpointConfiguration;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationDataClient;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationPropertiesEndpoints;
+import cloud.openworkflow.sdk.api.types.OAuth2ConnectAuthenticationProperties;
+import cloud.openworkflow.sdk.api.types.UriTemplate;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.auth.WorkflowAuthProvider;
 import io.quarkiverse.flow.dsl.FlowDSL;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
 import io.quarkiverse.flow.oidc.TokenAuthPolicy;
@@ -23,17 +34,6 @@ import io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar;
 import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
 import io.quarkus.oidc.client.OidcClient;
 import io.quarkus.oidc.client.OidcClients;
-import io.serverlessworkflow.api.types.EndpointConfiguration;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationData;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationDataClient;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationPropertiesEndpoints;
-import io.serverlessworkflow.api.types.OAuth2ConnectAuthenticationProperties;
-import io.serverlessworkflow.api.types.UriTemplate;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
-import io.serverlessworkflow.impl.auth.AuthProvider;
 
 /**
  * Integration-style tests that verify the full contract between:
@@ -106,7 +106,7 @@ class OidcAuthProviderFactoryIntegrationTest {
         WorkflowDefinition mockDefinition = mockWorkflowDefinition("acme", "test", "1.0.0");
 
         // Step 7: Factory should find the client and return OidcClientAuthProvider
-        Optional<AuthProvider> result = factory.getAuth(mockDefinition, endpoint);
+        Optional<WorkflowAuthProvider> result = factory.authFromEndpoint(mockDefinition, endpoint);
 
         assertThat(result).isPresent();
         assertThat(result.get()).isInstanceOf(OidcClientAuthProvider.class);
@@ -168,8 +168,8 @@ class OidcAuthProviderFactoryIntegrationTest {
                 .getWith().getEndpoint()
                 .getEndpointConfiguration();
 
-        Optional<AuthProvider> result1 = factory.getAuth(def1, endpoint1);
-        Optional<AuthProvider> result2 = factory.getAuth(def2, endpoint2);
+        Optional<WorkflowAuthProvider> result1 = factory.authFromEndpoint(def1, endpoint1);
+        Optional<WorkflowAuthProvider> result2 = factory.authFromEndpoint(def2, endpoint2);
 
         assertThat(result1).isPresent();
         assertThat(result2).isPresent();
@@ -232,7 +232,7 @@ class OidcAuthProviderFactoryIntegrationTest {
                 .getEndpointConfiguration();
 
         // Step 4: Factory returns OidcClientAuthProvider (lazy registration will happen at runtime)
-        Optional<AuthProvider> result = factory.getAuth(mockDefinition, endpoint);
+        Optional<WorkflowAuthProvider> result = factory.authFromEndpoint(mockDefinition, endpoint);
 
         // Returns OidcClientAuthProvider even when client not pre-registered (lazy registration)
         assertThat(result).isPresent();

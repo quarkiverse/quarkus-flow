@@ -5,7 +5,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.core.Response;
 
-import io.serverlessworkflow.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 
 @Path("/quarkus-flow")
 public class FlowResource {

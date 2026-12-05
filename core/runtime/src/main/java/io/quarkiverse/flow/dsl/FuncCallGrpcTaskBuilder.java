@@ -1,11 +1,11 @@
 package io.quarkiverse.flow.dsl;
 
+import cloud.openworkflow.sdk.api.types.CallGRPC;
+import cloud.openworkflow.sdk.api.types.GRPCArguments;
+import cloud.openworkflow.sdk.fluent.spec.TaskBaseBuilder;
+import cloud.openworkflow.sdk.fluent.spec.spi.CallGrpcTaskFluent;
 import io.quarkiverse.flow.dsl.spi.ConditionalTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.FuncTaskTransformations;
-import io.serverlessworkflow.api.types.CallGRPC;
-import io.serverlessworkflow.api.types.GRPCArguments;
-import io.serverlessworkflow.fluent.spec.TaskBaseBuilder;
-import io.serverlessworkflow.fluent.spec.spi.CallGrpcTaskFluent;
 
 public class FuncCallGrpcTaskBuilder extends TaskBaseBuilder<FuncCallGrpcTaskBuilder>
         implements CallGrpcTaskFluent<FuncCallGrpcTaskBuilder>,

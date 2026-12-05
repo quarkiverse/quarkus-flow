@@ -103,7 +103,7 @@ The `quarkus-flow-grpc` module provides a classpath-aware resource loader.
 You can reference proto files directly from the classpath without extracting them to temporary files:
 
 ```java
-import static io.serverlessworkflow.fluent.spec.dsl.DSL.grpc;
+import static cloud.openworkflow.sdk.fluent.spec.dsl.DSL.grpc;
 
 @ApplicationScoped
 public class GrpcGreetingFlow extends Flow {

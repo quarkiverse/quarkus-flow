@@ -83,7 +83,7 @@ public class FlowOidcProcessor {
 
     /**
      * See
-     * <a href="https://quarkus.io/version/3.33/guides/security-openid-connect-client-reference#configuration-reference">OIDC
+     * <a href="https://quarkus.io/guides/security-openid-connect-client-reference#configuration-reference">OIDC
      * Client - Configuration reference</a>
      */
     private void generateOAuth2Config(BuildProducer<RunTimeConfigurationDefaultBuildItem> runtimeConfig,
@@ -110,7 +110,7 @@ public class FlowOidcProcessor {
 
     /**
      * See
-     * <a href="https://quarkus.io/version/3.33/guides/security-openid-connect-client-reference#configuration-reference">OIDC
+     * <a href="https://quarkus.io/guides/security-openid-connect-client-reference#configuration-reference">OIDC
      * Client - Configuration reference</a>
      */
     private void generateOidcConfig(BuildProducer<RunTimeConfigurationDefaultBuildItem> runtimeConfig,
@@ -126,7 +126,7 @@ public class FlowOidcProcessor {
 
     /**
      * See
-     * <a href="https://quarkus.io/version/3.33/guides/security-openid-connect-client-reference#configuration-reference">OIDC
+     * <a href="https://quarkus.io/guides/security-openid-connect-client-reference#configuration-reference">OIDC
      * Client - Configuration reference</a>
      */
     private void generateCommonAuthConfig(BuildProducer<RunTimeConfigurationDefaultBuildItem> runtimeConfig,

@@ -1,7 +1,7 @@
 package io.quarkiverse.flow.dsl;
 
-import static io.serverlessworkflow.types.Defaults.DEFAULT_NAMESPACE;
-import static io.serverlessworkflow.types.Defaults.DEFAULT_VERSION;
+import static cloud.openworkflow.sdk.types.Defaults.DEFAULT_NAMESPACE;
+import static cloud.openworkflow.sdk.types.Defaults.DEFAULT_VERSION;
 
 import java.util.Set;
 import java.util.UUID;
@@ -12,12 +12,12 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.fluent.spec.BaseWorkflowBuilder;
+import cloud.openworkflow.sdk.fluent.spec.ScheduleBuilder;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.cloudevents.CloudEvent;
 import io.quarkiverse.flow.dsl.spi.FuncTransformations;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.fluent.spec.BaseWorkflowBuilder;
-import io.serverlessworkflow.fluent.spec.ScheduleBuilder;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
 
 public class FlowWorkflowBuilder
         extends BaseWorkflowBuilder<FlowWorkflowBuilder, FuncDoTaskBuilder, FuncTaskItemListBuilder>

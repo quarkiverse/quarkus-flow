@@ -7,7 +7,7 @@ import jakarta.ws.rs.ext.ParamConverter;
 import jakarta.ws.rs.ext.ParamConverterProvider;
 import jakarta.ws.rs.ext.Provider;
 
-import io.serverlessworkflow.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 
 @Provider
 public class WorkflowStatusParamConverterProvider implements ParamConverterProvider {

@@ -4,12 +4,11 @@ import static io.quarkiverse.flow.opentelemetry.it.util.Utils.OBJECT_MAPPER;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
 import io.quarkiverse.flow.opentelemetry.it.util.IndexedSpanInfo;
 import io.quarkiverse.flow.opentelemetry.it.util.IndexedSpanInfo.TaskSpanKey;
 import io.quarkus.test.junit.QuarkusIntegrationTest;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @QuarkusIntegrationTest
 class ForTaskIT extends OTelBaseIT {

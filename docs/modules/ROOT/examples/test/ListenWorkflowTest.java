@@ -8,18 +8,18 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-import jakarta.enterprise.inject.Any;
 import jakarta.inject.Inject;
 
 import org.acme.ExampleWorkflowsWireMockResource;
 import org.acme.ListenWorkflow;
+import org.eclipse.microprofile.reactive.messaging.spi.Connector;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySource;
+import io.smallrye.reactive.messaging.memory.TestIncoming;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
 
 @QuarkusTest
 @QuarkusTestResource(ExampleWorkflowsWireMockResource.class)
@@ -30,8 +30,8 @@ public class ListenWorkflowTest {
 
     // Inject the SmallRye In-Memory bridge
     @Inject
-    @Any
-    InMemoryConnector connector;
+    @Connector("smallrye-testing")
+    TestingConnector connector;
 
     @Test
     void testListenForEvent() throws Exception {
@@ -41,7 +41,7 @@ public class ListenWorkflowTest {
         CompletableFuture<WorkflowModel> futureResult = workflowInstance.start();
 
         // 2. Grab the simulated 'flow-in' channel
-        InMemorySource<byte[]> source = connector.source("flow-in");
+        TestIncoming<Object> source = connector.incoming("flow-in");
 
         // 3. Construct a standard CloudEvent JSON payload
         String cloudEventJson = """
@@ -59,7 +59,7 @@ public class ListenWorkflowTest {
                 """.formatted(UUID.randomUUID().toString(), instanceId);
 
         // 4. Fire the event into the channel!
-        source.send(cloudEventJson.getBytes(StandardCharsets.UTF_8));
+        source.deliver(cloudEventJson.getBytes(StandardCharsets.UTF_8));
 
         // 3. Block and wait for the workflow to wake up, call WireMock, and finish
         WorkflowModel result = futureResult.get(1, TimeUnit.SECONDS);

@@ -3,12 +3,12 @@ package io.quarkiverse.flow.persistence.redis;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
 
-import io.serverlessworkflow.impl.persistence.DefaultPersistenceInstanceHandlers;
-import io.serverlessworkflow.impl.persistence.PersistenceAllStrategyCorrelationInfoFactories;
-import io.serverlessworkflow.impl.persistence.PersistenceExecutor;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceHandlers;
-import io.serverlessworkflow.impl.persistence.PersistenceInstanceStore;
-import io.serverlessworkflow.impl.scheduler.AllStrategyCorrelationInfoFactory;
+import cloud.openworkflow.sdk.impl.persistence.DefaultPersistenceInstanceHandlers;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceAllStrategyCorrelationInfoFactories;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceExecutor;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceStore;
+import cloud.openworkflow.sdk.impl.scheduler.AllStrategyCorrelationInfoFactory;
 
 @ApplicationScoped
 public class RedisPersistenceProducer {

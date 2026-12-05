@@ -1,81 +1,69 @@
 package io.quarkiverse.flow.devui;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
-
 import io.quarkiverse.flow.devui.FlowInstance.LifecycleEventSummary;
-import io.serverlessworkflow.impl.jackson.JsonUtils;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-public class FlowInstanceSerializer extends StdSerializer<FlowInstance> {
-
-    public FlowInstanceSerializer() {
-        this(null);
-    }
-
-    public FlowInstanceSerializer(Class<FlowInstance> t) {
-        super(t);
-    }
+public class FlowInstanceSerializer extends ValueSerializer<FlowInstance> {
 
     @Override
-    public void serialize(FlowInstance value, JsonGenerator gen, SerializerProvider provider) throws IOException {
+    public void serialize(FlowInstance value, JsonGenerator gen, SerializationContext provider) {
         gen.writeStartObject();
 
-        gen.writeStringField("instanceId", value.getInstanceId());
-        gen.writeStringField("workflowNamespace", value.getWorkflowNamespace());
-        gen.writeStringField("workflowName", value.getWorkflowName());
-        gen.writeStringField("workflowVersion", value.getWorkflowVersion());
-        gen.writeStringField("status", value.getStatus().name());
-        gen.writeNumberField("startTime", value.getStartTime().toEpochMilli());
-        gen.writeNumberField("lastUpdateTime", value.getLastUpdateTime().toEpochMilli());
+        gen.writeStringProperty("instanceId", value.getInstanceId());
+        gen.writeStringProperty("workflowNamespace", value.getWorkflowNamespace());
+        gen.writeStringProperty("workflowName", value.getWorkflowName());
+        gen.writeStringProperty("workflowVersion", value.getWorkflowVersion());
+        gen.writeStringProperty("status", value.getStatus().name());
+        gen.writeNumberProperty("startTime", value.getStartTime().toEpochMilli());
+        gen.writeNumberProperty("lastUpdateTime", value.getLastUpdateTime().toEpochMilli());
 
         if (value.getEndTime() != null) {
-            gen.writeNumberField("endTime", value.getEndTime().toEpochMilli());
+            gen.writeNumberProperty("endTime", value.getEndTime().toEpochMilli());
         } else {
-            gen.writeNullField("endTime");
+            gen.writeNullProperty("endTime");
         }
 
         if (value.getErrorCode() != null) {
-            gen.writeStringField("errorCode", value.getErrorCode());
+            gen.writeStringProperty("errorCode", value.getErrorCode());
         } else {
-            gen.writeNullField("errorCode");
+            gen.writeNullProperty("errorCode");
         }
 
         if (value.getErrorMessage() != null) {
-            gen.writeStringField("errorMessage", value.getErrorMessage());
+            gen.writeStringProperty("errorMessage", value.getErrorMessage());
         } else {
-            gen.writeNullField("errorMessage");
+            gen.writeNullProperty("errorMessage");
         }
 
         if (value.getInput() != null) {
-            gen.writeObjectField("input", JsonUtils.modelToJson(value.getInput()));
+            gen.writePOJOProperty("input", value.getInput());
         } else {
-            gen.writeNullField("input");
+            gen.writeNullProperty("input");
         }
 
         if (value.getOutput() != null) {
-            gen.writeObjectField("output", JsonUtils.modelToJson(value.getOutput()));
+            gen.writePOJOProperty("output", value.getOutput());
         } else {
-            gen.writeNullField("output");
+            gen.writeNullProperty("output");
         }
 
         // Serialize history
-        gen.writeArrayFieldStart("history");
+        gen.writeArrayPropertyStart("history");
         for (LifecycleEventSummary event : value.getHistory()) {
             gen.writeStartObject();
-            gen.writeStringField("type", event.type());
+            gen.writeStringProperty("type", event.type());
             if (event.taskName() != null) {
-                gen.writeStringField("taskName", event.taskName());
+                gen.writeStringProperty("taskName", event.taskName());
             } else {
-                gen.writeNullField("taskName");
+                gen.writeNullProperty("taskName");
             }
-            gen.writeNumberField("timestamp", event.timestamp().toEpochMilli());
+            gen.writeNumberProperty("timestamp", event.timestamp().toEpochMilli());
             if (event.details() != null) {
-                gen.writeStringField("details", event.details());
+                gen.writeStringProperty("details", event.details());
             } else {
-                gen.writeNullField("details");
+                gen.writeNullProperty("details");
             }
             gen.writeEndObject();
         }
@@ -83,4 +71,5 @@ public class FlowInstanceSerializer extends StdSerializer<FlowInstance> {
 
         gen.writeEndObject();
     }
+
 }

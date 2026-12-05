@@ -1,12 +1,12 @@
 package io.quarkiverse.flow.runner.security.kubernetes;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * <strong>UNVERIFIED, ROUTING ONLY, NEVER TRUST.</strong>
@@ -80,7 +80,7 @@ public final class ServiceAccountTokenPeek {
         try {
             byte[] decoded = Base64.getUrlDecoder().decode(segment(segments[1]));
             payload = MAPPER.readTree(new String(decoded, StandardCharsets.UTF_8));
-        } catch (IllegalArgumentException | IOException e) {
+        } catch (IllegalArgumentException | JacksonException e) {
             return Optional.empty();
         }
         if (payload == null || !payload.isObject()) {
@@ -95,7 +95,7 @@ public final class ServiceAccountTokenPeek {
         if (!namespace.isTextual() || !name.isTextual()) {
             return Optional.empty();
         }
-        return Optional.of(new ServiceAccountTokenClaims(namespace.asText(), name.asText()));
+        return Optional.of(new ServiceAccountTokenClaims(namespace.asString(), name.asString()));
     }
 
     private static String segment(String value) {

@@ -38,25 +38,25 @@
 
     <properties>
         <compiler-plugin.version>3.16.0</compiler-plugin.version>
-        <maven.compiler.release>17</maven.compiler.release>
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <quarkus.log.level>OFF</quarkus.log.level>
 
-        <quarkus.version>3.40.2</quarkus.version>
+        <quarkus.version>4.0.1</quarkus.version>
         <jandex.version>3.6.1</jandex.version>
-        <io.serverlessworkflow.version>7.35.4.Final</io.serverlessworkflow.version>
+        <cloud.openworkflow.version>8.0.0-CR2</cloud.openworkflow.version>
         <io.cloudevents.version>5.1.0</io.cloudevents.version>
 
-        <io.quarkiverse.jackson-jq.version>2.6.3</io.quarkiverse.jackson-jq.version>
+        <io.quarkiverse.jackson-jq.version>3.0.0.Alpha1</io.quarkiverse.jackson-jq.version>
         <com.github.zafarkhaja.version>0.10.2</com.github.zafarkhaja.version>
-        <io.quarkiverse.langchain4j.version>1.15.1</io.quarkiverse.langchain4j.version>
+        <io.quarkiverse.langchain4j.version>2.0.0</io.quarkiverse.langchain4j.version>
 
         <!-- Tests and Docs -->
         <org.assertj.version>3.27.7</org.assertj.version>
         <quarkus-antora.version>3.40.0</quarkus-antora.version>
         <version.org.jacoco>0.8.16</version.org.jacoco>
-        <io.quarkiverse.playwright>2.5.0</io.quarkiverse.playwright>
+        <io.quarkiverse.playwright>4.0.0</io.quarkiverse.playwright>
         <com.h2database.version>2.5.252</com.h2database.version>
         <org.wiremock.version>3.13.2</org.wiremock.version>
 
@@ -79,9 +79,9 @@
                 <scope>test</scope>
             </dependency>
             <dependency>
-                <groupId>io.serverlessworkflow</groupId>
-                <artifactId>serverlessworkflow-bom</artifactId>
-                <version>${io.serverlessworkflow.version}</version>
+                <groupId>cloud.openworkflow.sdk</groupId>
+                <artifactId>openworkflow-bom</artifactId>
+                <version>${cloud.openworkflow.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -97,7 +97,7 @@
             </dependency>
             <dependency>
                 <groupId>io.cloudevents</groupId>
-                <artifactId>cloudevents-json-jackson</artifactId>
+                <artifactId>cloudevents-json-jackson3</artifactId>
                 <version>${io.cloudevents.version}</version>
             </dependency>
             <dependency>

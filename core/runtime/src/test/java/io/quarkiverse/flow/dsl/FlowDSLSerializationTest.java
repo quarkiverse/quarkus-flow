@@ -1,10 +1,10 @@
 package io.quarkiverse.flow.dsl;
 
+import static cloud.openworkflow.sdk.api.WorkflowWriter.workflowAsBytes;
+import static cloud.openworkflow.sdk.api.WorkflowWriter.workflowAsString;
 import static io.quarkiverse.flow.dsl.FlowDSL.function;
 import static io.quarkiverse.flow.dsl.FlowDSL.withContext;
 import static io.quarkiverse.flow.dsl.TestSerializationUtils.writeAndReadInMemory;
-import static io.serverlessworkflow.api.WorkflowWriter.workflowAsBytes;
-import static io.serverlessworkflow.api.WorkflowWriter.workflowAsString;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -16,11 +16,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import io.serverlessworkflow.api.WorkflowFormat;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowContextData;
-import io.serverlessworkflow.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.api.WorkflowFormat;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
 
 public class FlowDSLSerializationTest {
 

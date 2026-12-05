@@ -5,9 +5,9 @@ import static io.quarkiverse.flow.dsl.FlowDSL.function;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import io.serverlessworkflow.api.types.Workflow;
 
 @ApplicationScoped
 public class EchoAgenticWorkflow extends Flow {

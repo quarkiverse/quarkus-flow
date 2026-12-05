@@ -3,7 +3,7 @@ package io.quarkiverse.flow.dsl.types;
 import java.util.Objects;
 import java.util.function.Function;
 
-import io.serverlessworkflow.api.types.EventData;
+import cloud.openworkflow.sdk.api.types.EventData;
 
 public class EventDataFunction extends EventData {
 

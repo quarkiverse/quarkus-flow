@@ -3,8 +3,8 @@ package io.quarkiverse.flow.langchain4j.workflow.runtime;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import io.quarkiverse.flow.recorders.WorkflowApplicationCreator;
-import io.serverlessworkflow.impl.WorkflowApplication;
 
 /**
  * Provides a dedicated WorkflowApplication instance for runtime-created agentic workflows.

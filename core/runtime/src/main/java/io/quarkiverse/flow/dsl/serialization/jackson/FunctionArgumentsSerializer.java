@@ -1,18 +1,14 @@
 package io.quarkiverse.flow.dsl.serialization.jackson;
 
-import java.io.IOException;
+import cloud.openworkflow.sdk.api.types.FunctionArguments;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-
-import io.serverlessworkflow.api.types.FunctionArguments;
-
-public class FunctionArgumentsSerializer extends JsonSerializer<FunctionArguments> {
+public class FunctionArgumentsSerializer extends ValueSerializer<FunctionArguments> {
 
     @Override
-    public void serialize(FunctionArguments value, JsonGenerator gen, SerializerProvider serializers)
-            throws IOException {
+    public void serialize(FunctionArguments value, JsonGenerator gen, SerializationContext serializers) {
         SerializationUtils.serializeMap(gen, value.getAdditionalProperties());
     }
 }

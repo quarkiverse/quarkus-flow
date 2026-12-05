@@ -4,10 +4,10 @@ import static io.quarkiverse.flow.dsl.FlowDSL.withContext;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowContextData;
 
 @ApplicationScoped
 public class ContextWorkflow extends Flow {

@@ -3,14 +3,14 @@ package io.quarkiverse.flow.dsl;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import cloud.openworkflow.sdk.api.types.CallTask;
+import cloud.openworkflow.sdk.fluent.spec.TaskBaseBuilder;
 import io.quarkiverse.flow.dsl.spi.ConditionalTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.FuncTaskTransformations;
 import io.quarkiverse.flow.dsl.types.CallJava;
 import io.quarkiverse.flow.dsl.types.ContextFunction;
 import io.quarkiverse.flow.dsl.types.FilterFunction;
 import io.quarkiverse.flow.dsl.types.SerializableFunction;
-import io.serverlessworkflow.api.types.CallTask;
-import io.serverlessworkflow.fluent.spec.TaskBaseBuilder;
 
 public class FuncCallTaskBuilder extends TaskBaseBuilder<FuncCallTaskBuilder>
         implements FuncTaskTransformations<FuncCallTaskBuilder>,

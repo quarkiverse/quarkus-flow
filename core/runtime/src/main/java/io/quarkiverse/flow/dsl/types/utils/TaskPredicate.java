@@ -2,13 +2,13 @@ package io.quarkiverse.flow.dsl.types.utils;
 
 import java.util.function.Predicate;
 
+import cloud.openworkflow.sdk.api.types.TaskBase;
+import cloud.openworkflow.sdk.api.types.TaskMetadata;
 import io.quarkiverse.flow.dsl.types.ContextPredicate;
 import io.quarkiverse.flow.dsl.types.FilterPredicate;
 import io.quarkiverse.flow.dsl.types.TypedContextPredicate;
 import io.quarkiverse.flow.dsl.types.TypedFilterPredicate;
 import io.quarkiverse.flow.dsl.types.TypedPredicate;
-import io.serverlessworkflow.api.types.TaskBase;
-import io.serverlessworkflow.api.types.TaskMetadata;
 
 public class TaskPredicate {
 

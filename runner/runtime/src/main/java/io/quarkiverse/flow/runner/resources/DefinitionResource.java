@@ -1,7 +1,5 @@
 package io.quarkiverse.flow.runner.resources;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -25,17 +23,17 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
+import cloud.openworkflow.sdk.api.WorkflowFormat;
+import cloud.openworkflow.sdk.api.WorkflowWriter;
+import cloud.openworkflow.sdk.api.types.Document;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
 import io.quarkiverse.flow.internal.WorkflowVersionComparator;
 import io.quarkiverse.flow.runner.model.WorkflowDefinitionHeader;
 import io.quarkiverse.flow.runner.model.WorkflowFormatUtils;
 import io.quarkiverse.flow.runner.security.AuthzConsts;
 import io.quarkiverse.flow.runner.security.FlowRunnerEndpoint;
 import io.quarkiverse.flow.runner.security.NamespaceAuthorizationService;
-import io.serverlessworkflow.api.WorkflowFormat;
-import io.serverlessworkflow.api.WorkflowWriter;
-import io.serverlessworkflow.api.types.Document;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowDefinition;
 
 @FlowRunnerEndpoint
 @Path("/q/flow/definitions")
@@ -163,11 +161,6 @@ public class DefinitionResource {
     }
 
     private String parseWorkflowDocument(WorkflowDefinition workflowDefinition, WorkflowFormat format) {
-        try {
-            return WorkflowWriter.workflowAsString(workflowDefinition.workflow(), format);
-        } catch (IOException e) {
-            throw new UncheckedIOException(
-                    "Impossible to parse Workflow to a readable String format (" + format + "): " + e.getMessage(), e);
-        }
+        return WorkflowWriter.workflowAsString(workflowDefinition.workflow(), format);
     }
 }

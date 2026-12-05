@@ -6,9 +6,10 @@ import java.util.function.Consumer;
 
 import jakarta.inject.Inject;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
+import cloud.openworkflow.sdk.fluent.spec.DocumentBuilder;
+import cloud.openworkflow.sdk.fluent.spec.InputBuilder;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 import dev.langchain4j.agentic.scope.AgenticScope;
 import dev.langchain4j.agentic.scope.DefaultAgenticScope;
 import io.quarkiverse.flow.Flow;
@@ -16,10 +17,8 @@ import io.quarkiverse.flow.internal.WorkflowAgentMetadata;
 import io.quarkiverse.flow.internal.WorkflowInvocationMetadata;
 import io.quarkiverse.flow.internal.WorkflowNameUtils;
 import io.quarkiverse.flow.langchain4j.workflow.service.FlowPlanner;
-import io.serverlessworkflow.fluent.spec.DocumentBuilder;
-import io.serverlessworkflow.fluent.spec.InputBuilder;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
-import io.serverlessworkflow.impl.WorkflowModel;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Marker interface for Gizmo generated agentic {@link io.quarkiverse.flow.Flow}s.
@@ -58,8 +57,7 @@ public abstract class AgenticFlow extends Flow {
         throw new IllegalStateException("Expected AgenticScope but got " + raw);
     }
 
-    static Method findMethodBySignature(Class<?> clazz, String methodName, List<String> paramTypeNames)
-            throws Exception {
+    static Method findMethodBySignature(Class<?> clazz, String methodName, List<String> paramTypeNames) {
         for (Method method : clazz.getDeclaredMethods()) {
             if (method.getName().equals(methodName)) {
                 Class<?>[] paramTypes = method.getParameterTypes();
@@ -77,7 +75,7 @@ public abstract class AgenticFlow extends Flow {
                 }
             }
         }
-        throw new NoSuchMethodException("Method not found: " + methodName + "(" +
+        throw new IllegalStateException("Method not found: " + methodName + "(" +
                 String.join(", ", paramTypeNames) + ")");
     }
 
@@ -143,17 +141,14 @@ public abstract class AgenticFlow extends Flow {
             // No schema to apply
             return builder -> builder.build().setFrom(null);
         }
-        try {
-            JsonNode schemaNode = objectMapper.readTree(schemaJson);
-            return builder -> {
-                builder.schema(schemaNode);
-                // Clear the InputFrom that InputBuilder initializes by default
-                // to avoid SDK errors about "Both object and str are null"
-                builder.build().setFrom(null);
-            };
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to parse input schema JSON", e);
-        }
+        JsonNode schemaNode = objectMapper.readTree(schemaJson);
+        return builder -> {
+            builder.schema(schemaNode);
+            // Clear the InputFrom that InputBuilder initializes by default
+            // to avoid SDK errors about "Both object and str are null"
+            builder.build().setFrom(null);
+        };
+
     }
 
     /**

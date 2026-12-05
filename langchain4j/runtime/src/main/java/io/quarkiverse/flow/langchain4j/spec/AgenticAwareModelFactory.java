@@ -1,9 +1,9 @@
 package io.quarkiverse.flow.langchain4j.spec;
 
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.model.jackson.JacksonModel;
+import cloud.openworkflow.sdk.impl.model.jackson.JacksonModelFactory;
 import dev.langchain4j.agentic.scope.AgenticScope;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.serverlessworkflow.impl.model.jackson.JacksonModel;
-import io.serverlessworkflow.impl.model.jackson.JacksonModelFactory;
 
 /**
  * WorkflowModelFactory that is AgenticScope-aware.

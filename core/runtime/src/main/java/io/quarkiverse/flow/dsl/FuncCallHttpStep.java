@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-import io.serverlessworkflow.fluent.spec.dsl.BaseCallHttpSpec;
-import io.serverlessworkflow.fluent.spec.spi.CallHttpTaskFluent;
+import cloud.openworkflow.sdk.fluent.spec.dsl.BaseCallHttpSpec;
+import cloud.openworkflow.sdk.fluent.spec.spi.CallHttpTaskFluent;
 
 public class FuncCallHttpStep extends Step<FuncCallHttpStep, FuncCallHttpTaskBuilder>
         implements BaseCallHttpSpec<FuncCallHttpStep> {
@@ -19,6 +19,10 @@ public class FuncCallHttpStep extends Step<FuncCallHttpStep, FuncCallHttpTaskBui
     }
 
     public FuncCallHttpStep() {
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     @Override

@@ -1,17 +1,13 @@
 package io.quarkiverse.flow.dsl.serialization.jackson;
 
-import java.io.IOException;
+import cloud.openworkflow.sdk.api.types.TaskMetadata;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-
-import io.serverlessworkflow.api.types.TaskMetadata;
-
-public class TaskMetadataSerializer extends JsonSerializer<TaskMetadata> {
+public class TaskMetadataSerializer extends ValueSerializer<TaskMetadata> {
     @Override
-    public void serialize(TaskMetadata value, JsonGenerator gen, SerializerProvider serializers)
-            throws IOException {
+    public void serialize(TaskMetadata value, JsonGenerator gen, SerializationContext ctxt) {
         SerializationUtils.serializeMap(gen, value.getAdditionalProperties());
     }
 }

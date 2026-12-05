@@ -11,8 +11,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.quarkiverse.flow.config.FlowHttpConfig;
-import io.serverlessworkflow.impl.WorkflowDefinitionId;
 
 class RoutingNameResolverTest {
 

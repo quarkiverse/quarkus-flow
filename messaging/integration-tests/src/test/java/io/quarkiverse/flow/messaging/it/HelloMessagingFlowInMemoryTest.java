@@ -1,6 +1,6 @@
 package io.quarkiverse.flow.messaging.it;
 
-import static io.serverlessworkflow.impl.LifecycleEvents.APPLICATION_ID_EXTENSION;
+import static cloud.openworkflow.sdk.impl.LifecycleEvents.APPLICATION_ID_EXTENSION;
 import static java.time.Duration.ofSeconds;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
@@ -10,25 +10,25 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import jakarta.enterprise.inject.Any;
 import jakarta.inject.Inject;
 
 import org.eclipse.microprofile.reactive.messaging.Message;
+import org.eclipse.microprofile.reactive.messaging.spi.Connector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
-import io.serverlessworkflow.impl.WorkflowApplication;
 import io.smallrye.reactive.messaging.ce.CloudEventMetadata;
 import io.smallrye.reactive.messaging.ce.OutgoingCloudEventMetadata;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySink;
-import io.smallrye.reactive.messaging.memory.InMemorySource;
+import io.smallrye.reactive.messaging.memory.TestIncoming;
+import io.smallrye.reactive.messaging.memory.TestOutgoing;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
 
 /**
  * Tests CloudEvent emission using the in-memory connector, resembling
@@ -49,8 +49,8 @@ import io.smallrye.reactive.messaging.memory.InMemorySource;
 public class HelloMessagingFlowInMemoryTest {
 
     @Inject
-    @Any
-    InMemoryConnector connector;
+    @Connector("smallrye-testing")
+    TestingConnector connector;
 
     @Inject
     HelloMessagingFlow workflow;
@@ -60,16 +60,16 @@ public class HelloMessagingFlowInMemoryTest {
 
     @BeforeEach
     void setUp() {
-        connector.sink("flow-out").clear();
-        connector.sink("flow-lifecycle-out").clear();
+        connector.outgoing("flow-out").clear();
+        connector.outgoing("flow-lifecycle-out").clear();
         workflow.instance(Map.of()).start();
     }
 
     @Test
     @DisplayName("greet_roundtrip_with_in_memory_connector_produces_string_payload")
     void greet_roundtrip_in_memory() {
-        InMemorySink<String> sink = connector.sink("flow-out");
-        InMemorySource<Message<?>> source = connector.source("flow-in");
+        TestOutgoing<String> sink = connector.outgoing("flow-out");
+        TestIncoming<Object> source = connector.incoming("flow-in");
 
         OutgoingCloudEventMetadata<?> ceMeta = OutgoingCloudEventMetadata.builder()
                 .withId(UUID.randomUUID().toString())
@@ -78,10 +78,10 @@ public class HelloMessagingFlowInMemoryTest {
                 .withDataContentType("application/json")
                 .build();
 
-        source.send(Message.of("{\"name\":\"InMemory\"}".getBytes()).addMetadata(ceMeta));
+        source.deliver(Message.of("{\"name\":\"InMemory\"}".getBytes()).addMetadata(ceMeta));
 
         await().atMost(ofSeconds(10)).untilAsserted(() -> {
-            List<? extends Message<String>> messages = sink.received();
+            List<? extends Message<String>> messages = sink.sent();
             assertThat(messages)
                     .as("Should receive at least one event on flow-out")
                     .isNotEmpty();
@@ -110,8 +110,8 @@ public class HelloMessagingFlowInMemoryTest {
     @Test
     @DisplayName("in_memory_payload_is_valid_json")
     void in_memory_payload_is_valid_json() {
-        InMemorySink<String> sink = connector.sink("flow-out");
-        InMemorySource<Message<?>> source = connector.source("flow-in");
+        TestOutgoing<String> sink = connector.outgoing("flow-out");
+        TestIncoming<Message<?>> source = connector.incoming("flow-in");
 
         OutgoingCloudEventMetadata<?> ceMeta = OutgoingCloudEventMetadata.builder()
                 .withId(UUID.randomUUID().toString())
@@ -120,10 +120,10 @@ public class HelloMessagingFlowInMemoryTest {
                 .withDataContentType("application/json")
                 .build();
 
-        source.send(Message.of("{\"name\":\"JsonCheck\"}".getBytes()).addMetadata(ceMeta));
+        source.deliver(Message.of("{\"name\":\"JsonCheck\"}".getBytes()).addMetadata(ceMeta));
 
         await().atMost(ofSeconds(10)).untilAsserted(() -> {
-            List<? extends Message<String>> messages = sink.received();
+            List<? extends Message<String>> messages = sink.sent();
             assertThat(messages).isNotEmpty();
 
             Message<String> msg = messages.stream()
@@ -145,10 +145,10 @@ public class HelloMessagingFlowInMemoryTest {
     @Test
     @DisplayName("lifecycle_events_carry_application_id_extension")
     void lifecycle_events_carry_application_id_extension() {
-        InMemorySink<String> lifecycleSink = connector.sink("flow-lifecycle-out");
+        TestOutgoing<String> lifecycleSink = connector.outgoing("flow-lifecycle-out");
 
         await().atMost(ofSeconds(10)).untilAsserted(() -> {
-            List<? extends Message<String>> messages = lifecycleSink.received();
+            List<? extends Message<String>> messages = lifecycleSink.sent();
             assertThat(messages)
                     .as("Should receive lifecycle events on flow-lifecycle-out")
                     .isNotEmpty();
@@ -171,9 +171,9 @@ public class HelloMessagingFlowInMemoryTest {
         @Override
         public Map<String, String> getConfigOverrides() {
             return Map.of(
-                    "mp.messaging.incoming.flow-in.connector", "smallrye-in-memory",
-                    "mp.messaging.outgoing.flow-out.connector", "smallrye-in-memory",
-                    "mp.messaging.outgoing.flow-lifecycle-out.connector", "smallrye-in-memory",
+                    "mp.messaging.incoming.flow-in.connector", "smallrye-testing",
+                    "mp.messaging.outgoing.flow-out.connector", "smallrye-testing",
+                    "mp.messaging.outgoing.flow-lifecycle-out.connector", "smallrye-testing",
                     "quarkus.kafka.devservices.enabled", "false");
         }
     }

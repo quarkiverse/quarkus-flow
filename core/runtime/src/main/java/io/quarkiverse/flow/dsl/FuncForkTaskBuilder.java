@@ -2,14 +2,14 @@ package io.quarkiverse.flow.dsl;
 
 import java.util.function.Function;
 
+import cloud.openworkflow.sdk.api.types.CallTask;
+import cloud.openworkflow.sdk.api.types.Task;
+import cloud.openworkflow.sdk.api.types.TaskItem;
+import cloud.openworkflow.sdk.fluent.spec.AbstractForkTaskBuilder;
+import cloud.openworkflow.sdk.fluent.spec.spi.ForkTaskFluent;
 import io.quarkiverse.flow.dsl.spi.ConditionalTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.FuncTaskTransformations;
 import io.quarkiverse.flow.dsl.types.CallJava;
-import io.serverlessworkflow.api.types.CallTask;
-import io.serverlessworkflow.api.types.Task;
-import io.serverlessworkflow.api.types.TaskItem;
-import io.serverlessworkflow.fluent.spec.AbstractForkTaskBuilder;
-import io.serverlessworkflow.fluent.spec.spi.ForkTaskFluent;
 
 public class FuncForkTaskBuilder
         extends AbstractForkTaskBuilder<FuncForkTaskBuilder, FuncTaskItemListBuilder>

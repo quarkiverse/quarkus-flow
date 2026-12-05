@@ -6,8 +6,8 @@ import static io.quarkiverse.flow.dsl.FlowWorkflowBuilder.workflow;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
 
 /**
  * A plain {@code function(..)} task that calls two different leaf {@code @Agent} beans. The task span is typed with the

@@ -1,19 +1,14 @@
 package io.quarkiverse.flow.dsl.serialization.jackson;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JacksonException;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-
-import io.serverlessworkflow.api.types.ExportAs;
-import io.serverlessworkflow.api.types.jackson.ExportAsDeserializer;
+import cloud.openworkflow.sdk.api.types.ExportAs;
+import cloud.openworkflow.sdk.api.types.jackson.ExportAsDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 
 public class FuncExportAsDeserializer extends ExportAsDeserializer {
 
     @Override
-    public ExportAs deserialize(JsonParser p, DeserializationContext ctxt)
-            throws IOException, JacksonException {
+    public ExportAs deserialize(JsonParser p, DeserializationContext ctxt) {
         return SerializationUtils.deserializeFilterClass(
                 p, ctxt, f -> new ExportAs().withObject(f), ExportAs.class);
     }

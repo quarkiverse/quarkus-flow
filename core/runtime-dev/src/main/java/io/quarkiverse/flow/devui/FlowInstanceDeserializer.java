@@ -1,45 +1,35 @@
 package io.quarkiverse.flow.devui;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.model.jackson.JacksonModelFactory;
 import io.quarkiverse.flow.devui.FlowInstance.LifecycleEventSummary;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.serverlessworkflow.impl.WorkflowStatus;
-import io.serverlessworkflow.impl.model.jackson.JacksonModelFactory;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
 
 /**
  * Custom Jackson deserializer for FlowInstance.
  * Deserializes FlowInstance directly without creating intermediate data structures.
  */
-public class FlowInstanceDeserializer extends StdDeserializer<FlowInstance> {
+public class FlowInstanceDeserializer extends ValueDeserializer<FlowInstance> {
 
     private static final JacksonModelFactory modelFactory = new JacksonModelFactory();
 
-    public FlowInstanceDeserializer() {
-        this(null);
-    }
-
-    public FlowInstanceDeserializer(Class<?> vc) {
-        super(vc);
-    }
-
     @Override
-    public FlowInstance deserialize(JsonParser jp, DeserializationContext context) throws IOException {
-        JsonNode node = jp.getCodec().readTree(jp);
+    public FlowInstance deserialize(JsonParser jp, DeserializationContext context) {
+        JsonNode node = context.readTree(jp);
 
-        String instanceId = node.get("instanceId").asText();
-        String workflowNamespace = node.get("workflowNamespace").asText();
-        String workflowName = node.get("workflowName").asText();
-        String workflowVersion = node.get("workflowVersion").asText();
-        WorkflowStatus status = WorkflowStatus.valueOf(node.get("status").asText());
+        String instanceId = node.get("instanceId").asString();
+        String workflowNamespace = node.get("workflowNamespace").asString();
+        String workflowName = node.get("workflowName").asString();
+        String workflowVersion = node.get("workflowVersion").asString();
+        WorkflowStatus status = WorkflowStatus.valueOf(node.get("status").asString());
         Instant startTime = Instant.ofEpochMilli(node.get("startTime").asLong());
         WorkflowModel input = readWorkflowModel(node.get("input"));
 
@@ -65,13 +55,13 @@ public class FlowInstanceDeserializer extends StdDeserializer<FlowInstance> {
         if (historyNode != null && historyNode.isArray()) {
             List<LifecycleEventSummary> events = new ArrayList<>();
             for (JsonNode eventNode : historyNode) {
-                String type = eventNode.get("type").asText();
+                String type = eventNode.get("type").asString();
                 String taskName = eventNode.has("taskName") && !eventNode.get("taskName").isNull()
-                        ? eventNode.get("taskName").asText()
+                        ? eventNode.get("taskName").asString()
                         : null;
                 Instant timestamp = Instant.ofEpochMilli(eventNode.get("timestamp").asLong());
                 String details = eventNode.has("details") && !eventNode.get("details").isNull()
-                        ? eventNode.get("details").asText()
+                        ? eventNode.get("details").asString()
                         : null;
                 events.add(new LifecycleEventSummary(type, taskName, timestamp, details));
             }

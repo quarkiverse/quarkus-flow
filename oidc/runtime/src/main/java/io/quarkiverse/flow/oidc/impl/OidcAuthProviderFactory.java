@@ -4,23 +4,23 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData;
+import cloud.openworkflow.sdk.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant;
+import cloud.openworkflow.sdk.api.types.OAuth2TokenDefinition;
+import cloud.openworkflow.sdk.api.types.ReferenceableAuthenticationPolicy;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
+import cloud.openworkflow.sdk.impl.WorkflowDefinition;
+import cloud.openworkflow.sdk.impl.WorkflowUtils;
+import cloud.openworkflow.sdk.impl.WorkflowValueResolver;
+import cloud.openworkflow.sdk.impl.auth.AuthProviderFactory;
+import cloud.openworkflow.sdk.impl.auth.DefaultAuthProviderFactory;
+import cloud.openworkflow.sdk.impl.auth.OAuthPolicyData;
+import cloud.openworkflow.sdk.impl.auth.WorkflowAuthProvider;
 import io.quarkiverse.flow.oidc.registry.EndpointKey;
 import io.quarkiverse.flow.oidc.registry.OidcClientRegistry;
 import io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar;
 import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationData;
-import io.serverlessworkflow.api.types.OAuth2AuthenticationData.OAuth2AuthenticationDataGrant;
-import io.serverlessworkflow.api.types.OAuth2TokenDefinition;
-import io.serverlessworkflow.api.types.ReferenceableAuthenticationPolicy;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.impl.WorkflowApplication;
-import io.serverlessworkflow.impl.WorkflowDefinition;
-import io.serverlessworkflow.impl.WorkflowUtils;
-import io.serverlessworkflow.impl.WorkflowValueResolver;
-import io.serverlessworkflow.impl.auth.AuthProvider;
-import io.serverlessworkflow.impl.auth.AuthProviderFactory;
-import io.serverlessworkflow.impl.auth.DefaultAuthProviderFactory;
-import io.serverlessworkflow.impl.auth.OAuthPolicyData;
 
 /**
  * An {@link AuthProviderFactory} that routes OAuth2/OIDC token negotiation through Quarkus OIDC clients.
@@ -64,10 +64,10 @@ public class OidcAuthProviderFactory extends DefaultAuthProviderFactory {
     }
 
     @Override
-    public Optional<AuthProvider> getAuth(WorkflowDefinition definition, ReferenceableAuthenticationPolicy auth,
-            String method) {
+    public Optional<WorkflowAuthProvider> authFromPolicy(WorkflowDefinition definition,
+            ReferenceableAuthenticationPolicy auth) {
         this.authName = authPolicyName(auth);
-        return super.getAuth(definition, auth, method);
+        return super.authFromPolicy(definition, auth);
     }
 
     private WorkflowValueResolver<EndpointKey> resolveEndpointKey(WorkflowApplication app, OAuth2AuthenticationData authData) {
@@ -135,18 +135,18 @@ public class OidcAuthProviderFactory extends DefaultAuthProviderFactory {
     }
 
     @Override
-    protected AuthProvider oAuth2AuthProvider(
+    protected WorkflowAuthProvider oAuth2AuthProvider(
             WorkflowApplication app, Workflow workflow, OAuthPolicyData policyData) {
         return build(app, workflow, policyData);
     }
 
     @Override
-    protected AuthProvider openIdAuthProvider(
+    protected WorkflowAuthProvider openIdAuthProvider(
             WorkflowApplication app, Workflow workflow, OAuthPolicyData policyData) {
         return build(app, workflow, policyData);
     }
 
-    private AuthProvider build(WorkflowApplication app, Workflow workflow, OAuthPolicyData policyData) {
+    private WorkflowAuthProvider build(WorkflowApplication app, Workflow workflow, OAuthPolicyData policyData) {
         OAuth2AuthenticationData authData = policyData.data();
         // Register static OIDC clients (policies without runtime expressions).
         // This is called once at application startup by the SDK, not per HTTP request.

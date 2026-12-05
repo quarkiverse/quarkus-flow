@@ -5,7 +5,7 @@ Quarkus Flow allows you to hook into the lifecycle of workflows and tasks by reg
 
 == The WorkflowExecutionListener Interface
 
-To listen to workflow events, implement the `io.serverlessworkflow.impl.lifecycle.WorkflowExecutionListener` interface.
+To listen to workflow events, implement the `cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener` interface.
 
 The interface provides default empty implementations for all lifecycle methods. This means you only need to override the specific events you care about. Available event hooks include:
 
@@ -30,9 +30,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.serverlessworkflow.impl.lifecycle.WorkflowExecutionListener;
-import io.serverlessworkflow.impl.lifecycle.WorkflowStartedEvent;
-import io.serverlessworkflow.impl.lifecycle.WorkflowCompletedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowStartedEvent;
+import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCompletedEvent;
 
 @ApplicationScoped
 public class AuditLogExecutionListener implements WorkflowExecutionListener {

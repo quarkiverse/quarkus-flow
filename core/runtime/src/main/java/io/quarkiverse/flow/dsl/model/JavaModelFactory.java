@@ -3,11 +3,12 @@ package io.quarkiverse.flow.dsl.model;
 import java.time.OffsetDateTime;
 import java.util.Map;
 
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowModelCollection;
+import cloud.openworkflow.sdk.impl.WorkflowModelFactory;
+import cloud.openworkflow.sdk.impl.jackson.JsonUtils;
 import io.cloudevents.CloudEvent;
 import io.cloudevents.CloudEventData;
-import io.serverlessworkflow.impl.WorkflowModel;
-import io.serverlessworkflow.impl.WorkflowModelCollection;
-import io.serverlessworkflow.impl.WorkflowModelFactory;
 
 public class JavaModelFactory implements WorkflowModelFactory {
     private final JavaModel TrueModel = new JavaModel(Boolean.TRUE);
@@ -72,5 +73,15 @@ public class JavaModelFactory implements WorkflowModelFactory {
     @Override
     public int priority() {
         return DEFAULT_PRIORITY + 10;
+    }
+
+    @Override
+    public WorkflowModel fromBinary(byte[] bytes) {
+        return new JavaModel(bytes);
+    }
+
+    @Override
+    public WorkflowModel fromJson(byte[] bytes) {
+        return new JavaModel(JsonUtils.toJavaValue(JsonUtils.mapper().readTree(bytes)));
     }
 }

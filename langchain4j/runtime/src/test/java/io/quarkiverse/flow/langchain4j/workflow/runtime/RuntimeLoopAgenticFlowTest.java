@@ -13,14 +13,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.api.types.ForTask;
+import cloud.openworkflow.sdk.api.types.TaskMetadata;
+import cloud.openworkflow.sdk.api.types.Workflow;
+import cloud.openworkflow.sdk.fluent.spec.TaskMetadataBuilder;
 import dev.langchain4j.agentic.AgenticServices;
 import dev.langchain4j.agentic.scope.AgenticScope;
 import io.quarkiverse.flow.dsl.types.utils.ForTaskFunction;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.api.types.ForTask;
-import io.serverlessworkflow.api.types.TaskMetadata;
-import io.serverlessworkflow.api.types.Workflow;
-import io.serverlessworkflow.fluent.spec.TaskMetadataBuilder;
 
 @QuarkusTest
 @DisplayName("RuntimeLoopAgenticFlow unit tests")

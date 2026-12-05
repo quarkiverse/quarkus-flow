@@ -4,17 +4,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import cloud.openworkflow.sdk.api.types.CallGRPC;
+import cloud.openworkflow.sdk.api.types.CallHTTP;
+import cloud.openworkflow.sdk.api.types.CallOpenAPI;
+import cloud.openworkflow.sdk.api.types.CallTask;
+import cloud.openworkflow.sdk.api.types.Task;
+import cloud.openworkflow.sdk.api.types.TaskItem;
+import cloud.openworkflow.sdk.fluent.spec.BaseTaskItemListBuilder;
+import cloud.openworkflow.sdk.fluent.spec.TaskItemListBuilder;
+import cloud.openworkflow.sdk.fluent.spec.WaitTaskBuilder;
+import cloud.openworkflow.sdk.fluent.spec.WorkflowTaskBuilder;
 import io.quarkiverse.flow.dsl.spi.FuncDoFluent;
-import io.serverlessworkflow.api.types.CallGRPC;
-import io.serverlessworkflow.api.types.CallHTTP;
-import io.serverlessworkflow.api.types.CallOpenAPI;
-import io.serverlessworkflow.api.types.CallTask;
-import io.serverlessworkflow.api.types.Task;
-import io.serverlessworkflow.api.types.TaskItem;
-import io.serverlessworkflow.fluent.spec.BaseTaskItemListBuilder;
-import io.serverlessworkflow.fluent.spec.TaskItemListBuilder;
-import io.serverlessworkflow.fluent.spec.WaitTaskBuilder;
-import io.serverlessworkflow.fluent.spec.WorkflowTaskBuilder;
 
 public class FuncTaskItemListBuilder extends BaseTaskItemListBuilder<FuncTaskItemListBuilder>
         implements FuncDoFluent<FuncTaskItemListBuilder> {

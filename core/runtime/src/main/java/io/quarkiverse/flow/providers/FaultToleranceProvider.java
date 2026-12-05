@@ -21,6 +21,7 @@ import jakarta.enterprise.util.TypeLiteral;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.impl.WorkflowModel;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.Metrics;
@@ -29,7 +30,6 @@ import io.quarkiverse.flow.config.FlowMetricsConfig;
 import io.quarkiverse.flow.config.HttpClientConfig;
 import io.quarkiverse.flow.metrics.FlowMetrics;
 import io.quarkus.arc.Arc;
-import io.serverlessworkflow.impl.WorkflowModel;
 import io.smallrye.common.annotation.Identifier;
 import io.smallrye.faulttolerance.api.CircuitBreakerState;
 import io.smallrye.faulttolerance.api.TypedGuard;

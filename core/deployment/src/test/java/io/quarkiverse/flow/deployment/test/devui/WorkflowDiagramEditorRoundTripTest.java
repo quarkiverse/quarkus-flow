@@ -3,6 +3,7 @@ package io.quarkiverse.flow.deployment.test.devui;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.File;
+import java.net.URL;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.stream.Stream;
@@ -49,6 +50,7 @@ import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.WaitForSelectorState;
 
 import io.quarkus.test.QuarkusDevModeTest;
+import io.quarkus.test.common.http.TestHTTPResource;
 
 public class WorkflowDiagramEditorRoundTripTest {
 
@@ -86,12 +88,14 @@ public class WorkflowDiagramEditorRoundTripTest {
                     .addAsResource(new StringAsset(
                             "wiremock.url=http://localhost:9999\n" +
                                     "notification.service.base-url=http://localhost:9999\n" +
-                                    "quarkus.flow.definitions.dir=flow\n"),
+                                    "quarkus.flow.definitions.dir=flow\n" +
+                                    "quarkus.http.port=0\n"),
                             "application.properties")
                     .addAsResource(new FileAsset(ECHO_NAME_YAML), "flow/echo-name.yaml")
                     .addAsResource(new FileAsset(ECHO_NAME_V2_YAML), "flow/echo-name-v2.yaml"));
 
-    static final String DEV_UI_URL = "http://localhost:8080/q/dev-ui/quarkus-flow/workflows";
+    @TestHTTPResource("/q/dev-ui/quarkus-flow/workflows")
+    URL devUiUrl;
 
     // Set -DFLOW_TEST_RECORD_VIDEO=true (or any non-blank value) on the Maven
     // command line to capture a .webm video for every page opened during the run.
@@ -150,8 +154,8 @@ public class WorkflowDiagramEditorRoundTripTest {
     // qwc-flow-workflows.js:
     //   "diagramEditor-" + namespace.replaceAll('.', '-') + "-" + name + "-" + version.replaceAll('.', '-')
     // FlowWorkflowBuilder.workflow(name) defaults:
-    //   namespace = io.serverlessworkflow.types.Defaults.DEFAULT_NAMESPACE = "org-acme"
-    //   version   = io.serverlessworkflow.types.Defaults.DEFAULT_VERSION   = "0.0.1"
+    //   namespace = cloud.openworkflow.sdk.types.Defaults.DEFAULT_NAMESPACE = "org-acme"
+    //   version   = cloud.openworkflow.sdk.types.Defaults.DEFAULT_VERSION   = "0.0.1"
     //
     // Task data-testid auto-naming:
     //   set(Map.of(...)) without a name → auto-name "set-0"  → "set-node-/do/set-0"
@@ -274,7 +278,7 @@ public class WorkflowDiagramEditorRoundTripTest {
             String taskTestId,
             String taskName) {
 
-        page.navigate(DEV_UI_URL);
+        page.navigate(devUiUrl.toString());
 
         // Step 1 — scroll the target row into teh DOM and click the eye button.
         openDiagramFor(diagramEditorId);

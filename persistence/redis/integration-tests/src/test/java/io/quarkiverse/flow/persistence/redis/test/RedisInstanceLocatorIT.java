@@ -15,15 +15,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
+import cloud.openworkflow.sdk.impl.marshaller.MarshallingUtils;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowBufferFactory;
 import io.quarkiverse.flow.persistence.spi.InstanceLocation;
 import io.quarkiverse.flow.persistence.spi.InstanceLocator;
 import io.quarkus.redis.datasource.RedisDataSource;
 import io.quarkus.redis.datasource.hash.HashCommands;
 import io.quarkus.redis.datasource.keys.KeyCommands;
 import io.quarkus.test.junit.QuarkusTest;
-import io.serverlessworkflow.impl.WorkflowStatus;
-import io.serverlessworkflow.impl.marshaller.MarshallingUtils;
-import io.serverlessworkflow.impl.marshaller.WorkflowBufferFactory;
 
 @QuarkusTest
 @DisabledOnOs(OS.WINDOWS)

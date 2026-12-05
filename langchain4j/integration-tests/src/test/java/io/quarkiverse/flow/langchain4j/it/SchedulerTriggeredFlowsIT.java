@@ -64,21 +64,21 @@ public class SchedulerTriggeredFlowsIT {
     @AfterEach
     @Transactional
     void cleanupDatabase() {
-        em.createNativeQuery("DELETE FROM task_info_entity").executeUpdate();
-        em.createNativeQuery("DELETE FROM cloud_event_entity").executeUpdate();
-        em.createNativeQuery("DELETE FROM workflow_instance_entity").executeUpdate();
+        em.createNativeQuery("DELETE FROM task_info_entity").asStatement().execute();
+        em.createNativeQuery("DELETE FROM cloud_event_entity").asStatement().execute();
+        em.createNativeQuery("DELETE FROM workflow_instance_entity").asStatement().execute();
     }
 
     @Test
     @Order(1)
     void should_execute_agent_using_every_trigger() {
         int initialCount = (int) AgenticListener.WORKFLOW_STARTED_EVENTS.stream()
-                .filter(e -> e.workflowContext().definition().id().name().equals("email-summary-agentic"))
+                .filter(e -> e.workflowContext().definition().id().name().equals("email-summary-agentic-schedulable"))
                 .count();
 
         Awaitility.await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
             long currentCount = AgenticListener.WORKFLOW_STARTED_EVENTS.stream()
-                    .filter(e -> e.workflowContext().definition().id().name().equals("email-summary-agentic"))
+                    .filter(e -> e.workflowContext().definition().id().name().equals("email-summary-agentic-schedulable"))
                     .count();
 
             Assertions.assertThat(currentCount)
@@ -91,12 +91,12 @@ public class SchedulerTriggeredFlowsIT {
     @Order(2)
     void should_execute_workflow_using_cron_trigger() {
         int initialCount = (int) AgenticListener.WORKFLOW_STARTED_EVENTS.stream()
-                .filter(e -> e.workflowContext().definition().id().name().equals("whats-app-summary-agentic"))
+                .filter(e -> e.workflowContext().definition().id().name().equals("whats-app-summary-agentic-schedulable"))
                 .count();
 
         Awaitility.await().atMost(Duration.ofSeconds(65)).untilAsserted(() -> {
             long currentCount = AgenticListener.WORKFLOW_STARTED_EVENTS.stream()
-                    .filter(e -> e.workflowContext().definition().id().name().equals("whats-app-summary-agentic"))
+                    .filter(e -> e.workflowContext().definition().id().name().equals("whats-app-summary-agentic-schedulable"))
                     .count();
 
             Assertions.assertThat(currentCount)

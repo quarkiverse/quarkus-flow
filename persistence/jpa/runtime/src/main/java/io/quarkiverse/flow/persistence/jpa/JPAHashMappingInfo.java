@@ -3,8 +3,8 @@ package io.quarkiverse.flow.persistence.jpa;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
-import io.serverlessworkflow.impl.persistence.hashing.HashIndex;
-import io.serverlessworkflow.impl.persistence.hashing.HashItem;
+import cloud.openworkflow.sdk.impl.persistence.hashing.HashIndex;
+import cloud.openworkflow.sdk.impl.persistence.hashing.HashItem;
 
 @Embeddable
 public class JPAHashMappingInfo {

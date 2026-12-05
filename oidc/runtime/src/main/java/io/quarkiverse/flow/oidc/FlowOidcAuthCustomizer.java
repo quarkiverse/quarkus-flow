@@ -6,12 +6,12 @@ import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import io.quarkiverse.flow.oidc.impl.OidcAuthProviderFactory;
 import io.quarkiverse.flow.oidc.registry.OidcClientRegistry;
 import io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar;
 import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
 import io.quarkiverse.flow.recorders.WorkflowApplicationBuilderCustomizer;
-import io.serverlessworkflow.impl.WorkflowApplication;
 
 /**
  * Plugs the {@link OidcAuthProviderFactory} into the workflow application so OAuth2/OIDC token negotiation is delegated to

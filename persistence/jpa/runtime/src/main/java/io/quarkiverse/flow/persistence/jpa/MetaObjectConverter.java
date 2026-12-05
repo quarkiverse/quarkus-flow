@@ -5,8 +5,8 @@ import jakarta.inject.Inject;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
-import io.serverlessworkflow.impl.marshaller.MarshallingUtils;
-import io.serverlessworkflow.impl.marshaller.WorkflowBufferFactory;
+import cloud.openworkflow.sdk.impl.marshaller.MarshallingUtils;
+import cloud.openworkflow.sdk.impl.marshaller.WorkflowBufferFactory;
 
 @Converter(autoApply = false)
 @ApplicationScoped

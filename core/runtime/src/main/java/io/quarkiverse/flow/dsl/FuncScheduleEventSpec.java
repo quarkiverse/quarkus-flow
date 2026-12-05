@@ -2,9 +2,9 @@ package io.quarkiverse.flow.dsl;
 
 import java.util.function.Consumer;
 
-import io.serverlessworkflow.fluent.spec.AbstractEventConsumptionStrategyBuilder;
-import io.serverlessworkflow.fluent.spec.EventFilterBuilder;
-import io.serverlessworkflow.fluent.spec.dsl.DSL;
+import cloud.openworkflow.sdk.fluent.spec.AbstractEventConsumptionStrategyBuilder;
+import cloud.openworkflow.sdk.fluent.spec.EventFilterBuilder;
+import cloud.openworkflow.sdk.fluent.spec.dsl.DSL;
 
 /**
  * A schedule event specification returned by {@link FlowDSL#one(String)} that allows

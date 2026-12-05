@@ -6,14 +6,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
+import cloud.openworkflow.sdk.api.types.ForIn;
+import cloud.openworkflow.sdk.api.types.ForTask;
+import cloud.openworkflow.sdk.api.types.ForTaskConfiguration;
 import io.quarkiverse.flow.dsl.types.LoopPredicate;
 import io.quarkiverse.flow.dsl.types.LoopPredicateIndex;
 import io.quarkiverse.flow.dsl.types.LoopPredicateIndexContext;
 import io.quarkiverse.flow.dsl.types.LoopPredicateIndexFilter;
 import io.quarkiverse.flow.dsl.types.SerializableFunction;
-import io.serverlessworkflow.api.types.ForIn;
-import io.serverlessworkflow.api.types.ForTask;
-import io.serverlessworkflow.api.types.ForTaskConfiguration;
 
 public class ForTaskFunction {
 

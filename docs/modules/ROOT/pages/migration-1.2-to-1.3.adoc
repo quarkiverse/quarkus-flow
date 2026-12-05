@@ -28,10 +28,10 @@ This masked integration bugs: a caller sending the wrong shape of input would no
 | `quarkus.flow.validation.input.enabled` defaults to `true`
 |===
 
-Rejected input fails with an `io.serverlessworkflow.impl.WorkflowException` thrown from `WorkflowApplication#instance(...)`, before `start()` is called, e.g.:
+Rejected input fails with an `cloud.openworkflow.sdk.impl.WorkflowException` thrown from `WorkflowApplication#instance(...)`, before `start()` is called, e.g.:
 
 ----
-io.serverlessworkflow.impl.WorkflowException: required property 'name' not found
+cloud.openworkflow.sdk.impl.WorkflowException: required property 'name' not found
 ----
 
 NOTE: Workflows that do not declare an `input.schema` are unaffected — there is nothing to validate against. This includes workflows that only declare `input.from` (a JQ expression to transform input): `schema` and `from` are independent settings, and validation runs against the raw input *before* `from` is applied. Without a `schema`, your `from` expression keeps working exactly as before.
