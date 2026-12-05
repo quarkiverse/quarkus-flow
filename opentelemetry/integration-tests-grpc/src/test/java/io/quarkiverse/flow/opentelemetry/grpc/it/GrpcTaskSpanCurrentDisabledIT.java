@@ -5,6 +5,7 @@ import static io.quarkiverse.flow.opentelemetry.grpc.it.GrpcClientSpans.SERVER_S
 import static io.quarkiverse.flow.opentelemetry.grpc.it.GrpcClientSpans.TASK_SPAN_PREFIX;
 import static io.quarkiverse.flow.opentelemetry.grpc.it.GrpcClientSpans.byId;
 import static io.quarkiverse.flow.opentelemetry.grpc.it.GrpcClientSpans.sayHelloClientSpans;
+import static io.quarkiverse.flow.opentelemetry.grpc.it.GrpcClientSpans.sayHelloServerSpans;
 import static io.quarkiverse.flow.opentelemetry.grpc.it.GrpcClientSpans.serverSpan;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
@@ -29,8 +30,9 @@ import io.restassured.RestAssured;
 /**
  * With {@code quarkus.flow.otel.task-span-current=false}, task spans are not made current, so the client spans of gRPC
  * call tasks are never children of task spans. The first call is a child of the request's server span. A call that
- * runs after a Java task may start a new trace, which is the behavior reported in #1071. This shows that
- * {@link GrpcCallTaskSpanIT} passes because of the task-span handoff.
+ * runs after a Java task may start a new trace, which is the behavior reported in #1071, or run under the previous call's
+ * client span, in which case OTel suppresses its own client span. This shows that {@link GrpcCallTaskSpanIT} passes
+ * because of the task-span handoff.
  */
 @QuarkusTest
 @TestProfile(GrpcTaskSpanCurrentDisabledIT.TaskSpanCurrentDisabledProfile.class)
@@ -59,7 +61,8 @@ class GrpcTaskSpanCurrentDisabledIT {
                     .statusCode(200);
 
             await().atMost(Duration.ofSeconds(10))
-                    .until(() -> sayHelloClientSpans(exporter.getFinishedSpanItems()).size() >= GRPC_CALLS
+                    .until(() -> sayHelloServerSpans(exporter.getFinishedSpanItems()).size() >= GRPC_CALLS
+                            && !sayHelloClientSpans(exporter.getFinishedSpanItems()).isEmpty()
                             && exporter.getFinishedSpanItems().stream().anyMatch(span -> span.getName().equals(SERVER_SPAN)));
             List<SpanData> spans = exporter.getFinishedSpanItems();
             Map<String, SpanData> byId = byId(spans);
@@ -68,7 +71,7 @@ class GrpcTaskSpanCurrentDisabledIT {
 
             assertThat(clients)
                     .as("parents of the SayHello client spans in run %d", run)
-                    .hasSize(GRPC_CALLS)
+                    .isNotEmpty()
                     .extracting(client -> byId.containsKey(client.getParentSpanId())
                             ? byId.get(client.getParentSpanId()).getName()
                             : "none or not exported")

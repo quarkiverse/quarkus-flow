@@ -9,8 +9,8 @@ import java.util.Map;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
-import io.serverlessworkflow.api.types.Workflow;
 
 /**
  * HTTP call tasks with basic authentication: the request is sent once the auth provider's future completes.

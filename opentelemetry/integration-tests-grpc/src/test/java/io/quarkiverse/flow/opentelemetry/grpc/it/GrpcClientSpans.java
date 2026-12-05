@@ -69,6 +69,15 @@ final class GrpcClientSpans {
                 .toList();
     }
 
+    /**
+     * @return the {@code SayHello} spans of the gRPC server, one per call that reached it
+     */
+    static List<SpanData> sayHelloServerSpans(List<SpanData> spans) {
+        return spans.stream()
+                .filter(span -> span.getKind() == SpanKind.SERVER && span.getName().equals(SAY_HELLO_SPAN))
+                .toList();
+    }
+
     static Map<String, SpanData> byId(List<SpanData> spans) {
         return spans.stream().collect(Collectors.toMap(SpanData::getSpanId, Function.identity(), (a, b) -> a));
     }

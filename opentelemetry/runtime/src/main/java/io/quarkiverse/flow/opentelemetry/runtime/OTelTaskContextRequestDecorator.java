@@ -4,10 +4,10 @@ import jakarta.ws.rs.client.Invocation;
 
 import org.eclipse.microprofile.config.ConfigProvider;
 
+import cloud.openworkflow.sdk.impl.TaskContextData;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
+import io.quarkiverse.flow.internal.FlowHttpRequestDecorator;
 import io.quarkiverse.flow.opentelemetry.runtime.config.FlowOTelConfig;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowContext;
-import io.serverlessworkflow.impl.executors.http.HttpRequestDecorator;
 
 /**
  * Hands the {@code task.execute} span of an HTTP or OpenAPI call task over to the request that the task sends.
@@ -18,7 +18,7 @@ import io.serverlessworkflow.impl.executors.http.HttpRequestDecorator;
  * <p>
  * Does nothing when {@code quarkus.flow.otel.task-span-current} is {@code false} or the workflow is not instrumented.
  */
-public class OTelTaskContextRequestDecorator implements HttpRequestDecorator {
+public class OTelTaskContextRequestDecorator implements FlowHttpRequestDecorator {
 
     static final String TASK_CONTEXT_PROPERTY = "io.quarkiverse.flow.otel.task-context";
 
@@ -35,7 +35,8 @@ public class OTelTaskContextRequestDecorator implements HttpRequestDecorator {
     }
 
     @Override
-    public void decorate(Invocation.Builder request, WorkflowContext workflowContext, TaskContext taskContext) {
+    public void decorate(Invocation.Builder request, WorkflowContextData workflowContext,
+            TaskContextData taskContext) {
         if (!enabled) {
             return;
         }

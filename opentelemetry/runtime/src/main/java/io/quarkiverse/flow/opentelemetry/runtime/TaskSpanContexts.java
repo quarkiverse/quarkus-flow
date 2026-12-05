@@ -2,9 +2,9 @@ package io.quarkiverse.flow.opentelemetry.runtime;
 
 import java.util.Optional;
 
+import cloud.openworkflow.sdk.impl.TaskContextData;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
 import io.opentelemetry.context.Context;
-import io.serverlessworkflow.impl.TaskContext;
-import io.serverlessworkflow.impl.WorkflowContext;
 
 /**
  * Resolves the {@code task.execute} span that {@link OTelWorkflowExecutionListener} started for a running task.
@@ -21,8 +21,8 @@ final class TaskSpanContexts {
      * @return the instrumentation context of the given task instance (position, iteration and retry attempt), if the
      *         workflow is instrumented and the task span has been started
      */
-    static Optional<InstrumentationContext> taskInstrumentation(WorkflowContext workflowContext,
-            TaskContext taskContext) {
+    static Optional<InstrumentationContext> taskInstrumentation(WorkflowContextData workflowContext,
+            TaskContextData taskContext) {
         WorkflowInstrumentationContext ctx = WorkflowInstrumentationContext
                 .getWorkflowInstrumentationContext(workflowContext.instanceData());
         if (ctx == null) {
@@ -48,7 +48,7 @@ final class TaskSpanContexts {
     /**
      * @return the OTel context holding the task span of the given task instance, if any
      */
-    static Optional<Context> taskSpanContext(WorkflowContext workflowContext, TaskContext taskContext) {
+    static Optional<Context> taskSpanContext(WorkflowContextData workflowContext, TaskContextData taskContext) {
         return taskInstrumentation(workflowContext, taskContext).map(TaskSpanContexts::taskSpanContext);
     }
 }

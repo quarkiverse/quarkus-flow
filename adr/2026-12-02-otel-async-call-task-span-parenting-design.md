@@ -62,7 +62,8 @@ This also fixes the existing `call: Java` leak, independently of #1071.
 
 ### 2. Hand the task context to each HTTP/OpenAPI request explicitly
 
-- **Decorator (`quarkus-flow-opentelemetry`).** An `HttpRequestDecorator`, the SDK's existing `ServiceLoader` SPI already used by `MetadataPropagationRequestDecorator`, adds the task's span context to the request as a request property.
+- **Decorator hook (`quarkus-flow`, core).** Open Workflow SDK 8 takes a single list of request decorators, which `WorkflowApplicationCreator` supplies with `MetadataPropagationRequestDecorator`. A new small core SPI, `FlowHttpRequestDecorator` (discovered with `ServiceLoader`, no OTel types), lets integrations add decorators to that list. With SDK 7 this used the SDK's `HttpRequestDecorator` `ServiceLoader` SPI, which SDK 8 removed.
+- **Decorator (`quarkus-flow-opentelemetry`).** A `FlowHttpRequestDecorator` adds the task's span context to the request as a request property.
   - The decorator resolves it from `WorkflowInstrumentationContext` using the task position, iteration and retry attempt.
   - It does nothing when the task-span-current switch is off or there is no instrumentation context.
 - **Client filter hook (`quarkus-flow`, core).** `HttpClientProvider` registers `ClientRequestFilter`s supplied through a new small core SPI when it builds each client. The SPI has no OTel types, like `FlowContextPropagator`. It is needed because `@Provider` filters are not applied to these clients (Finding 1).
@@ -166,4 +167,5 @@ Differences from the design above that showed up while implementing it:
 
 - [#1071](https://github.com/quarkiverse/quarkus-flow/issues/1071), [#1065](https://github.com/quarkiverse/quarkus-flow/pull/1065)
 - Serverless Workflow SDK 7.35.4.Final: `HttpRequestDecorator`, `AbstractRequestExecutor`, `GrpcExecutor`, `CallableTaskProxyBuilder`
+- Open Workflow SDK 8.0.0-CR2: `JakartaTransportFactory.HTTP_REQUEST_DECORATOR`, `JakartaHttpRequestDecorator`, `JakartaHttpTransport`
 - Quarkus 3.40.2: `InstrumenterVertxTracer.sendRequest`, `QuarkusContextStorage`, `OpenTelemetryMpContextPropagationProvider`, `GrpcTracingClientInterceptor`

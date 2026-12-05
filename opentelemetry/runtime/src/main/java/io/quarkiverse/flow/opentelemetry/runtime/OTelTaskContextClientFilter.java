@@ -7,6 +7,7 @@ import jakarta.ws.rs.client.ClientRequestContext;
 import io.opentelemetry.context.Context;
 import io.quarkiverse.flow.internal.FlowHttpClientRequestFilter;
 import io.quarkus.opentelemetry.runtime.QuarkusContextStorage;
+import io.smallrye.common.vertx.ContextLocals;
 import io.smallrye.common.vertx.VertxContext;
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpClientRequest;
@@ -51,7 +52,7 @@ public class OTelTaskContextClientFilter implements FlowHttpClientRequestFilter 
         }
         if (request.getProperty(REQUEST_VERTX_CONTEXT_PROPERTY) instanceof io.vertx.core.Context requestContext
                 && VertxContext.isDuplicatedContext(requestContext)) {
-            requestContext.putLocal(TASK_CONTEXT_PROPERTY, taskContext);
+            ContextLocals.put(requestContext, TASK_CONTEXT_PROPERTY, taskContext);
             attachIfDuplicated(requestContext, taskContext);
         }
         attachIfDuplicated(Vertx.currentContext(), taskContext);
@@ -65,9 +66,9 @@ public class OTelTaskContextClientFilter implements FlowHttpClientRequestFilter 
     @Override
     public void customizeRequest(HttpClientRequest request) {
         io.vertx.core.Context current = Vertx.currentContext();
-        if (current != null && VertxContext.isDuplicatedContext(current)
-                && current.getLocal(TASK_CONTEXT_PROPERTY) instanceof Context taskContext) {
-            attachIfDuplicated(current, taskContext);
+        if (current != null && VertxContext.isDuplicatedContext(current)) {
+            ContextLocals.<Context> get(current, TASK_CONTEXT_PROPERTY)
+                    .ifPresent(taskContext -> attachIfDuplicated(current, taskContext));
         }
     }
 

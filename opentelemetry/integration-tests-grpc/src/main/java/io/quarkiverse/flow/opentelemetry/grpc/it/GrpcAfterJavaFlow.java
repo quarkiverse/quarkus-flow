@@ -9,9 +9,9 @@ import java.util.Map;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import cloud.openworkflow.sdk.api.types.Workflow;
 import io.quarkiverse.flow.Flow;
 import io.quarkiverse.flow.dsl.FuncCallGrpcStep;
-import io.serverlessworkflow.api.types.Workflow;
 
 /**
  * Java function tasks, whose body runs on the workflow's managed executor, followed by gRPC call tasks. The calls go
