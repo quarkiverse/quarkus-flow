@@ -141,7 +141,7 @@ This fixes (3). Agents that the planner did not dispatch (the root agentic syste
   - When the workflow is started from an incoming request, their client spans are children of that request's server span.
   - When the workflow is started directly (`flow.instance(..).start()`), their client spans start their own trace.
 
-  This is tracked in [#1071](https://github.com/quarkiverse/quarkus-flow/issues/1071), which has the analysis.
+  This is tracked in [#1071](https://github.com/quarkiverse/quarkus-flow/issues/1071), which has the analysis. It is addressed for HTTP, OpenAPI and gRPC by [Parenting HTTP, OpenAPI and gRPC Client Spans Under Their Task Span](2026-12-02-otel-async-call-task-span-parenting-design.md). That ADR also fixes a leak of `call: Java` task spans into later tasks that this design introduced.
 
 ## Related
 
