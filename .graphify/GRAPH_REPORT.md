@@ -1,4 +1,4 @@
-# Graph Report - quarkus-flow  (2026-12-04)
+# Graph Report - quarkus-flow  (2026-12-06)
 
 ## Corpus Check
 - 1300 files · ~373,888 words
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `57349250`
+- Built from commit: `6efb2cbd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -2287,7 +2287,7 @@ Nodes (3): Impact on SDK Java, SDK version note, What to remove
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Flow` connect `jakarta.enterprise.context.ApplicationScoped` to `jakarta.ws.rs.Path`, `Call4PapersFlow`, `map`, `io.quarkus.test.junit.QuarkusTest`, `jakarta.inject.Inject`, `Trace Context Propagation Across Workflow Tasks and Agentic Topologies - Design Specification`, `.build`, `JandexMethodInputJsonSchema.java`, `FlowLangChain4jProcessor.java`, `duration`, `.descriptor`, `tools.jackson.databind.ObjectMapper`, `Call4PapersFlow`, `TaskState`, `Quarkus Flow - Agent Guide`, `FlowNativeProcessor.java`, `NamedHttpMetadataPropagationTest`, `WorkflowRPCService.java`, `list`, `TaskContextWorkflowTest.java`, `CredentialsProviderSecretManager.java`, `OrderFulfillmentWorkflow`, `.descriptor`, `FlowPlanner`, `HttpAsyncCompletionTest`, `EmptyCredentialsProvider`, `StructuredLoggingHttpAsyncTest`, `org.slf4j.Logger`, `AgenticFlow`, `AgenticTracingFlow`, `Lc4jAnnotations.java`, `workflowmodel`, `org.junit.jupiter.api.condition.DisabledOnOs`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **What connects `io.quarkiverse.flow:quarkus-flow-bom`, `SOURCE`, `SPEC` to the rest of the system?**
   _214 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `jakarta.enterprise.context.ApplicationScoped` be split into smaller, more focused modules?**
