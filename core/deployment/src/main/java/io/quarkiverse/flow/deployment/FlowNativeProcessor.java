@@ -1,5 +1,7 @@
 package io.quarkiverse.flow.deployment;
 
+import org.jboss.jandex.ClassInfo;
+
 import cloud.openworkflow.sdk.http.URITemplateResolver;
 import cloud.openworkflow.sdk.impl.AuthorizationDescriptor;
 import cloud.openworkflow.sdk.impl.WorkflowModelFactory;
@@ -34,6 +36,7 @@ import io.quarkus.deployment.builditem.nativeimage.RuntimeInitializedClassBuildI
 import io.quarkus.deployment.builditem.nativeimage.ServiceProviderBuildItem;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 final class FlowNativeProcessor {
 
@@ -68,20 +71,33 @@ final class FlowNativeProcessor {
                 "cloud.openworkflow.sdk.impl.executors.openapi.jackson.JacksonUnifiedOpenAPIReaderFactory$JacksonUnifiedOpenAPIReaderHolder"));
     }
 
+    /**
+     * Generates <a href="https://www.graalvm.org/latest/reference-manual/native-image/metadata/#reflection-metadata">reflection
+     * metadata</a>
+     * for {@link Flowable} class.
+     */
     @BuildStep
     void registerLambdaCapturingTypes(CombinedIndexBuildItem indexedClasses,
             BuildProducer<GeneratedResourceBuildItem> generatedResources) {
         ObjectMapper mapper = new ObjectMapper();
-        ArrayNode node = mapper.createArrayNode();
-        indexedClasses.getIndex()
-                .getAllKnownImplementations(Flowable.class)
-                .forEach(ci -> node
-                        .add(mapper.createObjectNode().put("type", ci.name().toString()).put("lambdaCapturingType", true)));
+        ObjectNode root = mapper.createObjectNode();
+        ArrayNode reflectionArr = root.putArray("reflection");
 
-        if (!node.isEmpty()) {
+        for (ClassInfo ci : indexedClasses.getIndex()
+                .getAllKnownImplementations(Flowable.class)) {
+            var arrItem = mapper.createObjectNode();
+            var type = arrItem.putObject("type");
+            var lambda = type.putObject("lambda");
+            lambda.put("declaringClass", ci.name().toString());
+            var interfaces = lambda.putArray("interfaces");
+            interfaces.add("java.util.function.Supplier");
+            reflectionArr.add(arrItem);
+        }
+
+        if (!root.isEmpty()) {
             generatedResources.produce(new GeneratedResourceBuildItem(
                     "META-INF/native-image/io.quarkiverse.flow/quarkus-flow/reachability-metadata.json",
-                    mapper.writeValueAsBytes(node)));
+                    mapper.writeValueAsBytes(root)));
         }
     }
 
