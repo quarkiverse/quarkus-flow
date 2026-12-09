@@ -28,6 +28,8 @@ import io.quarkiverse.flow.Flowable;
 import io.quarkiverse.flow.dsl.executors.DataTypeConverter;
 import io.quarkiverse.flow.internal.FlowAgentInvocationListener;
 import io.quarkiverse.flow.internal.FlowContextPropagator;
+import io.quarkiverse.flow.internal.FlowHttpClientRequestFilter;
+import io.quarkiverse.flow.internal.FlowHttpRequestDecorator;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
@@ -62,6 +64,8 @@ final class FlowNativeProcessor {
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(CallableTaskProxyBuilder.class.getName()));
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(FlowContextPropagator.class.getName()));
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(FlowAgentInvocationListener.class.getName()));
+        sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(FlowHttpClientRequestFilter.class.getName()));
+        sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(FlowHttpRequestDecorator.class.getName()));
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(SchemaValidatorFactory.class.getName()));
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(WorkflowHttpTransportFactory.class.getName()));
     }

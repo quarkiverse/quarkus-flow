@@ -15,6 +15,7 @@ import static org.jboss.resteasy.reactive.client.api.QuarkusRestClientProperties
 import static org.jboss.resteasy.reactive.client.api.QuarkusRestClientProperties.USER_AGENT;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -35,6 +36,7 @@ import org.slf4j.LoggerFactory;
 import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.quarkiverse.flow.config.FlowHttpConfig;
 import io.quarkiverse.flow.config.HttpClientConfig;
+import io.quarkiverse.flow.internal.FlowHttpClientRequestFilter;
 import io.quarkus.arc.Arc;
 import io.quarkus.proxy.ProxyConfiguration;
 import io.quarkus.proxy.ProxyConfigurationRegistry;
@@ -48,6 +50,7 @@ import io.quarkus.proxy.ProxyConfigurationRegistry;
  * <li>Lazily create and cache the default client</li>
  * <li>Lazily create and cache named clients</li>
  * <li>Resolve the client to use for a given workflow/task based on routing config</li>
+ * <li>Register the {@link FlowHttpClientRequestFilter}s contributed by integrations on every client</li>
  * </ul>
  *
  * <p>
@@ -84,14 +87,23 @@ public class HttpClientProvider {
     private final Map<String, Client> namedClients = new ConcurrentHashMap<>();
     private final RoutingNameResolver routingNameResolver;
     /**
+     * Filters contributed through {@link FlowHttpClientRequestFilter}, registered on every client.
+     */
+    private final List<FlowHttpClientRequestFilter> requestFilters;
+    /**
      * Cached default client (using {@link FlowHttpConfig} as {@link HttpClientConfig}).
      */
     private volatile Client defaultClient;
 
     @Inject
     public HttpClientProvider(FlowHttpConfig config) {
+        this(config, FlowHttpClientRequestFilter.all());
+    }
+
+    HttpClientProvider(FlowHttpConfig config, List<FlowHttpClientRequestFilter> requestFilters) {
         this.config = config;
         this.routingNameResolver = new RoutingNameResolver(config);
+        this.requestFilters = List.copyOf(requestFilters);
     }
 
     /**
@@ -188,6 +200,8 @@ public class HttpClientProvider {
 
             httpCfg.trustAll().ifPresent(quarkus::trustAll);
             httpCfg.verifyHost().ifPresent(quarkus::verifyHost);
+
+            requestFilters.forEach(filter -> quarkus.clientRequestCustomizer(filter::customizeRequest));
         } else {
             // Fallback for non-Quarkus ClientBuilder implementations (tests, other environments)
             httpCfg.loggingScope()
@@ -196,7 +210,17 @@ public class HttpClientProvider {
                     .ifPresent(v -> builder.property(LOGGING_BODY_LIMIT, v));
         }
 
+        registerRequestFilters(builder, requestFilters);
+
         return builder.build();
+    }
+
+    /**
+     * Registers the {@link FlowHttpClientRequestFilter}s on the builder, whatever its implementation.
+     */
+    static ClientBuilder registerRequestFilters(ClientBuilder builder, List<FlowHttpClientRequestFilter> filters) {
+        filters.forEach(filter -> builder.register(filter, filter.priority()));
+        return builder;
     }
 
     private Client getOrCreateDefaultClient() {
