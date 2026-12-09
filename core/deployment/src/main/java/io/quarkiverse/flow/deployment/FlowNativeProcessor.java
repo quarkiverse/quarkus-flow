@@ -1,9 +1,15 @@
 package io.quarkiverse.flow.deployment;
 
+import java.util.Collection;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
 import org.jboss.jandex.ClassInfo;
+import org.jboss.resteasy.reactive.server.core.parameters.converters.CharacterParamConverter.Supplier;
 
 import cloud.openworkflow.sdk.http.URITemplateResolver;
-import cloud.openworkflow.sdk.impl.AuthorizationDescriptor;
 import cloud.openworkflow.sdk.impl.WorkflowModelFactory;
 import cloud.openworkflow.sdk.impl.additional.NamedWorkflowAdditionalObject;
 import cloud.openworkflow.sdk.impl.auth.JWTConverter;
@@ -14,12 +20,7 @@ import cloud.openworkflow.sdk.impl.executors.CallableTaskBuilder;
 import cloud.openworkflow.sdk.impl.executors.CallableTaskProxyBuilder;
 import cloud.openworkflow.sdk.impl.executors.RunnableTaskBuilder;
 import cloud.openworkflow.sdk.impl.executors.TaskExecutorFactory;
-import cloud.openworkflow.sdk.impl.expressions.DateTimeDescriptor;
-import cloud.openworkflow.sdk.impl.expressions.ExpressionDescriptor;
 import cloud.openworkflow.sdk.impl.expressions.ExpressionFactory;
-import cloud.openworkflow.sdk.impl.expressions.RuntimeDescriptor;
-import cloud.openworkflow.sdk.impl.expressions.TaskDescriptor;
-import cloud.openworkflow.sdk.impl.expressions.WorkflowDescriptor;
 import cloud.openworkflow.sdk.impl.http.WorkflowHttpTransportFactory;
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
 import cloud.openworkflow.sdk.impl.schema.SchemaValidatorFactory;
@@ -79,22 +80,17 @@ final class FlowNativeProcessor {
     @BuildStep
     void registerLambdaCapturingTypes(CombinedIndexBuildItem indexedClasses,
             BuildProducer<GeneratedResourceBuildItem> generatedResources) {
-        ObjectMapper mapper = new ObjectMapper();
-        ObjectNode root = mapper.createObjectNode();
-        ArrayNode reflectionArr = root.putArray("reflection");
-
-        for (ClassInfo ci : indexedClasses.getIndex()
-                .getAllKnownImplementations(Flowable.class)) {
-            var arrItem = mapper.createObjectNode();
-            var type = arrItem.putObject("type");
-            var lambda = type.putObject("lambda");
-            lambda.put("declaringClass", ci.name().toString());
-            var interfaces = lambda.putArray("interfaces");
-            interfaces.add("java.util.function.Supplier");
-            reflectionArr.add(arrItem);
-        }
-
-        if (!root.isEmpty()) {
+        Collection<ClassInfo> flowables = indexedClasses.getIndex().getAllKnownImplementations(Flowable.class);
+        if (!flowables.isEmpty()) {
+            ObjectMapper mapper = new ObjectMapper();
+            ObjectNode root = mapper.createObjectNode();
+            ArrayNode reflectionArr = root.putArray("reflection");
+            for (ClassInfo ci : flowables) {
+                reflectionArr.addObject().putObject("type").putObject("lambda").put("declaringClass", ci.name().toString())
+                        .putArray("interfaces")
+                        .add(Supplier.class.getName()).add(Function.class.getName()).add(BiFunction.class.getName())
+                        .add(Consumer.class.getName()).add(BiConsumer.class.getName());
+            }
             generatedResources.produce(new GeneratedResourceBuildItem(
                     "META-INF/native-image/io.quarkiverse.flow/quarkus-flow/reachability-metadata.json",
                     mapper.writeValueAsBytes(root)));
@@ -122,26 +118,6 @@ final class FlowNativeProcessor {
                 "org.hibernate.validator.internal.constraintvalidators.bv.size.SizeValidatorForMap",
                 "org.hibernate.validator.internal.constraintvalidators.bv.number.bound.decimal.DecimalMaxValidatorForInteger",
                 "org.hibernate.validator.internal.constraintvalidators.bv.number.bound.decimal.DecimalMinValidatorForInteger")
-                .constructors(true)
-                .methods(true)
-                .fields(true)
-                .build();
-    }
-
-    /**
-     * TODO: It is a "workaround" until we have a sdk-java release with the changes
-     * added on this <a href="https://github.com/open-workflow-specification/sdk-java/pull/1781">pull request</a>.
-     */
-    @BuildStep
-    ReflectiveClassBuildItem registerJQScopeDescriptorsForReflection() {
-        return ReflectiveClassBuildItem.builder(
-                RuntimeDescriptor.class,
-                WorkflowDescriptor.class,
-                TaskDescriptor.class,
-                DateTimeDescriptor.class,
-                DateTimeDescriptor.Epoch.class,
-                ExpressionDescriptor.class,
-                AuthorizationDescriptor.class)
                 .constructors(true)
                 .methods(true)
                 .fields(true)
