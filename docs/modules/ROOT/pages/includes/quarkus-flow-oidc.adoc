@@ -93,6 +93,94 @@ endif::add-copy-button-to-env-var[]
 |boolean
 |
 
+a| [[quarkus-flow-oidc_quarkus-flow-oidc-client-client-subject-token-input-key]] [.property-path]##link:#quarkus-flow-oidc_quarkus-flow-oidc-client-client-subject-token-input-key[`+++quarkus.flow.oidc.client."client".subject-token.input-key+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.flow.oidc.client."client".subject-token.input-key+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The workflow input field holding the subject token.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_FLOW_OIDC_CLIENT__CLIENT__SUBJECT_TOKEN_INPUT_KEY+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_FLOW_OIDC_CLIENT__CLIENT__SUBJECT_TOKEN_INPUT_KEY+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-flow-oidc_quarkus-flow-oidc-client-client-subject-token-security-identity-enabled]] [.property-path]##link:#quarkus-flow-oidc_quarkus-flow-oidc-client-client-subject-token-security-identity-enabled[`+++quarkus.flow.oidc.client."client".subject-token.security-identity.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.flow.oidc.client."client".subject-token.security-identity.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether to use the caller's token captured when the instance started.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_FLOW_OIDC_CLIENT__CLIENT__SUBJECT_TOKEN_SECURITY_IDENTITY_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_FLOW_OIDC_CLIENT__CLIENT__SUBJECT_TOKEN_SECURITY_IDENTITY_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
+a| [[quarkus-flow-oidc_quarkus-flow-oidc-client-client-subject-token-security-identity-attribute]] [.property-path]##link:#quarkus-flow-oidc_quarkus-flow-oidc-client-client-subject-token-security-identity-attribute[`+++quarkus.flow.oidc.client."client".subject-token.security-identity.attribute+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.flow.oidc.client."client".subject-token.security-identity.attribute+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The identity attribute holding the raw token. An entry can't go back to the `TokenCredential` once a less specific key, or `quarkus.flow.oidc.subject-token.security-identity.attribute`, names an attribute.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_FLOW_OIDC_CLIENT__CLIENT__SUBJECT_TOKEN_SECURITY_IDENTITY_ATTRIBUTE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_FLOW_OIDC_CLIENT__CLIENT__SUBJECT_TOKEN_SECURITY_IDENTITY_ATTRIBUTE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-flow-oidc_quarkus-flow-oidc-client-client-token-exchange-refresh-token-enabled]] [.property-path]##link:#quarkus-flow-oidc_quarkus-flow-oidc-client-client-token-exchange-refresh-token-enabled[`+++quarkus.flow.oidc.client."client".token-exchange.refresh-token.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.flow.oidc.client."client".token-exchange.refresh-token.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether to ask for a refresh token in the exchange (`requested_token_type` set to `urn:ietf:params:oauth:token-type:refresh_token`) and renew the exchanged token with it once it expires, instead of exchanging the subject token again. Needs the token cache.
+
+The authorization server must allow it, or the exchange fails: in Keycloak, set the requesting client's `standard.token.exchange.enableRefreshRequestedTokenType` to `SAME_SESSION`. The refresh token then lives as long as the caller's session.
+
+Unset entries don't override a less specific key. When no key sets it, it is off.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_FLOW_OIDC_CLIENT__CLIENT__TOKEN_EXCHANGE_REFRESH_TOKEN_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_FLOW_OIDC_CLIENT__CLIENT__TOKEN_EXCHANGE_REFRESH_TOKEN_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
 a| [[quarkus-flow-oidc_quarkus-flow-oidc-client-client-name]] [.property-path]##link:#quarkus-flow-oidc_quarkus-flow-oidc-client-client-name[`+++quarkus.flow.oidc.client."client".name+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.flow.oidc.client."client".name+++[]
@@ -196,7 +284,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Whether to capture the caller's token when a workflow instance starts. The instance must be started inside the request; an instance started from another thread sees no identity.
+Whether to use the caller's token, captured when a workflow instance starts. The token is captured when this or any `client.<key>.subject-token.security-identity.enabled` is `true`. The instance must be started inside the request; an instance started from another thread sees no identity.
 
 
 ifdef::add-copy-button-to-env-var[]
