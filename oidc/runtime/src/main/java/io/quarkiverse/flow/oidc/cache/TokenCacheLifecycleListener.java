@@ -1,6 +1,7 @@
 package io.quarkiverse.flow.oidc.cache;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCancelledEvent;
@@ -22,6 +23,10 @@ public class TokenCacheLifecycleListener implements WorkflowExecutionListener {
     private final FlowOidcMetrics metrics;
 
     @Inject
+    public TokenCacheLifecycleListener(TokenCacheRepository tokenCache, Instance<FlowOidcMetrics> metrics) {
+        this(tokenCache, FlowOidcMetrics.select(metrics));
+    }
+
     public TokenCacheLifecycleListener(TokenCacheRepository tokenCache, FlowOidcMetrics metrics) {
         this.tokenCache = tokenCache;
         this.metrics = metrics;

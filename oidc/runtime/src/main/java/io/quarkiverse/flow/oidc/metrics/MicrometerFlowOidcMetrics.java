@@ -8,12 +8,16 @@ import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.quarkiverse.flow.config.FlowMetricsConfig;
 import io.quarkiverse.flow.oidc.cache.TokenCacheRepository;
+import io.quarkus.arc.lookup.LookupUnlessProperty;
 
 /**
  * Records the Flow OIDC token metrics with Micrometer, under the same prefix as the other Quarkus Flow metrics
- * ({@code quarkus.flow.metrics.prefix}, default {@code quarkus.flow}). Registered only when Micrometer is present.
+ * ({@code quarkus.flow.metrics.prefix}, default {@code quarkus.flow}). Registered only when Micrometer is present, and
+ * hidden from lookups when {@code quarkus.flow.metrics.enabled=false}, like the core metrics listener: obtain it with
+ * {@link FlowOidcMetrics#select}.
  */
 @ApplicationScoped
+@LookupUnlessProperty(name = "quarkus.flow.metrics.enabled", stringValue = "false", lookupIfMissing = true)
 public class MicrometerFlowOidcMetrics implements FlowOidcMetrics {
 
     static final String TOKEN_REQUESTS = "oidc.token.requests.total";

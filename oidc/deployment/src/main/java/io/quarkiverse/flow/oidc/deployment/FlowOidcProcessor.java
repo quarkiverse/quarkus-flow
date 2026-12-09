@@ -14,7 +14,6 @@ import io.quarkiverse.flow.oidc.cache.CaffeineTokenCacheRepository;
 import io.quarkiverse.flow.oidc.cache.TokenCacheLifecycleListener;
 import io.quarkiverse.flow.oidc.cache.TokenCacheMonitor;
 import io.quarkiverse.flow.oidc.metrics.MicrometerFlowOidcMetrics;
-import io.quarkiverse.flow.oidc.metrics.NoopFlowOidcMetrics;
 import io.quarkiverse.flow.oidc.registry.OidcClientRegistry;
 import io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar;
 import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
@@ -68,7 +67,6 @@ public class FlowOidcProcessor {
                 .addBeanClass(TokenCacheMonitor.class)
                 .addBeanClass(SubjectTokenResolver.class)
                 .addBeanClass(SubjectTokenCaptureListener.class)
-                .addBeanClass(NoopFlowOidcMetrics.class)
                 .setUnremovable()
                 .build());
     }

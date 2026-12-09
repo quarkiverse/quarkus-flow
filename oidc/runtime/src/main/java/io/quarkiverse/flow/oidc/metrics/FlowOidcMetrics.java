@@ -1,9 +1,23 @@
 package io.quarkiverse.flow.oidc.metrics;
 
+import jakarta.enterprise.inject.Instance;
+
 /**
  * Token metrics recorded by the Flow OIDC integration. Every method does nothing by default.
  */
 public interface FlowOidcMetrics {
+
+    /**
+     * The metrics bean to record with, or {@link NoopFlowOidcMetrics} when none can be looked up: Micrometer is absent,
+     * or {@code quarkus.flow.metrics.enabled=false} hides {@link MicrometerFlowOidcMetrics}. Look the bean up through
+     * {@link Instance}, as that condition doesn't apply to a plain injection point.
+     *
+     * @param candidates the metrics beans
+     * @return the metrics to record with
+     */
+    static FlowOidcMetrics select(Instance<FlowOidcMetrics> candidates) {
+        return candidates.isResolvable() ? candidates.get() : NoopFlowOidcMetrics.INSTANCE;
+    }
 
     /**
      * A token was requested from an OIDC client.

@@ -339,7 +339,15 @@ New keys under `quarkus.flow.oidc`, final names to be settled in the PR:
 
 ### 6. Metrics
 
-Basic metrics are in Phase 1. They follow `MicrometerExecutionListener` in core: `MicrometerFlowOidcMetrics` is registered by `FlowOidcProcessor` only when the Micrometer metrics capability is present, otherwise the `NoopFlowOidcMetrics` default bean (the `FlowOidcMetrics` interface methods are no-op defaults) is used. Names use the same prefix (`FlowMetricsConfig.prefix()`, default `quarkus.flow`) and the `.total` suffix core uses for counters.
+Basic metrics are in Phase 1. They follow `MicrometerExecutionListener` in core: `MicrometerFlowOidcMetrics` is registered by `FlowOidcProcessor` only when the Micrometer metrics capability is present. Names use the same prefix (`FlowMetricsConfig.prefix()`, default `quarkus.flow`) and the `.total` suffix core uses for counters.
+
+`quarkus.flow.metrics.enabled=false` turns them off, as it does the core metrics. Review found they were still published: nothing read the flag. Like the core listener, `MicrometerFlowOidcMetrics` carries `@LookupUnlessProperty(name = "quarkus.flow.metrics.enabled", stringValue = "false", lookupIfMissing = true)`. That condition only applies to lookups through `Instance`, so the beans that record (`FlowOidcAuthCustomizer`, `TokenCacheMonitor`, `TokenCacheLifecycleListener`) inject `Instance<FlowOidcMetrics>` and call `FlowOidcMetrics.select`, which falls back to `NoopFlowOidcMetrics.INSTANCE` (the interface methods are no-op defaults). `NoopFlowOidcMetrics` is no longer a `@DefaultBean`: ArC drops a default bean at build time when the Micrometer bean exists, so with metrics disabled the lookup finds nothing (verified 2026-12-09 with a `QuarkusExtensionTest`: with the flag off, `Instance<FlowOidcMetrics>` was not resolvable). A hidden bean is never created, so its gauge is never registered.
+
+| Option | Pros | Cons |
+|---|---|---|
+| **`@LookupUnlessProperty` and `Instance` lookups, as in core (chosen)** | Same mechanism as the core metrics listener; a disabled bean is never created | Three injection points change to `Instance`; needs an explicit fallback, since the default bean is dropped |
+| Check `enabled()` inside `MicrometerFlowOidcMetrics` (as `FaultToleranceProvider` does) | Local change, easy to test | The bean is still created and checks the flag on every call |
+| A producer method choosing the no-op or Micrometer metrics | One decision point | Changes how the beans are wired (default bean, processor registration) |
 
 | Meter | Type | Tags | Recorded by |
 |---|---|---|---|

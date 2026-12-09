@@ -1,13 +1,10 @@
 package io.quarkiverse.flow.oidc.metrics;
 
-import jakarta.enterprise.context.ApplicationScoped;
-
-import io.quarkus.arc.DefaultBean;
-
 /**
- * Records nothing (the interface defaults). Used when Micrometer isn't present.
+ * Records nothing (the interface defaults). Used when Micrometer isn't present or Flow metrics are disabled (see
+ * {@link FlowOidcMetrics#select}).
  */
-@ApplicationScoped
-@DefaultBean
 public class NoopFlowOidcMetrics implements FlowOidcMetrics {
+
+    public static final NoopFlowOidcMetrics INSTANCE = new NoopFlowOidcMetrics();
 }

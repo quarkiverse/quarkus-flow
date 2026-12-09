@@ -1,6 +1,7 @@
 package io.quarkiverse.flow.oidc;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 
 import org.slf4j.Logger;
@@ -44,7 +45,7 @@ public class FlowOidcAuthCustomizer implements WorkflowApplicationBuilderCustomi
     TokenCacheRepository tokenCache;
 
     @Inject
-    FlowOidcMetrics metrics;
+    Instance<FlowOidcMetrics> metrics;
 
     @Override
     public void customize(WorkflowApplication.Builder builder) {
@@ -53,7 +54,8 @@ public class FlowOidcAuthCustomizer implements WorkflowApplicationBuilderCustomi
             return;
         }
         OidcAuthProviderFactory factory = new OidcAuthProviderFactory(clientRegistry, workflowRegistrar,
-                configResolver, subjectTokenResolver, tokenCache, flowOidcConfig.tokenCache().enabled(), metrics);
+                configResolver, subjectTokenResolver, tokenCache, flowOidcConfig.tokenCache().enabled(),
+                FlowOidcMetrics.select(metrics));
         LOG.info("Flow OIDC: Registering OidcAuthProviderFactory: {}", factory);
         builder.withAuthProviderFactory(factory);
         LOG.info("Flow OIDC: OAuth2/OIDC token negotiation delegated to quarkus-oidc-client.");

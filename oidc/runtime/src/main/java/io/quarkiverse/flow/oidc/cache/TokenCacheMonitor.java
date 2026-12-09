@@ -4,6 +4,7 @@ import java.time.Duration;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 
 import org.slf4j.Logger;
@@ -36,6 +37,11 @@ public class TokenCacheMonitor {
     private volatile Long timerId;
 
     @Inject
+    public TokenCacheMonitor(FlowOidcConfig config, TokenCacheRepository tokenCache, Instance<FlowOidcMetrics> metrics,
+            Vertx vertx) {
+        this(config, tokenCache, FlowOidcMetrics.select(metrics), vertx);
+    }
+
     public TokenCacheMonitor(FlowOidcConfig config, TokenCacheRepository tokenCache, FlowOidcMetrics metrics,
             Vertx vertx) {
         this.config = config;

@@ -791,7 +791,8 @@ The cache needs the Caffeine backend: with `quarkus.cache.enabled=false`, or ano
 
 To store tokens elsewhere, provide a CDI bean implementing `io.quarkiverse.flow.oidc.cache.TokenCacheRepository`; it replaces the default.
 
-With `quarkus-micrometer` in the application, these metrics are recorded under the Quarkus Flow metrics prefix (`quarkus.flow.metrics.prefix`, default `quarkus.flow`):
+With `quarkus-micrometer` in the application, these metrics are recorded under the Quarkus Flow metrics prefix (`quarkus.flow.metrics.prefix`, default `quarkus.flow`).
+`quarkus.flow.metrics.enabled=false` turns them off with the other Quarkus Flow metrics (restart required, no rebuild):
 
 [cols="2,1,2"]
 |===
