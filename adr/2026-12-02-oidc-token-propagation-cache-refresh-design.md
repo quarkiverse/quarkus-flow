@@ -52,6 +52,26 @@ content(workflow, task, model, uri):
 
 Propagation wins over exchange when both are configured, as the issue requires. The policy's own endpoint, client and grant are then ignored for that task.
 
+#### 1.2 No client at startup for a propagated policy
+
+Review pointed out that clients are also created before any call. Two paths do it: the clients generated at build time as `quarkus.oidc-client.<policy>.*` (YAML/JSON workflows), and `OidcClientWorkflowRegistrar.registerStaticOidcClientsFor`, which runs while the workflow definition is built at startup and creates the clients not generated at build time (Java DSL workflows). A workflow that only propagates uses neither client, but creating them can still fail.
+
+Checked against `quarkus-oidc-client` 4.0.1 (`OidcClientRecorder.createOidcClientUni`) and with a unit test:
+
+- A failed or slow discovery becomes a `DeferredOidcClient` with a warning, retried on first use. An invalid URL becomes a `DisabledOidcClient`. Only a `ConfigurationException` fails, and the generated keys (id, URL, client id, secret, grant, scopes) can't cause one. So the build-time clients delay startup by at most the connection timeout per unreachable issuer, but don't fail it.
+- The registrar wraps every error in an `IllegalStateException` that fails startup. `OidcClientConfigFactory` throws for `PRIVATE_KEY_JWT` and for an invalid authority before any request.
+
+Decision: the registrar doesn't create a client when `resolveTokenPropagation(workflowId, taskName, policyName)` is `true`. A client that already exists (generated or configured by the user) is still mapped to the policy's endpoint, so tasks that don't propagate keep using it and the user's `quarkus.oidc-client.<policy>.*` settings. The registrar doesn't see task-level keys for a named policy. That is safe: a task that turns propagation off finds no client and creates it on its first call (`registerDynamicOidcClientFor`), the same path used for policies with expressions; a task that turns it on just leaves an unused client, as before.
+
+The build-time clients stay: `token-propagation.enabled` is runtime configuration, so the build can't know it. The docs show `quarkus.oidc-client.<policy>.client-enabled=false` for a client that no call uses.
+
+| Option | Pros | Cons |
+|---|---|---|
+| **Skip creation in the registrar for propagated policies (chosen)** | Small change; removes the startup failures that exist; tasks that don't propagate still work | A task that doesn't propagate, under a policy that does by default, sees a client configuration error on its first call instead of at startup |
+| Make any eager registration failure non-fatal | Covers every case | Loses fail-fast for misconfigured workflows that don't propagate |
+| Stop generating clients at build time and create them all in the registrar | One path, propagation applies to all | Breaks users who override `quarkus.oidc-client.<policy>.*`; out of scope |
+| Docs only | No risk | The Java DSL startup failure stays |
+
 #### 1.1 Missing subject token: fail the task
 
 Spike result (2026-12-02, SDK 7.35.4.Final, `EmptyAuthContentSpikeTest`): `AbstractRequestExecutor.addAuthHeader` always sets the header with `String.format("%s %s", scheme, content)`.

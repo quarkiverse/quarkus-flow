@@ -85,6 +85,14 @@ public class OidcClientWorkflowRegistrar {
             return;
         }
 
+        // A policy whose tokens are propagated never asks for one, so creating its client would only let settings it
+        // doesn't use (an unreachable issuer, an unsupported client authentication) fail startup. Tasks that override
+        // propagation off still get a client, created on their first call.
+        if (configResolver.resolveTokenPropagation(workflowId, taskName, authPolicyName)) {
+            LOGGER.debug("Skipping OIDC client '{}': its tokens are propagated", clientName);
+            return;
+        }
+
         // Resolve timeouts with cascade logic
         final Duration connectionTimeout = overrideName.isPresent()
                 ? configResolver.namedConnectionTimeout(clientName)

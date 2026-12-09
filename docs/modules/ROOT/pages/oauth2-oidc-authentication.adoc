@@ -442,6 +442,19 @@ Propagation takes precedence over token exchange.
 The token comes from the sources listed in <<subject-token>>.
 Without a subject token, the call fails and is not sent (see <<missing-subject-token>>).
 
+A Java DSL workflow doesn't create an OIDC client at startup for a policy whose calls propagate,
+so the policy's issuer and client settings can't make startup fail.
+A task that turns propagation off for that policy gets its client on its first call.
+
+A YAML or JSON workflow still gets a client generated at build time, because propagation is configured at runtime.
+When the authorization server is unreachable at startup, `quarkus-oidc-client` logs a warning and tries again on first use; startup doesn't fail.
+If no call uses that client, you can turn it off:
+
+[source,properties]
+----
+quarkus.oidc-client.billing.client-enabled=false
+----
+
 [[subject-token]]
 == 12. Where the subject token comes from
 
@@ -648,7 +661,7 @@ Quarkus Flow maintains a registry of OIDC clients with **dual lookup** capabilit
 **Registration timing:**
 
 * **Build-time** (YAML/JSON workflows in classpath, no expressions): Client configuration generated at build time as `quarkus.oidc-client.*` properties, clients created by `quarkus-oidc-client` extension at startup
-* **Startup** (Java DSL workflows, no expressions): Clients registered at application startup by Quarkus Flow
+* **Startup** (Java DSL workflows, no expressions): Clients registered at application startup by Quarkus Flow, except for policies whose calls propagate the caller's token (see <<token-propagation>>)
 * **Runtime** (any workflow with expressions like `${ $secret.xxx }`): Clients registered lazily on first use after expression resolution
 
 **Cache key (EndpointKey):** The endpoint-based lookup uses a composite key covering all OAuth2/OIDC configuration fields:

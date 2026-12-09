@@ -63,6 +63,7 @@ class OidcClientAuthProviderTest {
     private CaffeineTokenCacheRepository tokenCache;
     private OidcClient client;
     private OidcClientRegistry registry;
+    private OidcClientWorkflowRegistrar workflowRegistrar;
     private FlowOidcMetrics metrics;
     private TaskContext task;
 
@@ -89,6 +90,7 @@ class OidcClientAuthProviderTest {
         when(client.getTokens(anyMap())).thenReturn(io.smallrye.mutiny.Uni.createFrom().item(tokens));
         registry = mock(OidcClientRegistry.class);
         when(registry.get("named")).thenReturn(client);
+        workflowRegistrar = mock(OidcClientWorkflowRegistrar.class);
 
         task = mock(TaskContext.class, RETURNS_DEEP_STUBS);
         when(task.taskName()).thenReturn("callIt");
@@ -285,6 +287,23 @@ class OidcClientAuthProviderTest {
                 .content(workflow("i2"), task, DOWNSTREAM, "GET").join();
 
         verify(client, times(1)).getTokens();
+    }
+
+    @Test
+    @DisplayName("task_that_does_not_propagate_creates_the_client_skipped_at_startup")
+    void task_that_does_not_propagate_creates_the_client_skipped_at_startup() {
+        // A policy propagated by default has no client from startup; a task overriding propagation off creates it
+        when(configResolver.resolveOidcClientName(any(), any(), any())).thenReturn(Optional.empty());
+        when(configResolver.resolveTokenPropagation(any(), any(), any())).thenReturn(false);
+        when(configResolver.resolveCreationTimeout(any(), any(), any())).thenReturn(Duration.ofSeconds(5));
+        EndpointKey endpointKey = runtimeEndpoint("secret-a", CLIENT_SECRET_POST);
+        when(workflowRegistrar.registerDynamicOidcClientFor(eq(endpointKey), any(), any()))
+                .thenReturn(io.smallrye.mutiny.Uni.createFrom().item(client));
+
+        String content = provider(endpointKey, Map.of()).content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+
+        assertThat(content).isEqualTo("negotiated");
+        verify(workflowRegistrar).registerDynamicOidcClientFor(eq(endpointKey), any(), any());
     }
 
     @Test
@@ -497,7 +516,7 @@ class OidcClientAuthProviderTest {
             boolean cacheEnabled) {
         WorkflowValueResolver<EndpointKey> endpointKeyResolver = (w, t, m) -> endpointKey;
         WorkflowValueResolver<Map<String, String>> paramsResolver = (w, t, m) -> params;
-        return new OidcClientAuthProvider(policyName, registry, configResolver, mock(OidcClientWorkflowRegistrar.class),
+        return new OidcClientAuthProvider(policyName, registry, configResolver, workflowRegistrar,
                 subjectTokenResolver, tokenCache, cacheEnabled, metrics, endpointKeyResolver, paramsResolver);
     }
 

@@ -1,6 +1,7 @@
 package io.quarkiverse.flow.oidc.registry;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -305,6 +306,59 @@ class OidcWorkflowRegistrarTest {
         assertThat(nameCaptor.getAllValues().stream()
                 .filter(n -> n.startsWith("acme:orders:1.0.0.task."))
                 .count()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Policy with unsupported client authentication fails registration when tokens are not propagated")
+    void unsupported_client_authentication_fails_registration_without_propagation() {
+        Workflow workflow = privateKeyJwtWorkflow();
+
+        assertThatThrownBy(() -> listener.registerStaticOidcClientsFor(workflow))
+                .isInstanceOf(IllegalStateException.class)
+                .rootCause().hasMessageContaining("PRIVATE_KEY_JWT client authentication is not supported");
+    }
+
+    @Test
+    @DisplayName("Policy whose tokens are propagated is not turned into a client, so its unused settings can't fail startup")
+    void propagated_policy_skips_client_creation() {
+        Workflow workflow = privateKeyJwtWorkflow();
+        WorkflowDefinitionId workflowId = WorkflowDefinitionId.of(workflow);
+        when(configResolver.resolveOidcClientName(eq(workflowId), eq(null), eq("keycloak")))
+                .thenReturn(Optional.empty());
+        when(configResolver.resolveTokenPropagation(eq(workflowId), eq(null), eq("keycloak"))).thenReturn(true);
+
+        listener.registerStaticOidcClientsFor(workflow);
+
+        verify(oidcClients, never()).newClient(any());
+        verify(registry, never()).register(any(String.class), any(), any());
+    }
+
+    @Test
+    @DisplayName("Policy whose tokens are propagated still maps its existing client, for tasks that don't propagate")
+    void propagated_policy_still_registers_existing_client() {
+        Workflow workflow = privateKeyJwtWorkflow();
+        WorkflowDefinitionId workflowId = WorkflowDefinitionId.of(workflow);
+        when(configResolver.resolveOidcClientName(eq(workflowId), eq(null), eq("keycloak")))
+                .thenReturn(Optional.empty());
+        when(configResolver.resolveTokenPropagation(eq(workflowId), eq(null), eq("keycloak"))).thenReturn(true);
+        OidcClient existingClient = mock(OidcClient.class);
+        when(registry.get("keycloak")).thenReturn(existingClient);
+
+        listener.registerStaticOidcClientsFor(workflow);
+
+        verify(oidcClients, never()).newClient(any());
+        verify(registry).register(eq("keycloak"), eq(existingClient), any(EndpointKey.class));
+    }
+
+    private static Workflow privateKeyJwtWorkflow() {
+        return FlowWorkflowBuilder.workflow("orders", "acme", "1.0.0")
+                .use(use -> use.authentications(auth -> auth.authentication("keycloak", a -> a.oauth2(
+                        oauth2 -> oauth2.authority("https://auth.example.com")
+                                .grant(OAuth2AuthenticationData.OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS)
+                                .client(c -> c.id("client").secret("secret")
+                                        .authentication(
+                                                OAuth2AuthenticationDataClient.ClientAuthentication.PRIVATE_KEY_JWT))))))
+                .build();
     }
 
     @Test
