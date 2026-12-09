@@ -74,8 +74,8 @@ class OidcClientAuthProviderTest {
         when(configResolver.resolveConnectionTimeout(any(), any(), any())).thenReturn(Duration.ofSeconds(5));
 
         subjectTokenResolver = mock(SubjectTokenResolver.class);
-        when(subjectTokenResolver.resolve(any(), any())).thenReturn(Optional.empty());
-        when(subjectTokenResolver.explainMissing(any(), any())).thenReturn(EXPLANATION);
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.empty());
+        when(subjectTokenResolver.explainMissing(any(), any(), any(), any())).thenReturn(EXPLANATION);
 
         FlowOidcConfig config = mock(FlowOidcConfig.class, RETURNS_DEEP_STUBS);
         when(config.tokenCache().refreshWindow()).thenReturn(Duration.ofSeconds(30));
@@ -99,7 +99,7 @@ class OidcClientAuthProviderTest {
     @DisplayName("propagation_forwards_the_subject_token_without_negotiating")
     void propagation_forwards_the_subject_token_without_negotiating() {
         when(configResolver.resolveTokenPropagation(any(), any(), any())).thenReturn(true);
-        when(subjectTokenResolver.resolve(any(), any())).thenReturn(Optional.of("user-token"));
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.of("user-token"));
 
         String content = provider(EXCHANGE, Map.of(), true).content(workflow("i1"), task, DOWNSTREAM, "GET").join();
 
@@ -146,7 +146,7 @@ class OidcClientAuthProviderTest {
     void missing_subject_token_explanation_gets_the_subject_declared_on_the_policy() {
         failure(provider(EXCHANGE, Map.of(OidcClientAuthProvider.SUBJECT_TOKEN, " "), true));
 
-        verify(subjectTokenResolver).explainMissing(any(), eq(" "));
+        verify(subjectTokenResolver).explainMissing(any(), any(), any(), eq(" "));
     }
 
     @Test
@@ -160,7 +160,7 @@ class OidcClientAuthProviderTest {
     @Test
     @DisplayName("exchange_sends_the_subject_and_reuses_the_token_for_the_same_subject")
     void exchange_sends_the_subject_and_reuses_the_token_for_the_same_subject() {
-        when(subjectTokenResolver.resolve(any(), any())).thenReturn(Optional.of("user-token"));
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.of("user-token"));
         OidcClientAuthProvider provider = provider(EXCHANGE, Map.of(), true);
 
         assertThat(provider.content(workflow("i1"), task, DOWNSTREAM, "GET").join()).isEqualTo("negotiated");
@@ -182,9 +182,9 @@ class OidcClientAuthProviderTest {
     void exchange_requests_one_token_per_subject() {
         OidcClientAuthProvider provider = provider(EXCHANGE, Map.of(), true);
 
-        when(subjectTokenResolver.resolve(any(), any())).thenReturn(Optional.of("alice-token"));
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.of("alice-token"));
         provider.content(workflow("i1"), task, DOWNSTREAM, "GET").join();
-        when(subjectTokenResolver.resolve(any(), any())).thenReturn(Optional.of("bob-token"));
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.of("bob-token"));
         provider.content(workflow("i2"), task, DOWNSTREAM, "GET").join();
 
         verify(client, times(2)).getTokens(anyMap());
@@ -195,7 +195,7 @@ class OidcClientAuthProviderTest {
     void exchange_keeps_the_subject_token_type_declared_on_the_policy() {
         Map<String, String> declared = Map.of(OidcClientAuthProvider.SUBJECT_TOKEN, "declared-token",
                 OidcClientAuthProvider.SUBJECT_TOKEN_TYPE, "urn:ietf:params:oauth:token-type:jwt");
-        when(subjectTokenResolver.resolve(any(), any())).thenReturn(Optional.of("declared-token"));
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.of("declared-token"));
 
         provider(EXCHANGE, declared, true).content(workflow("i1"), task, DOWNSTREAM, "GET").join();
 
@@ -206,7 +206,7 @@ class OidcClientAuthProviderTest {
     @Test
     @DisplayName("exchange_requests_new_token_when_actor_or_token_type_differs")
     void exchange_requests_new_token_when_actor_or_token_type_differs() {
-        when(subjectTokenResolver.resolve(any(), any())).thenReturn(Optional.of("user-token"));
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.of("user-token"));
 
         Map<String, String> paramsA = Map.of(
                 OidcClientAuthProvider.ACTOR_TOKEN, "actor-1",
@@ -232,7 +232,7 @@ class OidcClientAuthProviderTest {
     @Test
     @DisplayName("exchange_reuses_token_when_actor_and_token_types_match")
     void exchange_reuses_token_when_actor_and_token_types_match() {
-        when(subjectTokenResolver.resolve(any(), any())).thenReturn(Optional.of("user-token"));
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.of("user-token"));
 
         Map<String, String> params = Map.of(
                 OidcClientAuthProvider.ACTOR_TOKEN, "actor-1",

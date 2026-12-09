@@ -1,6 +1,10 @@
 package io.quarkiverse.flow.oidc.subject;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -36,8 +40,11 @@ import io.quarkus.security.identity.SecurityIdentity;
  * single listener that handles the status change asynchronously, at any priority, moves {@code onWorkflowStarted} off the
  * caller's thread for everyone (see ADR 2026-12-02 §2.1).
  * <p>
- * The token is stored as a {@link CapturedSubjectToken} in the instance metadata. It is only read, never authenticated:
- * when there is no request, no identity or no token, an {@link UncapturedSubjectToken} records why instead.
+ * The tokens are stored as a {@link CapturedSubjectToken} in the instance metadata. The task that uses them is not known
+ * yet, so every source any configuration names is read: the {@code TokenCredential} (unless an attribute is configured
+ * globally, which no key can undo) and each attribute set by {@code subject-token.security-identity.attribute}, globally
+ * or under any {@code client.<key>}. They are only read, never authenticated: when there is no request or no identity,
+ * an {@link UncapturedSubjectToken} records why instead.
  */
 @ApplicationScoped
 public class SubjectTokenCaptureListener implements WorkflowExecutionCompletableListener {
@@ -46,6 +53,7 @@ public class SubjectTokenCaptureListener implements WorkflowExecutionCompletable
 
     private final FlowOidcConfig config;
     private final Instance<CurrentIdentityAssociation> identityAssociation;
+    private volatile Sources sources;
 
     @Inject
     public SubjectTokenCaptureListener(FlowOidcConfig config, Instance<CurrentIdentityAssociation> identityAssociation) {
@@ -63,7 +71,7 @@ public class SubjectTokenCaptureListener implements WorkflowExecutionCompletable
         // Only the first start: a resume (SUSPENDED -> RUNNING) by another caller must not replace the token
         // Capture turned off or no security extension: nothing to record, SubjectTokenResolver explains both
         if (ev.previousStatus() != WorkflowStatus.PENDING || ev.status() != WorkflowStatus.RUNNING
-                || !config.enabled() || !config.subjectToken().securityIdentity().enabled()
+                || !config.enabled() || !sources().enabled()
                 || !identityAssociation.isResolvable()
                 || !(ev.workflowContext().instanceData() instanceof WorkflowMutableInstance instance)) {
             return CompletableFuture.completedFuture(null);
@@ -104,25 +112,65 @@ public class SubjectTokenCaptureListener implements WorkflowExecutionCompletable
     }
 
     /**
-     * The caller's token, or why the identity has none.
+     * The caller's tokens from every configured source, or why the identity has none.
      */
     private Object capture(SecurityIdentity identity) {
         if (identity == null || identity.isAnonymous()) {
             return new UncapturedSubjectToken("anonymous");
         }
-        Optional<String> attribute = config.subjectToken().securityIdentity().attribute();
-        Object token = attribute.isPresent()
-                ? identity.getAttribute(attribute.get())
-                : Optional.ofNullable(identity.getCredential(TokenCredential.class))
+        Sources configured = sources();
+        String credentialToken = configured.tokenCredential()
+                ? text(Optional.ofNullable(identity.getCredential(TokenCredential.class))
                         .map(TokenCredential::getToken)
-                        .orElse(null);
-        if (token instanceof String value && !value.isBlank()) {
-            return new CapturedSubjectToken(value);
+                        .orElse(null))
+                : null;
+        Map<String, String> attributeTokens = new HashMap<>();
+        for (String attribute : configured.attributes()) {
+            String token = text(identity.getAttribute(attribute));
+            if (token != null) {
+                attributeTokens.put(attribute, token);
+            }
         }
-        return new UncapturedSubjectToken(attribute
-                .map(name -> "no text attribute '" + name
-                        + "' (quarkus.flow.oidc.subject-token.security-identity.attribute)")
-                .orElse("no token credential"));
+        return new CapturedSubjectToken(credentialToken, attributeTokens);
+    }
+
+    private static String text(Object value) {
+        return value instanceof String token && !token.isBlank() ? token : null;
+    }
+
+    /**
+     * Read once: the configuration doesn't change at runtime.
+     */
+    private Sources sources() {
+        Sources current = sources;
+        if (current == null) {
+            current = Sources.of(config);
+            sources = current;
+        }
+        return current;
+    }
+
+    /**
+     * What to capture, from the global configuration and every {@code client.<key>} entry.
+     *
+     * @param enabled whether any configuration may use the caller's token
+     * @param tokenCredential whether the {@code TokenCredential} is read: only when no attribute is configured globally
+     * @param attributes the identity attributes to read
+     */
+    record Sources(boolean enabled, boolean tokenCredential, Set<String> attributes) {
+
+        static Sources of(FlowOidcConfig config) {
+            FlowOidcConfig.SecurityIdentityConfig global = config.subjectToken().securityIdentity();
+            boolean enabled = global.enabled();
+            Set<String> attributes = new TreeSet<>();
+            global.attribute().ifPresent(attributes::add);
+            for (FlowOidcConfig.ClientOverrideConfig override : config.client().values()) {
+                FlowOidcConfig.SecurityIdentityOverrideConfig identity = override.subjectToken().securityIdentity();
+                enabled |= identity.enabled().orElse(false);
+                identity.attribute().ifPresent(attributes::add);
+            }
+            return new Sources(enabled, global.attribute().isEmpty(), Set.copyOf(attributes));
+        }
     }
 
     /**

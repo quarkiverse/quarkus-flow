@@ -82,8 +82,10 @@ The core HTTP resilience retries this error and counts it towards opening the ci
 `SubjectTokenResolver` (application-scoped bean) returns `Optional<String>` in this order:
 
 1. **DSL expression** on the policy (`subject.token`), when declared. This already works today and keeps precedence.
-2. **Workflow input** under `quarkus.flow.oidc.subject-token.input-key` (default `subjectToken`).
-3. **Inbound token captured at start** (`SecurityIdentity`), when `quarkus.flow.oidc.subject-token.security-identity.enabled=true` (default `true`).
+2. **Workflow input** under `subject-token.input-key` (default `subjectToken`).
+3. **Inbound token captured at start** (`SecurityIdentity`), when `subject-token.security-identity.enabled=true` (default `true`), from the source named by `subject-token.security-identity.attribute`.
+
+Each `subject-token.*` value is resolved for the running task through the `client.<key>` cascade (task → workflow → named policy), then the global `quarkus.flow.oidc.subject-token.*` (§5).
 
 It only reads. It never authenticates the caller, and a missing token never throws.
 
@@ -102,7 +104,7 @@ Spike result (2026-12-02, `ListenerStartThreadSpikeTest`): a listener with prior
 
 Why not `onWorkflowStarted`: the SDK publishes it only after every listener has handled the status change. One listener that handles the status change asynchronously, at any priority (an application `WorkflowExecutionCompletableListener` bean is enough, since Quarkus Flow registers them all), moves `onWorkflowStarted` off the caller's thread for every listener, priority 0 included. Today no listener in the SDK or Quarkus Flow does that, so `onWorkflowStarted` would work, but silently stop capturing the day one does. The status change only breaks if an asynchronous listener runs at a priority below 0. Shown by `ListenerStartThreadSpikeTest.an_async_status_listener_moves_on_workflow_started_off_the_starting_thread_for_everyone` (removed after recording the result, see step 0). The cost is filtering on PENDING→RUNNING, which also keeps a resume (SUSPENDED→RUNNING) by another caller from replacing the token.
 
-The listener resolves `SecurityIdentity` through `CurrentIdentityAssociation` / Arc (the bean may be absent when no security extension is present), takes the raw token from the identity attribute named by `quarkus.flow.oidc.subject-token.security-identity.attribute` when that property is set, otherwise from the identity's `TokenCredential` (§2.2), and stores it in the instance metadata wrapped in `CapturedSubjectToken`, a holder class annotated with `@MetaTransient` (fact 3). The holder's `toString()` masks the value, since metadata can end up in logs.
+The listener resolves `SecurityIdentity` through `CurrentIdentityAssociation` / Arc (the bean may be absent when no security extension is present), takes the raw tokens from every source a task could ask for (§2.4), and stores them in the instance metadata wrapped in `CapturedSubjectToken`, a holder class annotated with `@MetaTransient` (fact 3). The holder's `toString()` masks the value, since metadata can end up in logs.
 
 | Option | Pros | Cons |
 |---|---|---|
@@ -145,6 +147,21 @@ Could a Quarkus Security SPI ([security architecture](https://quarkus.io/guides/
 Consequences to document:
 - After a restart, a resumed persisted instance has no captured token. Propagation and exchange then fail with the missing subject token error (§1.1), whose details say so. Phase 2 (encrypted storage) fixes that.
 - The `subjectToken` input key is part of the workflow input, so persistence stores it in plaintext like any other input. The docs must say so and point to `SecurityIdentity` sourcing when that matters.
+
+#### 2.4 Which sources are captured
+
+The identity only exists on the thread that starts the instance, and at that point no task has run, so the listener can't know which `attribute` each task will resolve. It captures every source any configuration names:
+
+- the `TokenCredential`, unless `quarkus.flow.oidc.subject-token.security-identity.attribute` is set globally (an override can't unset it, so no task would read the credential);
+- each attribute named by the global `attribute` or by any `client.<key>.subject-token.security-identity.attribute`.
+
+Capture runs when the global `enabled` or any `client.<key>` `enabled` is `true`; whether a task uses the captured token is its own resolved `enabled`. `CapturedSubjectToken` holds the credential token and a map of attribute name to token; each task reads only its resolved source, with no fallback to another one.
+
+| Option | Pros | Cons |
+|---|---|---|
+| **A. Every attribute configured anywhere** (chosen) | Computed once from configuration; no key matching | An instance can hold tokens of attributes only other workflows use (usually one or two attributes in total) |
+| B. Only the keys that match the starting workflow | Holds only what the workflow may use | A short workflow key (`name`) and a named policy key look the same; knowing the workflow's policies means walking its definition |
+| C. Attribute only at workflow-level keys | One token per instance | `attribute` on a task or policy key would be ignored, which review asked to avoid |
 
 ### 3. Token cache
 
@@ -211,14 +228,14 @@ New keys under `quarkus.flow.oidc`, final names to be settled in the PR:
 | Key | Default | Purpose |
 |---|---|---|
 | `client.<key>.token-propagation.enabled` | (unset, means `false`) | Forward the subject token as is. Uses the existing cascade (task → workflow → named policy); an entry that doesn't set it falls through to a less specific key |
-| `subject-token.input-key` | `subjectToken` | Workflow input field holding the subject token |
-| `subject-token.security-identity.enabled` | `true` | Capture the inbound token at instance start |
-| `subject-token.security-identity.attribute` | (unset) | Identity attribute holding the raw token, for mechanisms without a `TokenCredential`. Unset means read the `TokenCredential` |
+| `subject-token.input-key` and `client.<key>.subject-token.input-key` | `subjectToken` | Workflow input field holding the subject token |
+| `subject-token.security-identity.enabled` and `client.<key>.subject-token.security-identity.enabled` | `true` | Use the inbound token captured at instance start. Captured when any of them is `true` (§2.4) |
+| `subject-token.security-identity.attribute` and `client.<key>.subject-token.security-identity.attribute` | (unset) | Identity attribute holding the raw token, for mechanisms without a `TokenCredential`. Unset means read the `TokenCredential`; once set at a less specific level, a key can't go back to it |
 | `token-cache.enabled` | `true` | Cache exchanged and client-credentials tokens |
 | `token-cache.refresh-window` | `30s` | Tokens expiring within this window count as expired |
 | `token-cache.monitor-interval` | `60s` | Rate of the background eviction |
 
-`token-propagation.enabled` goes into the existing `ClientOverrideConfig` and is resolved by `OidcConfigResolver` like `name` and the timeouts, so there is one cascade to learn. `ClientConfigCascade` is reused unchanged.
+`token-propagation.enabled` and `subject-token.*` go into the existing `ClientOverrideConfig` and are resolved by `OidcConfigResolver` like `name` and the timeouts, so there is one cascade to learn. `ClientConfigCascade` is reused unchanged. The `client.<key>` values are optional: an entry that doesn't set one falls through to a less specific key, then to the global `subject-token.*` value. The global keys stay as defaults; review asked for the per-key form since workflows in one application can differ (for example, the input field holding the token).
 
 ### 6. Metrics
 
@@ -324,9 +341,9 @@ Each step ends with green tests and is a checkpoint.
    - ~~Whether the start listener sees the caller's `SecurityIdentity`.~~ Done (§2.2): yes inside the request, through `getDeferredIdentity()`; no when the start is offloaded to another thread. Same result with `quarkus-oidc` and `smallrye-jwt`, both read through `TokenCredential`.
    - ~~Whether Quarkus Flow should ship a `SecurityIdentityAugmentor`.~~ Done (§2.3): no. It ran on every authenticated request; an application augmentor plus the `attribute` property covers custom mechanisms.
    - ~~Whether a token-exchange policy without `subject` passes SDK validation.~~ Done (`TokenExchangeWithoutSubjectSpikeTest`): the workflow is accepted, and today the extension calls `OidcClient.getTokens()` with no `subject_token`. A real IdP rejects that request, so the task fails. Step 4 must skip the exchange when no subject resolves (§1).
-1. **Configuration**: add `token-propagation`, `subject-token.*`, `token-cache.*` to `FlowOidcConfig`; `OidcConfigResolver.resolveTokenPropagation(...)`. Unit tests for the cascade. Done 2026-12-02: `token-propagation` is a group with `Optional<Boolean> enabled()`, which leaves room for more propagation options later. `enabled` has no default, so an entry that doesn't set it (e.g. a task entry with only `name`) falls through to a less specific key.
+1. **Configuration**: add `token-propagation`, `subject-token.*`, `token-cache.*` to `FlowOidcConfig`; `OidcConfigResolver.resolveTokenPropagation(...)`. Unit tests for the cascade. Done 2026-12-02: `token-propagation` is a group with `Optional<Boolean> enabled()`, which leaves room for more propagation options later. `enabled` has no default, so an entry that doesn't set it (e.g. a task entry with only `name`) falls through to a less specific key. Revised 2026-12-09 after review: `subject-token.*` is also under `client.<key>` (`SubjectTokenOverrideConfig`, all values optional), resolved by `OidcConfigResolver.resolveSubjectInputKey`, `resolveSecurityIdentityEnabled` and `resolveSecurityIdentityAttribute`.
 2. **Token cache**: `TokenCacheKey`, `CachedToken`, `TokenCacheRepository`, `InMemoryTokenCacheRepository`. Unit tests: concurrent `getOrAcquire` (single flight), linking, orphan eviction, near-expiry miss, no-expiry not cached, key hashing. Done 2026-12-02 in `io.quarkiverse.flow.oidc.cache`. The acquirer runs outside the map's lock; a renewed token keeps the links of the one it replaces. Revised 2026-12-09 after review: renamed `CaffeineTokenCacheRepository` and moved token storage to the `quarkus-cache` Caffeine cache (§3.2, option C). `FlowOidcProcessor` registers the cache name (`AdditionalCacheNameBuildItem`) and defaults its `per-item-expiration` to `true`. Links now survive a token Caffeine expires on its own. Known limit: if an instance is unlinked while its token is still being acquired, the token is cached with no links and leaves only when it expires or enters the refresh window (background monitor or the next lookup).
-3. **Subject token**: `CapturedSubjectToken` (`@MetaTransient`), `SubjectTokenResolver`, capture listener. Unit tests for the resolution order, the missing-token case, and that `PersistenceMetaUtils.durableMetadata` drops the holder. Done 2026-12-02 in `io.quarkiverse.flow.oidc.subject` (`SubjectTokenCaptureListener` also drops the holder on completed/failed/cancelled). `oidc/runtime` now depends on `openworkflow-persistence-api` for `@MetaTransient`, like `opentelemetry/runtime`. The listener needs the container (request context, identity), so it is covered by the step 6 integration tests rather than unit tests.
+3. **Subject token**: `CapturedSubjectToken` (`@MetaTransient`), `SubjectTokenResolver`, capture listener. Unit tests for the resolution order, the missing-token case, and that `PersistenceMetaUtils.durableMetadata` drops the holder. Done 2026-12-02 in `io.quarkiverse.flow.oidc.subject` (`SubjectTokenCaptureListener` also drops the holder on completed/failed/cancelled). Revised 2026-12-09: the listener captures every configured source (§2.4) into one `CapturedSubjectToken`, and `SubjectTokenResolver` takes the task and policy to resolve its settings. `oidc/runtime` now depends on `openworkflow-persistence-api` for `@MetaTransient`, like `opentelemetry/runtime`. The listener needs the container (request context, identity), so it is covered by the step 6 integration tests rather than unit tests.
 4. **Provider wiring**: decision flow of §1 in `OidcClientAuthProvider`; pass the cache and resolver in through `FlowOidcAuthCustomizer`/`OidcAuthProviderFactory`. Done 2026-12-02. The grant comes from the resolved `EndpointKey` (default client credentials). The cache key's client identity is the named client, or authority + token path + client id for a client built from the policy, never the secret. A subject from input or identity gets `subject_token_type=urn:ietf:params:oauth:token-type:access_token` unless the policy declares a type. The new beans are registered in `FlowOidcProcessor` (the runtime jar isn't indexed).
 5. **Lifecycle + monitor**: unlink on terminal events; `Vertx.setPeriodic` monitor. Done 2026-12-02: `TokenCacheLifecycleListener` is a separate, synchronous `WorkflowExecutionListener` (unlinking is in memory and the SPI is synchronous), so it runs even when identity capture is off. `TokenCacheMonitor` starts on `StartupEvent`, runs each eviction through `executeBlocking` (a persistent repository may block) and cancels its timer on `ShutdownEvent`.
 5b. **Metrics** (§6), with unit tests against a `SimpleMeterRegistry`. Done 2026-12-02. The Micrometer path is only covered by unit tests; the step 6 integration tests run without Micrometer (no-op path).

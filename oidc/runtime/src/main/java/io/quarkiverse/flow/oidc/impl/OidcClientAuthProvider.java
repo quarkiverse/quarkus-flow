@@ -117,7 +117,7 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
         final String declaredSubject = dynamicParams.get(SUBJECT_TOKEN);
 
         if (configResolver.resolveTokenPropagation(workflowId, task.taskName(), authPolicyName)) {
-            Optional<String> subject = subjectTokenResolver.resolve(workflow, declaredSubject);
+            Optional<String> subject = subjectTokenResolver.resolve(workflow, task.taskName(), authPolicyName, declaredSubject);
             metrics.tokenPropagated(subject.isPresent());
             return subject.map(CompletableFuture::completedFuture)
                     .orElseGet(() -> missingSubjectToken(workflow, task, declaredSubject, "token propagation"));
@@ -132,7 +132,7 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
         final String actorToken;
         final String actorTokenType;
         if (endpointKey.grant() == OAuth2AuthenticationDataGrant.URN_IETF_PARAMS_OAUTH_GRANT_TYPE_TOKEN_EXCHANGE) {
-            Optional<String> subject = subjectTokenResolver.resolve(workflow, declaredSubject);
+            Optional<String> subject = subjectTokenResolver.resolve(workflow, task.taskName(), authPolicyName, declaredSubject);
             if (subject.isEmpty()) {
                 return missingSubjectToken(workflow, task, declaredSubject, "token exchange");
             }
@@ -180,7 +180,8 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
             String declaredSubject, String purpose) {
         String policy = authPolicyName == null ? "" : " (policy '" + authPolicyName + "')";
         String details = "Task '" + task.taskName() + "' of " + workflow.definition().id() + policy
-                + " has no token to send. " + subjectTokenResolver.explainMissing(workflow, declaredSubject);
+                + " has no token to send. "
+                + subjectTokenResolver.explainMissing(workflow, task.taskName(), authPolicyName, declaredSubject);
         LOG.debug("Flow OIDC: no subject token for {}. {}", purpose, details);
         return CompletableFuture.failedFuture(new WorkflowException(WorkflowError
                 .error(Errors.AUTHENTICATION.toString(), Errors.AUTHENTICATION.status())

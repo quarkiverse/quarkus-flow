@@ -3,6 +3,7 @@ package io.quarkiverse.flow.oidc.registry;
 import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -104,6 +105,75 @@ public final class OidcConfigResolver {
         }
 
         return false;
+    }
+
+    /**
+     * Resolves the workflow input field holding the subject token, following the same most-specific-wins cascade as
+     * {@link #resolveOidcClientName}. Entries that don't set {@code subject-token.input-key} are skipped.
+     *
+     * @param workflowId the workflow identity
+     * @param taskName the task name within the workflow (maybe {@code null} or blank)
+     * @param authPolicyName the named authentication policy (maybe {@code null} or blank)
+     * @return the most specific value, or the global {@code quarkus.flow.oidc.subject-token.input-key}
+     */
+    public String resolveSubjectInputKey(WorkflowDefinitionId workflowId, String taskName, String authPolicyName) {
+        return resolveOverride(override -> override.subjectToken().inputKey(), workflowId, taskName, authPolicyName)
+                .orElseGet(() -> config.subjectToken().inputKey());
+    }
+
+    /**
+     * Resolves whether the caller's token captured at instance start may be used, following the same most-specific-wins
+     * cascade as {@link #resolveOidcClientName}. Entries that don't set {@code subject-token.security-identity.enabled}
+     * are skipped.
+     *
+     * @param workflowId the workflow identity
+     * @param taskName the task name within the workflow (maybe {@code null} or blank)
+     * @param authPolicyName the named authentication policy (maybe {@code null} or blank)
+     * @return the most specific value, or the global {@code quarkus.flow.oidc.subject-token.security-identity.enabled}
+     */
+    public boolean resolveSecurityIdentityEnabled(WorkflowDefinitionId workflowId, String taskName,
+            String authPolicyName) {
+        return resolveOverride(override -> override.subjectToken().securityIdentity().enabled(), workflowId, taskName,
+                authPolicyName)
+                .orElseGet(() -> config.subjectToken().securityIdentity().enabled());
+    }
+
+    /**
+     * Resolves the identity attribute holding the caller's token, following the same most-specific-wins cascade as
+     * {@link #resolveOidcClientName}. Entries that don't set {@code subject-token.security-identity.attribute} are
+     * skipped.
+     *
+     * @param workflowId the workflow identity
+     * @param taskName the task name within the workflow (maybe {@code null} or blank)
+     * @param authPolicyName the named authentication policy (maybe {@code null} or blank)
+     * @return the most specific value, or the global {@code quarkus.flow.oidc.subject-token.security-identity.attribute};
+     *         empty means the token is read from the identity's {@code TokenCredential}
+     */
+    public Optional<String> resolveSecurityIdentityAttribute(WorkflowDefinitionId workflowId, String taskName,
+            String authPolicyName) {
+        return resolveOverride(override -> override.subjectToken().securityIdentity().attribute(), workflowId, taskName,
+                authPolicyName)
+                .or(() -> config.subjectToken().securityIdentity().attribute());
+    }
+
+    /**
+     * The most specific value set by an override: the 6-level cascade, then the named authentication policy.
+     */
+    private <T> Optional<T> resolveOverride(Function<FlowOidcConfig.ClientOverrideConfig, Optional<T>> value,
+            WorkflowDefinitionId workflowId, String taskName, String authPolicyName) {
+        Map<String, FlowOidcConfig.ClientOverrideConfig> clients = config.client();
+        Function<String, T> byKey = key -> {
+            FlowOidcConfig.ClientOverrideConfig override = clients.get(key);
+            return override != null ? value.apply(override).orElse(null) : null;
+        };
+        T cascadeResult = ClientConfigCascade.resolve(byKey, workflowId, taskName);
+        if (cascadeResult != null) {
+            return Optional.of(cascadeResult);
+        }
+        if (authPolicyName != null && !authPolicyName.isBlank()) {
+            return Optional.ofNullable(byKey.apply(authPolicyName));
+        }
+        return Optional.empty();
     }
 
     /**

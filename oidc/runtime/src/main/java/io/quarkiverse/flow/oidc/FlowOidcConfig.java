@@ -69,6 +69,11 @@ public interface FlowOidcConfig {
         TokenPropagationConfig tokenPropagation();
 
         /**
+         * Where the subject token comes from, overriding {@code quarkus.flow.oidc.subject-token.*} for this key.
+         */
+        SubjectTokenOverrideConfig subjectToken();
+
+        /**
          * The Quarkus OIDC client name to use, configured under {@code quarkus.oidc-client.<name>}. That client's own
          * configuration governs the token endpoint and its request timeouts.
          */
@@ -112,8 +117,49 @@ public interface FlowOidcConfig {
     }
 
     /**
+     * Subject token sources for one workflow, task or named authentication policy. Unset entries don't override a less
+     * specific key; when no key sets a value, {@code quarkus.flow.oidc.subject-token.*} applies.
+     */
+    interface SubjectTokenOverrideConfig {
+
+        /**
+         * The workflow input field holding the subject token.
+         */
+        Optional<String> inputKey();
+
+        /**
+         * Use of the caller's token captured from the {@code SecurityIdentity}.
+         */
+        SecurityIdentityOverrideConfig securityIdentity();
+    }
+
+    /**
+     * Use of the caller's token captured from the {@code SecurityIdentity}, for one workflow, task or named
+     * authentication policy.
+     * <p>
+     * The token is captured once, when the instance starts. Every attribute named by any key is captured then, so each
+     * task can use its own.
+     */
+    interface SecurityIdentityOverrideConfig {
+
+        /**
+         * Whether to use the caller's token captured when the instance started.
+         */
+        Optional<Boolean> enabled();
+
+        /**
+         * The identity attribute holding the raw token. An entry can't go back to the {@code TokenCredential} once a less
+         * specific key, or {@code quarkus.flow.oidc.subject-token.security-identity.attribute}, names an attribute.
+         */
+        Optional<String> attribute();
+    }
+
+    /**
      * Subject token sources, used in this order: the {@code subject} declared on the authentication policy, the
      * workflow input, then the caller's {@code SecurityIdentity} captured when the instance starts.
+     * <p>
+     * These are the defaults; {@code quarkus.flow.oidc.client.<key>.subject-token.*} overrides them per workflow, task
+     * or named authentication policy.
      */
     interface SubjectTokenConfig {
 
@@ -138,7 +184,9 @@ public interface FlowOidcConfig {
     interface SecurityIdentityConfig {
 
         /**
-         * Whether to capture the caller's token when a workflow instance starts. The instance must be started inside
+         * Whether to use the caller's token, captured when a workflow instance starts. The token is captured when this
+         * or any {@code client.<key>.subject-token.security-identity.enabled} is {@code true}. The instance must be started
+         * inside
          * the request; an instance started from another thread sees no identity.
          */
         @WithDefault("true")

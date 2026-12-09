@@ -493,7 +493,7 @@ Secure the endpoint as usual.
 A persisted instance resumed after a restart has no captured token.
 * Resuming a suspended instance doesn't replace the token captured when it started.
 
-To turn the capture off, set `quarkus.flow.oidc.subject-token.security-identity.enabled=false`.
+To turn the capture off, set `quarkus.flow.oidc.subject-token.security-identity.enabled=false` (and don't enable it under any `client.<key>`, see <<subject-token-per-key>>).
 
 === Use a custom authentication mechanism
 
@@ -520,6 +520,30 @@ public class RawTokenAugmentor implements SecurityIdentityAugmentor {
 ----
 quarkus.flow.oidc.subject-token.security-identity.attribute=my.raw-token
 ----
+
+[[subject-token-per-key]]
+=== Configure it per workflow or task
+
+The `quarkus.flow.oidc.subject-token.*` properties are the defaults.
+To change them for one workflow, task or named authentication policy, set them under `quarkus.flow.oidc.client."<key>"`, with the same keys and resolution order as <<route-to-named-client,client routing>>:
+
+[source,properties]
+----
+# Every version of the orders workflow reads the token from the authToken input field
+quarkus.flow.oidc.client."acme:orders".subject-token.input-key=authToken
+
+# The chargeCard task forwards the token from another identity attribute
+quarkus.flow.oidc.client."acme:orders:1.0.0.task.chargeCard".subject-token.security-identity.attribute=payments.raw-token
+
+# The audit task never uses the caller's token
+quarkus.flow.oidc.client."acme:orders:1.0.0.task.audit".subject-token.security-identity.enabled=false
+----
+
+* An entry that doesn't set a property falls through to a less specific key, then to `quarkus.flow.oidc.subject-token.*`.
+* The caller's token is captured once, when the instance starts, before any task runs.
+So every attribute named by any key is captured then, and each task uses the one its configuration names.
+* The caller's token is captured when `security-identity.enabled` is `true` globally or under any key.
+* Once an attribute is set for a workflow, or globally, a more specific key can't go back to the `TokenCredential`.
 
 [[missing-subject-token]]
 === When there is no subject token

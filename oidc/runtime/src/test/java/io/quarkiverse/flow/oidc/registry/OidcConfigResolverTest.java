@@ -371,6 +371,74 @@ class OidcConfigResolverTest {
 
     // ========== Helper Methods ==========
 
+    // ========== Subject Token Resolution Tests ==========
+
+    @Test
+    @DisplayName("subject_token_settings_fall_back_to_the_global_values")
+    void subject_token_settings_fall_back_to_the_global_values() {
+        globalSubjectToken("subjectToken", true, Optional.empty());
+        WorkflowDefinitionId workflowId = createWorkflowId("test-ns", "test-workflow", "1.0.0");
+
+        assertThat(resolver.resolveSubjectInputKey(workflowId, "my-task", "my-policy")).isEqualTo("subjectToken");
+        assertThat(resolver.resolveSecurityIdentityEnabled(workflowId, "my-task", "my-policy")).isTrue();
+        assertThat(resolver.resolveSecurityIdentityAttribute(workflowId, "my-task", "my-policy")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("subject_token_settings_follow_the_cascade_per_property")
+    void subject_token_settings_follow_the_cascade_per_property() {
+        globalSubjectToken("subjectToken", true, Optional.of("global.token"));
+        WorkflowDefinitionId workflowId = createWorkflowId("test-ns", "test-workflow", "1.0.0");
+        addSubjectTokenOverride("test-ns:test-workflow", Optional.of("authToken"), Optional.empty(),
+                Optional.of("workflow.token"));
+        // Only sets the attribute: the input key still comes from the workflow entry
+        addSubjectTokenOverride("test-ns:test-workflow:1.0.0.task.charge", Optional.empty(), Optional.empty(),
+                Optional.of("payments.token"));
+        addSubjectTokenOverride("test-ns:test-workflow:1.0.0.task.audit", Optional.empty(), Optional.of(false),
+                Optional.empty());
+
+        assertThat(resolver.resolveSubjectInputKey(workflowId, "charge", null)).isEqualTo("authToken");
+        assertThat(resolver.resolveSecurityIdentityAttribute(workflowId, "charge", null)).contains("payments.token");
+        assertThat(resolver.resolveSecurityIdentityAttribute(workflowId, "list", null)).contains("workflow.token");
+        assertThat(resolver.resolveSecurityIdentityEnabled(workflowId, "audit", null)).isFalse();
+        assertThat(resolver.resolveSecurityIdentityEnabled(workflowId, "charge", null)).isTrue();
+    }
+
+    @Test
+    @DisplayName("subject_token_settings_use_the_named_policy_after_the_workflow_cascade")
+    void subject_token_settings_use_the_named_policy_after_the_workflow_cascade() {
+        globalSubjectToken("subjectToken", true, Optional.empty());
+        WorkflowDefinitionId workflowId = createWorkflowId("test-ns", "test-workflow", "1.0.0");
+        addSubjectTokenOverride("my-policy", Optional.of("policyToken"), Optional.empty(), Optional.empty());
+
+        assertThat(resolver.resolveSubjectInputKey(workflowId, "my-task", "my-policy")).isEqualTo("policyToken");
+        assertThat(resolver.resolveSubjectInputKey(workflowId, "my-task", null)).isEqualTo("subjectToken");
+    }
+
+    private void globalSubjectToken(String inputKey, boolean enabled, Optional<String> attribute) {
+        FlowOidcConfig.SecurityIdentityConfig identity = mock(FlowOidcConfig.SecurityIdentityConfig.class);
+        when(identity.enabled()).thenReturn(enabled);
+        when(identity.attribute()).thenReturn(attribute);
+        FlowOidcConfig.SubjectTokenConfig subjectToken = mock(FlowOidcConfig.SubjectTokenConfig.class);
+        when(subjectToken.inputKey()).thenReturn(inputKey);
+        when(subjectToken.securityIdentity()).thenReturn(identity);
+        when(flowOidcConfig.subjectToken()).thenReturn(subjectToken);
+    }
+
+    private void addSubjectTokenOverride(String key, Optional<String> inputKey, Optional<Boolean> enabled,
+            Optional<String> attribute) {
+        FlowOidcConfig.SecurityIdentityOverrideConfig identity = mock(FlowOidcConfig.SecurityIdentityOverrideConfig.class);
+        when(identity.enabled()).thenReturn(enabled);
+        when(identity.attribute()).thenReturn(attribute);
+        FlowOidcConfig.SubjectTokenOverrideConfig subjectToken = mock(FlowOidcConfig.SubjectTokenOverrideConfig.class);
+        when(subjectToken.inputKey()).thenReturn(inputKey);
+        when(subjectToken.securityIdentity()).thenReturn(identity);
+        FlowOidcConfig.ClientOverrideConfig config = mock(FlowOidcConfig.ClientOverrideConfig.class);
+        when(config.subjectToken()).thenReturn(subjectToken);
+        when(config.name()).thenReturn(Optional.empty());
+        clientOverrides.put(key, config);
+    }
+
     private WorkflowDefinitionId createWorkflowId(String namespace, String name, String version) {
         Workflow workflow = FlowWorkflowBuilder.workflow(name, namespace, version).build();
         return WorkflowDefinitionId.of(workflow);
