@@ -241,7 +241,15 @@ Decision:
 | Pass an "instance ended" check to `getOrAcquire` | Atomic where the link is made | Changes the public SPI |
 | Atomic link only | Smallest change | Misses the late call, which is the common case in the spike |
 
-This doesn't cover an acquisition still pending when its last instance is unlinked: the token it stores has no link.
+Review also found that a token could outlive its last instance when that instance was unlinked during the acquisition. `unlinkInstance` kept a key whose acquisition was pending, so its callers could still find it; when the acquisition completed, it stored the token and dropped the now idle key, leaving a token with no link. It stayed until its time to live, or forever for a renewable token whose refresh token has no known expiry; the token being renewed stayed too. Confirmed with a unit test (2026-12-09).
+
+Decision: when its last instance is unlinked, the key and its stored token go even if an acquisition is pending. The callers waiting on it hold its future and still get the token. When it completes, the acquisition finds no key, or a newer acquisition, and stores nothing (the existing `state.pending != created` check). Keys acquired only without an instance id have no instances and are not affected.
+
+| Option | Pros | Cons |
+|---|---|---|
+| **Drop the key on the last unlink, even while pending (chosen)** | One condition; reuses the completion check; also drops the token being renewed | An instance that starts in that short window doesn't join the acquisition in flight and requests a second token |
+| Mark the key orphaned and keep the pending acquisition; store on completion only if an instance joined | Keeps the single flight for that window | More state and branches in `KeyState` for a rare case |
+| Leave it to the time to live | No change | A renewable token without a known refresh expiry never leaves |
 
 ### 4. Proactive refresh
 

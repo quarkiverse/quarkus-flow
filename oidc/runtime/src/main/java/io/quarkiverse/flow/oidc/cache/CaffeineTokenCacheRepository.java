@@ -129,8 +129,9 @@ public class CaffeineTokenCacheRepository implements TokenCacheRepository {
         for (TokenCacheKey key : keys) {
             states.computeIfPresent(key, (k, state) -> {
                 state.instances.remove(instanceId);
-                // A pending acquisition stays: its callers are waiting on it
-                if (state.instances.isEmpty() && state.pending == null) {
+                // A pending acquisition goes too: its callers hold its future and still get the token, but it finds the
+                // state gone when it completes and stores nothing, so the token doesn't outlive its last instance
+                if (state.instances.isEmpty()) {
                     if (removeToken(key)) {
                         evicted.incrementAndGet();
                     }

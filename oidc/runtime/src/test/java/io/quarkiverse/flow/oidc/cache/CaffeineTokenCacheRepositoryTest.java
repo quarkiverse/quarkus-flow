@@ -383,8 +383,8 @@ class CaffeineTokenCacheRepositoryTest {
     }
 
     @Test
-    @DisplayName("pending_acquisition_is_not_evicted_by_unlinking")
-    void pending_acquisition_is_not_evicted_by_unlinking() {
+    @DisplayName("token_acquired_after_its_last_instance_ended_is_handed_over_but_not_kept")
+    void token_acquired_after_its_last_instance_ended_is_handed_over_but_not_kept() {
         CompletableFuture<CachedToken> pending = new CompletableFuture<>();
         CompletableFuture<CachedToken> result = repository.getOrAcquire(KEY, "i1", () -> pending);
 
@@ -392,6 +392,64 @@ class CaffeineTokenCacheRepositoryTest {
         pending.complete(token("t1", 300).join());
 
         assertThat(result.join().accessToken()).isEqualTo("t1");
+        assertThat(repository.size()).isZero();
+    }
+
+    @Test
+    @DisplayName("token_acquired_while_another_instance_joined_is_kept_for_it")
+    void token_acquired_while_another_instance_joined_is_kept_for_it() {
+        CompletableFuture<CachedToken> pending = new CompletableFuture<>();
+        CompletableFuture<CachedToken> first = repository.getOrAcquire(KEY, "i1", () -> pending);
+        CompletableFuture<CachedToken> second = repository.getOrAcquire(KEY, "i2", () -> token("unused", 300));
+
+        repository.unlinkInstance("i1");
+        pending.complete(token("t1", 300).join());
+
+        assertThat(first.join().accessToken()).isEqualTo("t1");
+        assertThat(second.join().accessToken()).isEqualTo("t1");
+        assertThat(repository.size()).isEqualTo(1);
+        assertThat(repository.unlinkInstance("i2")).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("renewed_token_is_dropped_with_the_token_it_replaces_when_its_last_instance_ended")
+    void renewed_token_is_dropped_with_the_token_it_replaces_when_its_last_instance_ended() {
+        repository.getOrAcquire(KEY, "i1", () -> CompletableFuture.completedFuture(renewable("t1", 20, 600))).join();
+        CompletableFuture<CachedToken> pending = new CompletableFuture<>();
+        CompletableFuture<CachedToken> renewal = repository.getOrAcquire(KEY, "i1", previous -> pending);
+
+        repository.unlinkInstance("i1");
+        pending.complete(renewable("t2", 300, 600));
+
+        assertThat(renewal.join().accessToken()).isEqualTo("t2");
+        assertThat(repository.size()).isZero();
+    }
+
+    @Test
+    @DisplayName("unlinking_during_an_acquisition_leaves_no_token")
+    void unlinking_during_an_acquisition_leaves_no_token() throws Exception {
+        // The instance's own acquisition may still be pending when its last link goes
+        for (int i = 0; i < 5_000; i++) {
+            String instance = "i" + i;
+            TokenCacheKey key = TokenCacheKey.builder("client").subject("subject-" + i).build();
+            CountDownLatch start = new CountDownLatch(1);
+            Future<?> acquisition = executor.submit(() -> {
+                start.await();
+                return repository.getOrAcquire(key, instance, () -> token("t", 300)).join();
+            });
+            Future<?> unlink = executor.submit(() -> {
+                start.await();
+                return repository.unlinkInstance(instance);
+            });
+            start.countDown();
+            acquisition.get(5, TimeUnit.SECONDS);
+            unlink.get(5, TimeUnit.SECONDS);
+
+            // The provider unlinks an instance that ended again after its call, which covers a link made too late
+            repository.unlinkInstance(instance);
+
+            assertThat(repository.size()).as("tokens left after round %d", i).isZero();
+        }
     }
 
     @Test
