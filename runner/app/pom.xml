@@ -22,11 +22,82 @@
     </properties>
 
     <dependencies>
-        <!-- Core Runner -->
+        <!-- Core Runner. fabric8 slimming lives here, in the application, never
+             in the published extensions: exclusions in an extension leak into
+             every consumer's classpath (issue #1221). All io.fabric8 transitives
+             are excluded and only the modules the image needs are re-added below
+             (see adr/2026-11-25-kubernetes-serviceaccount-auth-design.md). Every
+             dependency that reaches quarkus-kubernetes-client (the runner here,
+             durable-kubernetes in the image profiles) must carry the same
+             exclusion, or Maven mediation may pick an unslimmed path. -->
         <dependency>
             <groupId>io.quarkiverse.flow</groupId>
             <artifactId>quarkus-flow-runner</artifactId>
             <version>${project.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.fabric8</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Client API + implementation + HTTP transport, plus the model jars the
+             TokenReview path needs. kubernetes-model-admissionregistration hosts
+             io.fabric8.kubernetes.api.model.authentication.TokenReview;
+             KubernetesClientImpl eagerly constructs API-group clients, so the
+             apps/batch/certificates/extensions models are load-bearing at client
+             build time. Versions stay quarkus-bom-managed. -->
+        <dependency>
+            <groupId>io.fabric8</groupId>
+            <artifactId>kubernetes-client-api</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.fabric8</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>io.fabric8</groupId>
+            <artifactId>kubernetes-client</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.fabric8</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>io.fabric8</groupId>
+            <artifactId>kubernetes-httpclient-vertx</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.fabric8</groupId>
+            <artifactId>kubernetes-model-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.fabric8</groupId>
+            <artifactId>kubernetes-model-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.fabric8</groupId>
+            <artifactId>kubernetes-model-admissionregistration</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.fabric8</groupId>
+            <artifactId>kubernetes-model-apps</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.fabric8</groupId>
+            <artifactId>kubernetes-model-batch</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.fabric8</groupId>
+            <artifactId>kubernetes-model-certificates</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.fabric8</groupId>
+            <artifactId>kubernetes-model-extensions</artifactId>
         </dependency>
 
         <!-- REST + JSON support (already included in runner, explicit for clarity) -->
@@ -189,11 +260,28 @@
                 <image.variant>standard</image.variant>
             </properties>
             <dependencies>
-                <!-- Durable Kubernetes for HA -->
+                <!-- Durable Kubernetes for HA. Same fabric8 exclusion as the runner
+                     dependency; leases (coordination/v1) drive the pool and leader
+                     controllers, and the lease DSL's signatures resolve against
+                     autoscaling/v1/Scale, so both models are re-added. -->
                 <dependency>
                     <groupId>io.quarkiverse.flow</groupId>
                     <artifactId>quarkus-flow-durable-kubernetes</artifactId>
                     <version>${project.version}</version>
+                    <exclusions>
+                        <exclusion>
+                            <groupId>io.fabric8</groupId>
+                            <artifactId>*</artifactId>
+                        </exclusion>
+                    </exclusions>
+                </dependency>
+                <dependency>
+                    <groupId>io.fabric8</groupId>
+                    <artifactId>kubernetes-model-coordination</artifactId>
+                </dependency>
+                <dependency>
+                    <groupId>io.fabric8</groupId>
+                    <artifactId>kubernetes-model-autoscaling</artifactId>
                 </dependency>
 
                 <!-- Persistence: JPA only -->
@@ -230,11 +318,28 @@
                 <image.variant>messaging</image.variant>
             </properties>
             <dependencies>
-                <!-- Durable Kubernetes for HA -->
+                <!-- Durable Kubernetes for HA. Same fabric8 exclusion as the runner
+                     dependency; leases (coordination/v1) drive the pool and leader
+                     controllers, and the lease DSL's signatures resolve against
+                     autoscaling/v1/Scale, so both models are re-added. -->
                 <dependency>
                     <groupId>io.quarkiverse.flow</groupId>
                     <artifactId>quarkus-flow-durable-kubernetes</artifactId>
                     <version>${project.version}</version>
+                    <exclusions>
+                        <exclusion>
+                            <groupId>io.fabric8</groupId>
+                            <artifactId>*</artifactId>
+                        </exclusion>
+                    </exclusions>
+                </dependency>
+                <dependency>
+                    <groupId>io.fabric8</groupId>
+                    <artifactId>kubernetes-model-coordination</artifactId>
+                </dependency>
+                <dependency>
+                    <groupId>io.fabric8</groupId>
+                    <artifactId>kubernetes-model-autoscaling</artifactId>
                 </dependency>
 
                 <!-- Persistence: JPA only -->
