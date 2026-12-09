@@ -268,6 +268,21 @@ class CaffeineTokenCacheRepositoryTest {
     }
 
     @Test
+    @DisplayName("token_evicted_by_the_monitor_keeps_its_links_for_the_renewed_token")
+    void token_evicted_by_the_monitor_keeps_its_links_for_the_renewed_token() {
+        repository.getOrAcquire(KEY, "i1", () -> token("t1", 60)).join();
+        clock.advance(Duration.ofSeconds(40)); // inside the window
+        assertThat(repository.evictNearingExpiry(WINDOW)).isEqualTo(1);
+        repository.getOrAcquire(KEY, "i2", () -> token("t2", 300)).join();
+
+        repository.unlinkInstance("i2");
+        assertThat(repository.size()).as("i1 still uses the renewed token").isEqualTo(1);
+
+        repository.unlinkInstance("i1");
+        assertThat(repository.size()).isZero();
+    }
+
+    @Test
     @DisplayName("token_already_expired_when_acquired_is_returned_but_not_cached")
     void token_already_expired_when_acquired_is_returned_but_not_cached() {
         CountingAcquirer acquirer = new CountingAcquirer(() -> token("expired", -1));
