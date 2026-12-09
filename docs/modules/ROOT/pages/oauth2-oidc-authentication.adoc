@@ -462,6 +462,7 @@ Token propagation and token exchange need a subject token: the token of the user
 Quarkus Flow looks for one in this order:
 
 . The `subject` declared on the authentication policy (<<token-exchange, section 6>>).
+For token propagation, it is used whatever the policy's grant, and it is never sent to the token endpoint.
 . The `subjectToken` field of the workflow input.
 . The token of the caller that started the instance.
 

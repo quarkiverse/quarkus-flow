@@ -90,6 +90,7 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
     private final String authPolicyName;
 
     private final WorkflowValueResolver<EndpointKey> endPointKeyResolver;
+    private final WorkflowValueResolver<String> declaredSubjectResolver;
     private final WorkflowValueResolver<Map<String, String>> paramsResolver;
 
     public OidcClientAuthProvider(
@@ -102,6 +103,7 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
             boolean tokenCacheEnabled,
             FlowOidcMetrics metrics,
             WorkflowValueResolver<EndpointKey> endPointKeyResolver,
+            WorkflowValueResolver<String> declaredSubjectResolver,
             WorkflowValueResolver<Map<String, String>> paramsResolver) {
         this.clientRegistry = clientRegistry;
         this.configResolver = configResolver;
@@ -112,6 +114,7 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
         this.metrics = metrics;
         this.authPolicyName = authPolicyName;
         this.endPointKeyResolver = endPointKeyResolver;
+        this.declaredSubjectResolver = declaredSubjectResolver;
         this.paramsResolver = paramsResolver;
     }
 
@@ -123,10 +126,8 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
     @Override
     public CompletableFuture<String> content(WorkflowContext workflow, TaskContext task, URI uri, String method) {
         final WorkflowDefinitionId workflowId = workflow.definition().id();
-        // Resolve dynamic grant parameters (subject/actor tokens declared on the policy, username/password)
-        final Map<String, String> dynamicParams = paramsResolver.apply(workflow, task);
-
-        final String declaredSubject = dynamicParams.get(SUBJECT_TOKEN);
+        // The subject token declared on the policy, whatever its grant: propagation forwards it before other sources
+        final String declaredSubject = declaredSubjectResolver.apply(workflow, task);
 
         if (configResolver.resolveTokenPropagation(workflowId, task.taskName(), authPolicyName)) {
             Optional<String> subject = subjectTokenResolver.resolve(workflow, task.taskName(), authPolicyName,
@@ -144,7 +145,8 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
         final EndpointKey endpointKey = endPointKeyResolver.apply(workflow, task);
         final Optional<String> clientName = configResolver.resolveOidcClientName(workflowId, task.taskName(),
                 authPolicyName);
-        final Map<String, String> params = new HashMap<>(dynamicParams);
+        // Grant parameters sent to the token endpoint: subject token type, actor token, username/password
+        final Map<String, String> params = new HashMap<>(paramsResolver.apply(workflow, task));
         final String subjectToken;
         final String subjectTokenType;
         final String actorToken;

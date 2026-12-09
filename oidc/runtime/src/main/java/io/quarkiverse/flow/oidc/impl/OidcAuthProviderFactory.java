@@ -112,9 +112,10 @@ public class OidcAuthProviderFactory extends DefaultAuthProviderFactory {
                 return params;
             };
         } else if (authData.getGrant() == OAuth2AuthenticationDataGrant.URN_IETF_PARAMS_OAUTH_GRANT_TYPE_TOKEN_EXCHANGE) {
-            // TOKEN_EXCHANGE grant requires subject and actor tokens
+            // TOKEN_EXCHANGE grant requires subject and actor tokens; the subject token itself comes from
+            // resolveDeclaredSubject, as it is also the token propagation forwards
             Optional<WorkflowValueResolver<Map<String, String>>> subjectResolver = resolveTokenParam(app, authData.getSubject(),
-                    OidcClientAuthProvider.SUBJECT_TOKEN, OidcClientAuthProvider.SUBJECT_TOKEN_TYPE);
+                    null, OidcClientAuthProvider.SUBJECT_TOKEN_TYPE);
             Optional<WorkflowValueResolver<Map<String, String>>> actorResolver = resolveTokenParam(app, authData.getActor(),
                     OidcClientAuthProvider.ACTOR_TOKEN, OidcClientAuthProvider.ACTOR_TOKEN_TYPE);
             return (workflow, task, model) -> {
@@ -128,16 +129,33 @@ public class OidcAuthProviderFactory extends DefaultAuthProviderFactory {
 
     }
 
+    /**
+     * The subject token declared on the policy, whatever its grant: token exchange sends it, and token propagation
+     * forwards it before any other source. {@code null} when the policy declares none.
+     */
+    private static WorkflowValueResolver<String> resolveDeclaredSubject(WorkflowApplication app,
+            OAuth2AuthenticationData authData) {
+        OAuth2TokenDefinition subject = authData.getSubject();
+        if (subject == null || subject.getToken() == null) {
+            return (workflow, task, model) -> null;
+        }
+        return WorkflowUtils.buildStringFilter(app, subject.getToken());
+    }
+
+    /**
+     * @param tokenKey the parameter for the token, or {@code null} to leave the token out
+     */
     private Optional<WorkflowValueResolver<Map<String, String>>> resolveTokenParam(
             WorkflowApplication app, OAuth2TokenDefinition definition, String tokenKey, String typeKey) {
         if (definition == null) {
             return Optional.empty();
         }
-        WorkflowValueResolver<String> tokenFilter = WorkflowUtils.buildStringFilter(app, definition.getToken());
+        WorkflowValueResolver<String> tokenFilter = tokenKey == null ? null
+                : WorkflowUtils.buildStringFilter(app, definition.getToken());
         WorkflowValueResolver<String> typeFilter = WorkflowUtils.buildStringFilter(app, definition.getType());
         return Optional.of((workflow, task, model) -> {
             Map<String, String> params = new HashMap<>();
-            final String token = tokenFilter.apply(workflow, task, model);
+            final String token = tokenFilter == null ? null : tokenFilter.apply(workflow, task, model);
             if (token != null) {
                 params.put(tokenKey, token);
             }
@@ -178,6 +196,7 @@ public class OidcAuthProviderFactory extends DefaultAuthProviderFactory {
                 tokenCacheEnabled,
                 metrics,
                 resolveEndpointKey(app, authData),
+                resolveDeclaredSubject(app, authData),
                 resolveDynamicGrantParams(app, authData));
     }
 

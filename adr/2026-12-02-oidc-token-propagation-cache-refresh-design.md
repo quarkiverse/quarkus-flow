@@ -109,6 +109,14 @@ Each `subject-token.*` value is resolved for the running task through the `clien
 
 It only reads. It never authenticates the caller, and a missing token never throws.
 
+The policy's `subject.token` is resolved whatever the grant. Review found it was read only for token exchange, inside the grant parameters: a propagating `client_credentials` or `password` policy that declared one forwarded the input or caller token instead (confirmed with a unit test, 2026-12-09). `OidcAuthProviderFactory` now builds a resolver for the declared subject on its own, and the provider uses it for propagation and exchange. The grant parameters keep only what goes to the token endpoint (subject token type, actor, username and password), so a declared subject is never sent with a `client_credentials` or `password` request.
+
+| Option | Pros | Cons |
+|---|---|---|
+| **A resolver for the declared subject, apart from the grant parameters (chosen)** | Keeps the documented order for every grant; the subject can't leak into other grant requests; the expression is evaluated once | Adds a constructor parameter to the internal `OidcClientAuthProvider` |
+| Resolve the subject into the grant parameters for every grant and strip it before negotiating | Smaller diff | Easy to leak `subject_token` later; mixes what is forwarded with what is sent to the token endpoint |
+| Support it for token exchange only, warn at startup otherwise | No behaviour change | Contradicts the documented order; the wrong token is still forwarded to whoever misses the warning |
+
 #### 2.1 Capturing the inbound token
 
 The token has to be read while the instance is still on the caller's thread, because tasks run later on other threads. The candidates:

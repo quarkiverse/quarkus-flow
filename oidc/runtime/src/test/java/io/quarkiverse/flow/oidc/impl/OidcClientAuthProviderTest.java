@@ -545,9 +545,15 @@ class OidcClientAuthProviderTest {
     private OidcClientAuthProvider provider(String policyName, EndpointKey endpointKey, Map<String, String> params,
             boolean cacheEnabled) {
         WorkflowValueResolver<EndpointKey> endpointKeyResolver = (w, t, m) -> endpointKey;
-        WorkflowValueResolver<Map<String, String>> paramsResolver = (w, t, m) -> params;
+        // The factory resolves the declared subject on its own; the other parameters go to the token endpoint
+        WorkflowValueResolver<String> declaredSubjectResolver = (w, t, m) -> params
+                .get(OidcClientAuthProvider.SUBJECT_TOKEN);
+        Map<String, String> grantParams = new java.util.HashMap<>(params);
+        grantParams.remove(OidcClientAuthProvider.SUBJECT_TOKEN);
+        WorkflowValueResolver<Map<String, String>> paramsResolver = (w, t, m) -> grantParams;
         return new OidcClientAuthProvider(policyName, registry, configResolver, workflowRegistrar,
-                subjectTokenResolver, tokenCache, cacheEnabled, metrics, endpointKeyResolver, paramsResolver);
+                subjectTokenResolver, tokenCache, cacheEnabled, metrics, endpointKeyResolver, declaredSubjectResolver,
+                paramsResolver);
     }
 
     private static EndpointKey runtimeEndpoint(String secret, ClientAuthentication authMethod) {
