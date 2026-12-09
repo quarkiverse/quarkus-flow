@@ -294,6 +294,10 @@ See xref:secrets.adoc[Resolve secrets securely] for details.
 When a workflow declares an `oauth2(...)` or `oidc(...)` authentication in the DSL, Quarkus Flow builds an OIDC client from those values automatically.
 You can redirect any workflow or task to use a pre-configured https://quarkus.io/guides/security-openid-connect-client-reference[Quarkus OIDC client] instead, giving you full control over the client configuration — different auth server per environment, token expiry tuning, custom headers — without changing the workflow code.
 
+A routed call takes its endpoint and credentials from the named client.
+The policy's authority, client ID and secret are not evaluated, so a `${ $secret.* }` expression that only the policy uses doesn't need a value in that environment.
+The policy's grant, scopes and audiences still decide how the token is requested and cached.
+
 === How to route a workflow to a named client
 
 1. Define a standard Quarkus OIDC client in `application.properties`:

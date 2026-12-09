@@ -89,6 +89,7 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
     private final FlowOidcMetrics metrics;
     private final String authPolicyName;
 
+    private final EndpointKey policyEndpointKey;
     private final WorkflowValueResolver<EndpointKey> endPointKeyResolver;
     private final WorkflowValueResolver<String> declaredSubjectResolver;
     private final WorkflowValueResolver<Map<String, String>> paramsResolver;
@@ -102,6 +103,7 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
             TokenCacheRepository tokenCache,
             boolean tokenCacheEnabled,
             FlowOidcMetrics metrics,
+            EndpointKey policyEndpointKey,
             WorkflowValueResolver<EndpointKey> endPointKeyResolver,
             WorkflowValueResolver<String> declaredSubjectResolver,
             WorkflowValueResolver<Map<String, String>> paramsResolver) {
@@ -113,6 +115,7 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
         this.tokenCacheEnabled = tokenCacheEnabled;
         this.metrics = metrics;
         this.authPolicyName = authPolicyName;
+        this.policyEndpointKey = policyEndpointKey;
         this.endPointKeyResolver = endPointKeyResolver;
         this.declaredSubjectResolver = declaredSubjectResolver;
         this.paramsResolver = paramsResolver;
@@ -142,9 +145,12 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
                     .orElseGet(() -> missingSubjectToken(workflow, task, declaredSubject, "token propagation"));
         }
 
-        final EndpointKey endpointKey = endPointKeyResolver.apply(workflow, task);
         final Optional<String> clientName = configResolver.resolveOidcClientName(workflowId, task.taskName(),
                 authPolicyName);
+        // A named client brings its own endpoint and credentials: only the policy's static grant, scopes and audiences
+        // are used, so its expressions are evaluated only for a client built from the policy
+        final EndpointKey endpointKey = clientName.isPresent() ? policyEndpointKey
+                : endPointKeyResolver.apply(workflow, task);
         // Grant parameters sent to the token endpoint: subject token type, actor token, username/password
         final Map<String, String> params = new HashMap<>(paramsResolver.apply(workflow, task));
         final String subjectToken;

@@ -97,6 +97,16 @@ The error's `title` names the purpose (`No subject token for token propagation` 
 
 The core HTTP resilience retries this error and counts it towards opening the circuit breaker, like any other `RuntimeException` (verified 2026-12-03 with retry and circuit breaker on): one call without a token opened the breaker, a later caller with a token got `CircuitBreakerOpenException`, and the authentication error was replaced by that exception. The fix belongs in core: [#1213](https://github.com/quarkiverse/quarkus-flow/issues/1213) (don't retry or count 4xx errors). Until then the docs tell users to turn retry and the circuit breaker off, or provide a `TypedGuard`, for the calls that use propagation or exchange.
 
+#### 1.3 Named clients don't evaluate the policy's endpoint
+
+Review found that `content()` evaluated the policy's authority, client ID and secret on every call, before checking the routing to a named client: it needs the grant to choose between exchange and client credentials, and scopes and audiences for the cache key. On `main` those expressions were evaluated only for a client built from the policy. A call routed to a named client then failed when an expression it doesn't use couldn't be evaluated, for example a `${ $secret.* }` with no value in that environment (confirmed with a unit test, 2026-12-09: an expression error, status 400). The factory now passes the policy's static `EndpointKey` (grant, scopes and audiences hold no expressions) beside the resolver, and `content()` resolves the client name first and evaluates the endpoint only when there is no named client. The authority can't hold an expression (`EndpointKey.from` reads only a literal URI), so only the credentials were affected.
+
+| Option | Pros | Cons |
+|---|---|---|
+| **Static policy key, endpoint resolved only without a named client (chosen)** | Same behaviour as `main` for named clients; small change | One more constructor parameter on the internal provider |
+| Evaluate always, ignore the failure when there is a named client | Smallest diff | Hides errors; evaluates expressions for nothing on every call |
+| A memoized supplier for the endpoint | Lazy without a new parameter | Still needs the static grant to choose the path; harder to follow |
+
 ### 2. Subject token resolution
 
 `SubjectTokenResolver` (application-scoped bean) returns `Optional<String>` in this order:

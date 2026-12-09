@@ -552,7 +552,8 @@ class OidcClientAuthProviderTest {
         grantParams.remove(OidcClientAuthProvider.SUBJECT_TOKEN);
         WorkflowValueResolver<Map<String, String>> paramsResolver = (w, t, m) -> grantParams;
         return new OidcClientAuthProvider(policyName, registry, configResolver, workflowRegistrar,
-                subjectTokenResolver, tokenCache, cacheEnabled, metrics, endpointKeyResolver, declaredSubjectResolver,
+                subjectTokenResolver, tokenCache, cacheEnabled, metrics, endpointKey, endpointKeyResolver,
+                declaredSubjectResolver,
                 paramsResolver);
     }
 

@@ -85,8 +85,11 @@ public class OidcAuthProviderFactory extends DefaultAuthProviderFactory {
         return super.authFromPolicy(definition, auth);
     }
 
-    private WorkflowValueResolver<EndpointKey> resolveEndpointKey(WorkflowApplication app, OAuth2AuthenticationData authData) {
-        EndpointKey endpointKey = EndpointKey.from(authData);
+    /**
+     * The policy's endpoint and credentials, with their expressions evaluated; only needed for a client built from the
+     * policy.
+     */
+    private WorkflowValueResolver<EndpointKey> resolveEndpointKey(WorkflowApplication app, EndpointKey endpointKey) {
         WorkflowValueResolver<String> authResolver = WorkflowUtils.buildStringFilter(app, endpointKey.authority());
         WorkflowValueResolver<String> clientIdFilter = WorkflowUtils.buildStringFilter(app, endpointKey.clientId());
         WorkflowValueResolver<String> clientSecretFilter = WorkflowUtils.buildStringFilter(app, endpointKey.clientSecret());
@@ -186,6 +189,8 @@ public class OidcAuthProviderFactory extends DefaultAuthProviderFactory {
         // The processedWorkflows Set in the registrar ensures each workflow is processed only once.
         // Dynamic clients (with expressions) are skipped here and registered lazily by the provider.
         workflowRegistrar.registerStaticOidcClientsFor(workflow);
+        // Grant, scopes and audiences are static; the endpoint and credentials may hold expressions
+        EndpointKey policyEndpointKey = EndpointKey.from(authData);
         return new OidcClientAuthProvider(
                 authName,
                 clientRegistry,
@@ -195,7 +200,8 @@ public class OidcAuthProviderFactory extends DefaultAuthProviderFactory {
                 tokenCache,
                 tokenCacheEnabled,
                 metrics,
-                resolveEndpointKey(app, authData),
+                policyEndpointKey,
+                resolveEndpointKey(app, policyEndpointKey),
                 resolveDeclaredSubject(app, authData),
                 resolveDynamicGrantParams(app, authData));
     }
