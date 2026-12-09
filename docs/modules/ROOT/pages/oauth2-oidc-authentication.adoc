@@ -691,7 +691,7 @@ Every `monitor-interval`, a background task evicts such tokens from memory.
 Tokens aren't renewed in the background: the next call that needs one requests it.
 * **Tokens without `expires_in`** aren't cached.
 * **Failed requests** aren't cached: the next call tries again.
-* **The cache is in memory.** Tokens are lost on restart.
+* **The cache is in memory.** Tokens are kept in the `quarkus-flow-oidc-tokens` cache of `quarkus-cache` (Caffeine), each until its `expires_in`, and are lost on restart.
 
 [source,properties]
 ----
@@ -702,7 +702,17 @@ quarkus.flow.oidc.token-cache.refresh-window=30s
 quarkus.flow.oidc.token-cache.monitor-interval=60s
 ----
 
-To store tokens elsewhere, provide a CDI bean implementing `io.quarkiverse.flow.oidc.cache.TokenCacheRepository`; it replaces the in-memory default.
+The Caffeine cache accepts the standard `quarkus-cache` settings, for example to bound its size:
+
+[source,properties]
+----
+quarkus.cache.caffeine."quarkus-flow-oidc-tokens".maximum-size=10000
+----
+
+Quarkus Flow turns on `per-item-expiration` for this cache so each token expires on its own. Keep it on: with `false`, tokens leave the cache only through the refresh window (a warning is logged).
+The cache needs the Caffeine backend: with `quarkus.cache.enabled=false`, or another `quarkus-cache` backend, tokens aren't stored (a warning is logged), although calls running at the same time still share one token request.
+
+To store tokens elsewhere, provide a CDI bean implementing `io.quarkiverse.flow.oidc.cache.TokenCacheRepository`; it replaces the default.
 
 With `quarkus-micrometer` in the application, these metrics are recorded under the Quarkus Flow metrics prefix (`quarkus.flow.metrics.prefix`, default `quarkus.flow`):
 

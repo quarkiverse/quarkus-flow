@@ -25,7 +25,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class InMemoryTokenCacheRepositoryTest {
+import io.quarkus.cache.Cache;
+import io.quarkus.cache.runtime.caffeine.CaffeineCacheImpl;
+import io.quarkus.cache.runtime.caffeine.CaffeineCacheInfo;
+import io.quarkus.cache.runtime.noop.NoOpCache;
+
+class CaffeineTokenCacheRepositoryTest {
 
     private static final Duration WINDOW = Duration.ofSeconds(30);
     private static final TokenCacheKey KEY = TokenCacheKey.builder("client").subject("subject-a").audience("aud").build();
@@ -33,13 +38,15 @@ class InMemoryTokenCacheRepositoryTest {
             .build();
 
     private MutableClock clock;
-    private InMemoryTokenCacheRepository repository;
+    private Cache cache;
+    private CaffeineTokenCacheRepository repository;
     private ExecutorService executor;
 
     @BeforeEach
     void setUp() {
         clock = new MutableClock(Instant.parse("2026-12-02T10:00:00Z"));
-        repository = new InMemoryTokenCacheRepository(WINDOW, clock);
+        cache = TestTokenCaches.caffeine();
+        repository = new CaffeineTokenCacheRepository(WINDOW, clock, cache);
         executor = Executors.newFixedThreadPool(8);
     }
 
@@ -211,6 +218,68 @@ class InMemoryTokenCacheRepositoryTest {
 
         repository.unlinkInstance("i1");
         assertThat(repository.size()).isZero();
+    }
+
+    @Test
+    @DisplayName("token_expired_by_the_cache_keeps_its_links_for_the_renewed_token")
+    void token_expired_by_the_cache_keeps_its_links_for_the_renewed_token() {
+        repository.getOrAcquire(KEY, "i1", () -> token("t1", 300)).join();
+        cache.invalidate(KEY).await().indefinitely(); // as Caffeine does when the token expires
+        repository.getOrAcquire(KEY, "i2", () -> token("t2", 300)).join();
+
+        repository.unlinkInstance("i2");
+        assertThat(repository.size()).as("i1 still uses the renewed token").isEqualTo(1);
+
+        repository.unlinkInstance("i1");
+        assertThat(repository.size()).isZero();
+    }
+
+    @Test
+    @DisplayName("token_already_expired_when_acquired_is_returned_but_not_cached")
+    void token_already_expired_when_acquired_is_returned_but_not_cached() {
+        CountingAcquirer acquirer = new CountingAcquirer(() -> token("expired", -1));
+
+        CachedToken first = repository.getOrAcquire(KEY, "i1", acquirer).join();
+        repository.getOrAcquire(KEY, "i1", acquirer).join();
+
+        assertThat(first.accessToken()).isEqualTo("expired");
+        assertThat(acquirer.calls()).isEqualTo(2);
+        assertThat(repository.size()).isZero();
+    }
+
+    @Test
+    @DisplayName("without_the_caffeine_backend_tokens_are_not_stored_but_acquisitions_are_shared")
+    void without_the_caffeine_backend_tokens_are_not_stored_but_acquisitions_are_shared() {
+        CaffeineTokenCacheRepository uncached = new CaffeineTokenCacheRepository(WINDOW, clock, new NoOpCache());
+        CompletableFuture<CachedToken> pending = new CompletableFuture<>();
+        CountingAcquirer acquirer = new CountingAcquirer(() -> pending);
+
+        CompletableFuture<CachedToken> first = uncached.getOrAcquire(KEY, "i1", acquirer);
+        CompletableFuture<CachedToken> second = uncached.getOrAcquire(KEY, "i2", acquirer);
+        pending.complete(token("t1", 300).join());
+
+        assertThat(second.join()).isSameAs(first.join());
+        assertThat(acquirer.calls()).isEqualTo(1);
+        assertThat(uncached.size()).isZero();
+        assertThat(uncached.unlinkInstance("i1")).isZero();
+        assertThat(uncached.evictNearingExpiry(WINDOW)).isZero();
+    }
+
+    @Test
+    @DisplayName("without_per_item_expiration_tokens_are_still_cached")
+    void without_per_item_expiration_tokens_are_still_cached() {
+        CaffeineCacheInfo info = new CaffeineCacheInfo();
+        info.name = CaffeineTokenCacheRepository.CACHE_NAME;
+        CaffeineTokenCacheRepository fixedExpiry = new CaffeineTokenCacheRepository(WINDOW, clock,
+                new CaffeineCacheImpl(info, false));
+        CountingAcquirer acquirer = new CountingAcquirer(() -> token("t1", 300));
+
+        CachedToken first = fixedExpiry.getOrAcquire(KEY, "i1", acquirer).join();
+        CachedToken second = fixedExpiry.getOrAcquire(KEY, "i2", acquirer).join();
+
+        assertThat(second).isSameAs(first);
+        assertThat(acquirer.calls()).isEqualTo(1);
+        assertThat(fixedExpiry.size()).isEqualTo(1);
     }
 
     @Test

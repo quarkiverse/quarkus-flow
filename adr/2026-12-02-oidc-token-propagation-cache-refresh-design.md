@@ -150,24 +150,28 @@ Consequences to document:
 
 #### 3.1 Abstraction
 
-`TokenCacheRepository` (public SPI) with an `InMemoryTokenCacheRepository` `@DefaultBean`, so Phase 2 can plug persistent stores. Operations:
+`TokenCacheRepository` (public SPI) with a `CaffeineTokenCacheRepository` default bean (`@Reserve`), so Phase 2 can plug persistent stores. Tokens live in the `quarkus-cache` Caffeine cache `quarkus-flow-oidc-tokens` (§3.2); coordination per key (the acquisition in progress and the linked instances) lives in a map beside it. Operations:
 
 - `getOrAcquire(key, instanceId, supplier)`: returns the cached token unless it expires within the refresh window. On a miss, the supplier runs **once per key** (single flight: concurrent callers share one `CompletableFuture`). It also links the instance to the key.
 - `unlinkInstance(instanceId)`: removes the links and evicts keys that are left with no instance.
 - `evictNearingExpiry(window)`: used by the monitor (§4).
 - `evict(key)`.
 
+Every change for a key runs inside `ConcurrentHashMap.compute` on that key, so lookups, renewals and evictions of one key don't interleave; the token request runs outside that lock. Links don't live in the cache: when Caffeine expires a token on its own, the instances keep their links and the renewed token is linked to them too.
+
 `TokenCacheKey` = (OIDC client identity, SHA-256 hex of the subject token or empty, audience, sorted scopes). The client identity is the resolved client name, or the `EndpointKey` for clients registered at runtime. `CachedToken` = access token, `expiresAt`, `createdAt`. The subject token is never a field of either.
 
-Expiry comes from `Tokens.getAccessTokenExpiresAt()` (`expires_in`). When the server sends none, the token **is not cached**. Guessing a TTL (or parsing the JWT `exp`) would hide misconfigured servers.
+Expiry comes from `Tokens.getAccessTokenExpiresAt()` (`expires_in`). When the server sends none, the token **is not cached**. Guessing a TTL (or parsing the JWT `exp`) would hide misconfigured servers. A cached token expires in Caffeine at `expiresAt` (per-item expiration, which the extension turns on by default for its cache); the refresh window is checked on every lookup, and the monitor (§4) evicts tokens inside it.
 
 #### 3.2 Cache vs. Quarkus' own token handling
 
 | Option | Pros | Cons |
 |---|---|---|
-| **A. Own `TokenCacheRepository` over `OidcClient.getTokens`** (recommended) | Keys on subject hash and audience; instance linking; Phase 2 SPI; one place for all grants | Code to own (single flight, expiry) |
+| A. Own `TokenCacheRepository` over a `ConcurrentHashMap` | No dependency; full control of single flight and expiry | Storage, expiry and eviction are custom code to own; not a well-known Quarkus component |
 | B. Quarkus `Tokens`/`TokensHelper` per `OidcClient` | Existing code, handles refresh tokens | One token per client: can't key on the subject, so it can't cache exchanged tokens; no instance linking; no SPI |
-| C. Caffeine via `quarkus-cache` | Eviction and TTL handled | Extra dependency; expiry is per token, not per cache; linking still custom |
+| **C. `TokenCacheRepository` over the `quarkus-cache` Caffeine cache** (chosen) | Well-known Quarkus component; storage, per-token expiry (`put(key, value, ttl)`) and eviction handled by Caffeine; size and expiry tunable through `quarkus.cache.caffeine."quarkus-flow-oidc-tokens".*`; keeps the Phase 2 SPI | Adds `quarkus-cache`. Its API has no conditional remove and takes the TTL before the value is known, so single flight and linking stay in our map, and tokens are put once obtained. Depends on the Caffeine backend (`CaffeineCache`): with `quarkus.cache.enabled=false` or another backend, tokens are not stored (a warning is logged), though concurrent callers still share one request |
+
+Option A was the first implementation; review asked for a well-known Quarkus cache instead of a plain map, which C provides.
 
 #### 3.3 Instance linking and client-credentials tokens
 
@@ -268,7 +272,7 @@ Source: `kogito-runtimes` `quarkus/addons/token-exchange` (`OpenApiCustomCredent
 | After a restart | Only with `kogito.persistence.headers.enabled=true` (default `false`). The headers, raw `Authorization` included, are then stored in plaintext in the instance protobuf. The token has usually expired by then anyway | Lost (Phase 2) |
 | Propagation | `quarkus.openapi-generator.<spec>.auth.<scheme>.token-propagation=true` | `quarkus.flow.oidc.client.<key>.token-propagation.enabled=true` |
 | Cache key | `processInstanceId:authName`. One token per instance and auth; never shared between instances | (client, SHA-256 of subject, audience, scopes), linked to instances. Shared across instances of the same user |
-| Cache implementation | Caffeine, per-entry expiry = `expiresAt - proactive-refresh-seconds` | `ConcurrentHashMap` with single flight |
+| Cache implementation | Caffeine, per-entry expiry = `expiresAt - proactive-refresh-seconds` | `quarkus-cache` Caffeine, per-entry expiry = `expiresAt`; refresh window checked on lookup; single flight and links in a map beside it |
 | Proactive refresh | When the entry expires, a background pool (10 threads) uses the **refresh token** returned by the exchange and stores the new tokens | Evicts; the next task gets a new token. Refresh tokens are not used |
 | Persistence | `TokenCacheRepository` SPI. The default in-memory one is a no-op. The JDBC extension stores the access and refresh tokens **in plaintext**, keyed by (instance, auth) | Phase 2 |
 | Cleanup when the instance ends | None. Entries leave on expiry; JDBC rows stay until a read finds them expired | Unlinked on completed/failed/cancelled, orphans evicted |
@@ -321,7 +325,7 @@ Each step ends with green tests and is a checkpoint.
    - ~~Whether Quarkus Flow should ship a `SecurityIdentityAugmentor`.~~ Done (§2.3): no. It ran on every authenticated request; an application augmentor plus the `attribute` property covers custom mechanisms.
    - ~~Whether a token-exchange policy without `subject` passes SDK validation.~~ Done (`TokenExchangeWithoutSubjectSpikeTest`): the workflow is accepted, and today the extension calls `OidcClient.getTokens()` with no `subject_token`. A real IdP rejects that request, so the task fails. Step 4 must skip the exchange when no subject resolves (§1).
 1. **Configuration**: add `token-propagation`, `subject-token.*`, `token-cache.*` to `FlowOidcConfig`; `OidcConfigResolver.resolveTokenPropagation(...)`. Unit tests for the cascade. Done 2026-12-02: `token-propagation` is a group with `Optional<Boolean> enabled()`, which leaves room for more propagation options later. `enabled` has no default, so an entry that doesn't set it (e.g. a task entry with only `name`) falls through to a less specific key.
-2. **Token cache**: `TokenCacheKey`, `CachedToken`, `TokenCacheRepository`, `InMemoryTokenCacheRepository`. Unit tests: concurrent `getOrAcquire` (single flight), linking, orphan eviction, near-expiry miss, no-expiry not cached, key hashing. Done 2026-12-02 in `io.quarkiverse.flow.oidc.cache`. The acquirer runs outside the map's lock; a renewed token keeps the links of the one it replaces. Known limit: if an instance is unlinked while its token is still being acquired, the token is cached with no links and leaves only through the refresh window (background monitor or the next lookup).
+2. **Token cache**: `TokenCacheKey`, `CachedToken`, `TokenCacheRepository`, `InMemoryTokenCacheRepository`. Unit tests: concurrent `getOrAcquire` (single flight), linking, orphan eviction, near-expiry miss, no-expiry not cached, key hashing. Done 2026-12-02 in `io.quarkiverse.flow.oidc.cache`. The acquirer runs outside the map's lock; a renewed token keeps the links of the one it replaces. Revised 2026-12-09 after review: renamed `CaffeineTokenCacheRepository` and moved token storage to the `quarkus-cache` Caffeine cache (§3.2, option C). `FlowOidcProcessor` registers the cache name (`AdditionalCacheNameBuildItem`) and defaults its `per-item-expiration` to `true`. Links now survive a token Caffeine expires on its own. Known limit: if an instance is unlinked while its token is still being acquired, the token is cached with no links and leaves only when it expires or enters the refresh window (background monitor or the next lookup).
 3. **Subject token**: `CapturedSubjectToken` (`@MetaTransient`), `SubjectTokenResolver`, capture listener. Unit tests for the resolution order, the missing-token case, and that `PersistenceMetaUtils.durableMetadata` drops the holder. Done 2026-12-02 in `io.quarkiverse.flow.oidc.subject` (`SubjectTokenCaptureListener` also drops the holder on completed/failed/cancelled). `oidc/runtime` now depends on `openworkflow-persistence-api` for `@MetaTransient`, like `opentelemetry/runtime`. The listener needs the container (request context, identity), so it is covered by the step 6 integration tests rather than unit tests.
 4. **Provider wiring**: decision flow of §1 in `OidcClientAuthProvider`; pass the cache and resolver in through `FlowOidcAuthCustomizer`/`OidcAuthProviderFactory`. Done 2026-12-02. The grant comes from the resolved `EndpointKey` (default client credentials). The cache key's client identity is the named client, or authority + token path + client id for a client built from the policy, never the secret. A subject from input or identity gets `subject_token_type=urn:ietf:params:oauth:token-type:access_token` unless the policy declares a type. The new beans are registered in `FlowOidcProcessor` (the runtime jar isn't indexed).
 5. **Lifecycle + monitor**: unlink on terminal events; `Vertx.setPeriodic` monitor. Done 2026-12-02: `TokenCacheLifecycleListener` is a separate, synchronous `WorkflowExecutionListener` (unlinking is in memory and the SPI is synchronous), so it runs even when identity capture is off. `TokenCacheMonitor` starts on `StartupEvent`, runs each eviction through `executeBlocking` (a persistent repository may block) and cancels its timer on `ShutdownEvent`.

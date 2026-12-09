@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 /**
  * Stores tokens obtained from OIDC clients and links them to the workflow instances that use them.
  * <p>
- * The default implementation, {@link InMemoryTokenCacheRepository}, keeps everything in memory. Provide another bean of
+ * The default implementation, {@link CaffeineTokenCacheRepository}, keeps everything in memory. Provide another bean of
  * this type to replace it.
  * <p>
  * Implementations must be thread-safe.

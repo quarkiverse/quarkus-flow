@@ -10,7 +10,7 @@ import io.quarkiverse.flow.deployment.DiscoveredWorkflowBuildItem;
 import io.quarkiverse.flow.oidc.FlowOidcAuthCustomizer;
 import io.quarkiverse.flow.oidc.TokenAuthPolicy;
 import io.quarkiverse.flow.oidc.TokenAuthPolicyExtractor;
-import io.quarkiverse.flow.oidc.cache.InMemoryTokenCacheRepository;
+import io.quarkiverse.flow.oidc.cache.CaffeineTokenCacheRepository;
 import io.quarkiverse.flow.oidc.cache.TokenCacheLifecycleListener;
 import io.quarkiverse.flow.oidc.cache.TokenCacheMonitor;
 import io.quarkiverse.flow.oidc.metrics.MicrometerFlowOidcMetrics;
@@ -21,6 +21,7 @@ import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
 import io.quarkiverse.flow.oidc.subject.SubjectTokenCaptureListener;
 import io.quarkiverse.flow.oidc.subject.SubjectTokenResolver;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
+import io.quarkus.cache.deployment.spi.AdditionalCacheNameBuildItem;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
@@ -62,7 +63,7 @@ public class FlowOidcProcessor {
                 .addBeanClass(OidcClientRegistry.class)
                 .addBeanClass(OidcClientWorkflowRegistrar.class)
                 .addBeanClass(OidcConfigResolver.class)
-                .addBeanClass(InMemoryTokenCacheRepository.class)
+                .addBeanClass(CaffeineTokenCacheRepository.class)
                 .addBeanClass(TokenCacheLifecycleListener.class)
                 .addBeanClass(TokenCacheMonitor.class)
                 .addBeanClass(SubjectTokenResolver.class)
@@ -70,6 +71,20 @@ public class FlowOidcProcessor {
                 .addBeanClass(NoopFlowOidcMetrics.class)
                 .setUnremovable()
                 .build());
+    }
+
+    /**
+     * Declares the token cache to {@code quarkus-cache}. The repository looks it up through the {@code CacheManager},
+     * which {@code quarkus-cache} doesn't scan for cache names. Per-item expiration lets each token expire on its own
+     * {@code expires_in}.
+     */
+    @BuildStep
+    void registerTokenCache(BuildProducer<AdditionalCacheNameBuildItem> cacheNames,
+            BuildProducer<RunTimeConfigurationDefaultBuildItem> runtimeConfig) {
+        cacheNames.produce(new AdditionalCacheNameBuildItem(CaffeineTokenCacheRepository.CACHE_NAME));
+        runtimeConfig.produce(new RunTimeConfigurationDefaultBuildItem(
+                "quarkus.cache.caffeine.\"" + CaffeineTokenCacheRepository.CACHE_NAME + "\".per-item-expiration",
+                "true"));
     }
 
     @BuildStep

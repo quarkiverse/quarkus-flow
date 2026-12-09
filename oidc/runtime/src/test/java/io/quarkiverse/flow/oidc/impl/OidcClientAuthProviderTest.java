@@ -41,7 +41,8 @@ import cloud.openworkflow.sdk.impl.WorkflowInstanceData;
 import cloud.openworkflow.sdk.impl.WorkflowValueResolver;
 import cloud.openworkflow.sdk.types.Errors;
 import io.quarkiverse.flow.oidc.FlowOidcConfig;
-import io.quarkiverse.flow.oidc.cache.InMemoryTokenCacheRepository;
+import io.quarkiverse.flow.oidc.cache.CaffeineTokenCacheRepository;
+import io.quarkiverse.flow.oidc.cache.TestTokenCaches;
 import io.quarkiverse.flow.oidc.metrics.FlowOidcMetrics;
 import io.quarkiverse.flow.oidc.registry.EndpointKey;
 import io.quarkiverse.flow.oidc.registry.OidcClientRegistry;
@@ -59,7 +60,7 @@ class OidcClientAuthProviderTest {
 
     private OidcConfigResolver configResolver;
     private SubjectTokenResolver subjectTokenResolver;
-    private InMemoryTokenCacheRepository tokenCache;
+    private CaffeineTokenCacheRepository tokenCache;
     private OidcClient client;
     private OidcClientRegistry registry;
     private FlowOidcMetrics metrics;
@@ -78,7 +79,7 @@ class OidcClientAuthProviderTest {
 
         FlowOidcConfig config = mock(FlowOidcConfig.class, RETURNS_DEEP_STUBS);
         when(config.tokenCache().refreshWindow()).thenReturn(Duration.ofSeconds(30));
-        tokenCache = new InMemoryTokenCacheRepository(config);
+        tokenCache = new CaffeineTokenCacheRepository(config, TestTokenCaches.manager());
 
         Tokens tokens = mock(Tokens.class);
         when(tokens.getAccessToken()).thenReturn("negotiated");
