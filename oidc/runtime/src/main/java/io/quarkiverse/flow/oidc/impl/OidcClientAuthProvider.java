@@ -20,6 +20,7 @@ import cloud.openworkflow.sdk.impl.WorkflowContext;
 import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import cloud.openworkflow.sdk.impl.WorkflowError;
 import cloud.openworkflow.sdk.impl.WorkflowException;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 import cloud.openworkflow.sdk.impl.WorkflowValueResolver;
 import cloud.openworkflow.sdk.impl.auth.WorkflowAuthProvider;
 import cloud.openworkflow.sdk.types.Errors;
@@ -208,8 +209,25 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
                     });
         });
 
-        token.whenComplete((t, e) -> metrics.cacheLookup(!acquired.get()));
+        token.whenComplete((t, e) -> {
+            metrics.cacheLookup(!acquired.get());
+            unlinkIfEnded(workflow);
+        });
         return token.thenApply(CachedToken::accessToken);
+    }
+
+    /**
+     * Cancelling, or a failing branch, doesn't wait for running tasks, so this call may have linked the instance after
+     * {@link io.quarkiverse.flow.oidc.cache.TokenCacheLifecycleListener} unlinked it. The SDK sets the final status
+     * before it notifies listeners, so a call that links too late sees that status here, and unlinks again.
+     */
+    private void unlinkIfEnded(WorkflowContext workflow) {
+        WorkflowStatus status = workflow.instanceData().status();
+        if (status == WorkflowStatus.COMPLETED || status == WorkflowStatus.FAULTED
+                || status == WorkflowStatus.CANCELLED) {
+            metrics.tokensEvicted(FlowOidcMetrics.EvictionReason.ORPHAN,
+                    tokenCache.unlinkInstance(workflow.instanceData().id()));
+        }
     }
 
     /**

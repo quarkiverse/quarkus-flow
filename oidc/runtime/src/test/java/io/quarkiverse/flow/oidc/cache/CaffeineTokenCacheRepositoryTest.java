@@ -183,6 +183,39 @@ class CaffeineTokenCacheRepositoryTest {
     }
 
     @Test
+    @DisplayName("unlinking_again_releases_a_token_linked_while_the_instance_was_being_unlinked")
+    void unlinking_again_releases_a_token_linked_while_the_instance_was_being_unlinked() throws Exception {
+        // A cancelled instance can still acquire from a running task; the provider unlinks it again afterwards. That
+        // second unlink must find every link, however the acquisition and the first unlink interleaved. The token is
+        // already stored by another instance, so no acquisition is pending
+        for (int i = 0; i < 5_000; i++) {
+            String instance = "i" + i;
+            String other = "other" + i;
+            TokenCacheKey first = TokenCacheKey.builder("client").subject("first-" + i).build();
+            TokenCacheKey second = TokenCacheKey.builder("client").subject("second-" + i).build();
+            repository.getOrAcquire(first, instance, () -> token("a", 300)).join();
+            repository.getOrAcquire(second, other, () -> token("b", 300)).join();
+            CountDownLatch start = new CountDownLatch(1);
+            Future<?> acquisition = executor.submit(() -> {
+                start.await();
+                return repository.getOrAcquire(second, instance, () -> token("unused", 300)).join();
+            });
+            Future<?> unlink = executor.submit(() -> {
+                start.await();
+                return repository.unlinkInstance(instance);
+            });
+            start.countDown();
+            acquisition.get(5, TimeUnit.SECONDS);
+            unlink.get(5, TimeUnit.SECONDS);
+
+            repository.unlinkInstance(instance);
+            repository.unlinkInstance(other);
+
+            assertThat(repository.size()).as("tokens left after round %d", i).isZero();
+        }
+    }
+
+    @Test
     @DisplayName("unlinking_an_instance_keeps_tokens_of_other_instances")
     void unlinking_an_instance_keeps_tokens_of_other_instances() {
         repository.getOrAcquire(KEY, "i1", () -> token("a", 300)).join();

@@ -88,7 +88,14 @@ public class CaffeineTokenCacheRepository implements TokenCacheRepository {
         states.compute(key, (k, current) -> {
             KeyState state = current != null ? current : new KeyState();
             if (instanceId != null) {
+                // Both sides of the link change together, and the instance's side inside its own compute, so
+                // unlinkInstance either finds the key or runs before the link exists: never in between
                 state.instances.add(instanceId);
+                instanceLinks.compute(instanceId, (id, keys) -> {
+                    Set<TokenCacheKey> linked = keys != null ? keys : new HashSet<>();
+                    linked.add(key);
+                    return linked;
+                });
             }
             if (state.pending != null) {
                 result.set(state.pending);
@@ -106,9 +113,6 @@ public class CaffeineTokenCacheRepository implements TokenCacheRepository {
             }
             return state.idle() ? null : state;
         });
-        if (instanceId != null) {
-            instanceLinks.computeIfAbsent(instanceId, id -> ConcurrentHashMap.newKeySet()).add(key);
-        }
         if (result.get() == created) {
             acquire(key, created, () -> acquirer.apply(replaced.get()));
         }

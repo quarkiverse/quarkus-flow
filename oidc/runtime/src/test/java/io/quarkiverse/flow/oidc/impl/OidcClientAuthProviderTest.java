@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -38,6 +39,7 @@ import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import cloud.openworkflow.sdk.impl.WorkflowError;
 import cloud.openworkflow.sdk.impl.WorkflowException;
 import cloud.openworkflow.sdk.impl.WorkflowInstanceData;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 import cloud.openworkflow.sdk.impl.WorkflowValueResolver;
 import cloud.openworkflow.sdk.types.Errors;
 import io.quarkiverse.flow.oidc.FlowOidcConfig;
@@ -304,6 +306,34 @@ class OidcClientAuthProviderTest {
 
         assertThat(content).isEqualTo("negotiated");
         verify(workflowRegistrar).registerDynamicOidcClientFor(eq(endpointKey), any(), any());
+    }
+
+    @Test
+    @DisplayName("instance_that_ended_during_the_call_does_not_keep_the_token")
+    void instance_that_ended_during_the_call_does_not_keep_the_token() {
+        // Cancelling doesn't wait for running tasks: the instance was unlinked before this call linked it
+        WorkflowContext cancelled = workflow("i1");
+        when(cancelled.instanceData().status()).thenReturn(WorkflowStatus.CANCELLED);
+
+        String content = provider(OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS, Map.of(), true)
+                .content(cancelled, task, DOWNSTREAM, "GET").join();
+
+        assertThat(content).isEqualTo("negotiated");
+        assertThat(tokenCache.size()).isZero();
+        verify(metrics).tokensEvicted(FlowOidcMetrics.EvictionReason.ORPHAN, 1);
+    }
+
+    @Test
+    @DisplayName("running_instance_keeps_the_token")
+    void running_instance_keeps_the_token() {
+        WorkflowContext running = workflow("i1");
+        when(running.instanceData().status()).thenReturn(WorkflowStatus.RUNNING);
+
+        provider(OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS, Map.of(), true)
+                .content(running, task, DOWNSTREAM, "GET").join();
+
+        assertThat(tokenCache.size()).isEqualTo(1);
+        verify(metrics, never()).tokensEvicted(any(), anyInt());
     }
 
     @Test

@@ -227,6 +227,22 @@ The password grant is deprecated (OAuth 2.0 Security BCP) and is never cached.
 
 `TokenLifecycleListener` (the listener from §2.1) handles `onWorkflowCompleted`, `onWorkflowFailed` and `onWorkflowCancelled`: it calls `unlinkInstance` and removes the `CapturedSubjectToken` metadata entry, so the token doesn't outlive the run even if the instance object stays referenced. Suspended instances keep both.
 
+Review found that an instance can be linked after it was unlinked. Cancelling (`WorkflowMutableInstance.internalCancel`) sets `CANCELLED`, notifies the listeners and cancels pending futures, but doesn't wait for a task that is running; a branch failing a fork does the same with `onWorkflowFailed`. A task already in `content()` then calls `getOrAcquire` after the unlink, and the instance keeps the token and its two link entries forever. A spike confirmed it: after `unlinkInstance(A)`, a call for `A` and one for `B`, ending `B` evicted nothing (2026-12-09). A second race lost links even without a late call: the instance's side of the link was added outside any lock, so it could go into the set `unlinkInstance` had just removed.
+
+Decision:
+
+- `getOrAcquire` adds both sides of a link inside the key's `compute`, the instance side inside `instanceLinks.compute`. `unlinkInstance` either finds the key or runs before the link exists. Lock order is always key, then instance; `unlinkInstance` never holds both.
+- After each cached call, the provider reads the instance status. If it is `COMPLETED`, `FAULTED` or `CANCELLED`, it calls `unlinkInstance` again. The SDK sets the final status before it notifies listeners (`status(...)`, then `publishEvent(...)`, for the three outcomes), so a call that links after the listener's unlink always sees the final status. In the normal case this second unlink finds nothing.
+
+| Option | Pros | Cons |
+|---|---|---|
+| **Atomic link and a status check in the provider (chosen)** | Covers both races; no extra state or timeout; the `TokenCacheRepository` SPI doesn't change | Relies on the SDK setting the status before notifying listeners |
+| Tombstones for unlinked instances in the repository | Self-contained, independent of the SDK | The tombstone lifetime is arbitrary (too short leaks, too long costs memory); every SPI implementation must repeat it |
+| Pass an "instance ended" check to `getOrAcquire` | Atomic where the link is made | Changes the public SPI |
+| Atomic link only | Smallest change | Misses the late call, which is the common case in the spike |
+
+This doesn't cover an acquisition still pending when its last instance is unlinked: the token it stores has no link.
+
 ### 4. Proactive refresh
 
 Correctness doesn't depend on the monitor. `getOrAcquire` already treats a token that expires within the window as a miss, so the next task gets a new one. The monitor removes those entries in the background so expired tokens don't stay in memory, and an exchanged token isn't kept past its life when the instance is idle.
