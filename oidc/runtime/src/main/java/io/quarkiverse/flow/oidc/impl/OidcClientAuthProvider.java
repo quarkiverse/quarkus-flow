@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +31,7 @@ import io.quarkiverse.flow.oidc.registry.EndpointKey;
 import io.quarkiverse.flow.oidc.registry.OidcClientRegistry;
 import io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar;
 import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
+import io.quarkiverse.flow.oidc.subject.SubjectTokenExpiry;
 import io.quarkiverse.flow.oidc.subject.SubjectTokenResolver;
 import io.quarkus.oidc.client.OidcClient;
 import io.quarkus.oidc.client.Tokens;
@@ -49,14 +51,19 @@ import io.smallrye.mutiny.Uni;
  * <li><b>Token propagation</b> ({@code quarkus.flow.oidc.client.<key>.token-propagation.enabled}): the subject token is
  * returned unchanged and no OIDC client is used.</li>
  * <li><b>Token exchange</b>: the subject token comes from the policy, the workflow input or the caller's identity
- * ({@link SubjectTokenResolver}). The exchanged token is cached per subject.</li>
+ * ({@link SubjectTokenResolver}). The exchanged token is cached per subject. With
+ * {@code token-exchange.refresh-token.enabled}, the exchange also asks for a refresh token, and an expired exchanged
+ * token is renewed with it instead of exchanging the subject token again, which may have expired too (for example after
+ * a {@code listen}). If the renewal fails, the subject token is exchanged again.</li>
  * <li><b>Client credentials</b>: the token is cached per client, audience and scopes.</li>
  * <li>Other grants (password, refresh token) are negotiated on every call and never cached.</li>
  * </ol>
  * The returned {@code access_token} is attached by the SDK as {@code Authorization: Bearer <token>}.
  * <p>
  * Without a subject token, propagation and exchange fail with the spec's authentication error (401) and the call is not
- * sent: the SDK attaches the header whatever the content, so returning nothing would send {@code Bearer null}.
+ * sent: the SDK attaches the header whatever the content, so returning nothing would send {@code Bearer null}. The same
+ * happens when the subject token is a JWT that has expired, instead of a rejection by the downstream service or the
+ * authorization server.
  */
 public final class OidcClientAuthProvider implements WorkflowAuthProvider {
 
@@ -67,6 +74,10 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
     static final String ACTOR_TOKEN = "actor_token";
     static final String ACTOR_TOKEN_TYPE = "actor_token_type";
     static final String ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token";
+    static final String REQUESTED_TOKEN_TYPE = "requested_token_type";
+    static final String REFRESH_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:refresh_token";
+    static final String REFRESH_EXPIRES_IN = "refresh_expires_in";
+    static final String REFRESH_GRANT = "refresh_token";
 
     private final OidcClientRegistry clientRegistry;
     private final OidcConfigResolver configResolver;
@@ -117,8 +128,14 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
         final String declaredSubject = dynamicParams.get(SUBJECT_TOKEN);
 
         if (configResolver.resolveTokenPropagation(workflowId, task.taskName(), authPolicyName)) {
-            Optional<String> subject = subjectTokenResolver.resolve(workflow, task.taskName(), authPolicyName, declaredSubject);
-            metrics.tokenPropagated(subject.isPresent());
+            Optional<String> subject = subjectTokenResolver.resolve(workflow, task.taskName(), authPolicyName,
+                    declaredSubject);
+            Optional<WorkflowException> expired = subject
+                    .flatMap(token -> expiredSubjectToken(workflow, task, token, "token propagation"));
+            metrics.tokenPropagated(subject.isPresent() && expired.isEmpty());
+            if (expired.isPresent()) {
+                return CompletableFuture.failedFuture(expired.get());
+            }
             return subject.map(CompletableFuture::completedFuture)
                     .orElseGet(() -> missingSubjectToken(workflow, task, declaredSubject, "token propagation"));
         }
@@ -143,6 +160,11 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
             subjectTokenType = params.get(SUBJECT_TOKEN_TYPE);
             actorToken = params.get(ACTOR_TOKEN);
             actorTokenType = params.get(ACTOR_TOKEN_TYPE);
+            // A refresh token is only kept, and so only worth asking for, in the cache
+            if (tokenCacheEnabled
+                    && configResolver.resolveExchangeRefreshToken(workflowId, task.taskName(), authPolicyName)) {
+                params.put(REQUESTED_TOKEN_TYPE, REFRESH_TOKEN_TYPE);
+            }
         } else if (endpointKey.grant() == OAuth2AuthenticationDataGrant.CLIENT_CREDENTIALS) {
             subjectToken = null;
             subjectTokenType = null;
@@ -153,6 +175,10 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
         }
 
         if (!tokenCacheEnabled) {
+            Optional<WorkflowException> expired = expiredSubjectToken(workflow, task, subjectToken, "token exchange");
+            if (expired.isPresent()) {
+                return CompletableFuture.failedFuture(expired.get());
+            }
             return negotiate(workflow, task, uri, endpointKey, clientName, params).thenApply(Tokens::getAccessToken);
         }
         TokenCacheKey key = TokenCacheKey.builder(clientIdentity(endpointKey, clientName))
@@ -163,14 +189,51 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
                 .scopes(endpointKey.scopes())
                 .build();
         AtomicBoolean acquired = new AtomicBoolean();
-        CompletableFuture<CachedToken> token = tokenCache.getOrAcquire(key, workflow.instanceData().id(), () -> {
+        CompletableFuture<CachedToken> token = tokenCache.getOrAcquire(key, workflow.instanceData().id(), previous -> {
             acquired.set(true);
-            return negotiate(workflow, task, uri, endpointKey, clientName, params)
-                    .thenApply(OidcClientAuthProvider::toCachedToken);
+            Supplier<CompletableFuture<CachedToken>> obtain = () -> expiredSubjectToken(workflow, task, subjectToken,
+                    "token exchange")
+                    .<CompletableFuture<CachedToken>> map(CompletableFuture::failedFuture)
+                    .orElseGet(() -> negotiate(workflow, task, uri, endpointKey, clientName, params)
+                            .thenApply(tokens -> toCachedToken(tokens, null)));
+            if (previous == null || !previous.renewable()) {
+                return obtain.get();
+            }
+            // Renew first: the subject token may have expired since the exchange
+            return refresh(workflow, task, uri, endpointKey, clientName, previous)
+                    .exceptionallyCompose(error -> {
+                        LOG.debug("Flow OIDC: renewing the token of task '{}' failed ({}), exchanging again",
+                                task.taskName(), error.getClass().getSimpleName());
+                        return obtain.get();
+                    });
         });
 
         token.whenComplete((t, e) -> metrics.cacheLookup(!acquired.get()));
         return token.thenApply(CachedToken::accessToken);
+    }
+
+    /**
+     * The spec's authentication error for a subject token that is a JWT past its {@code exp}, or empty when it isn't (an
+     * opaque token, or no subject token at all). Sending it would only get it rejected downstream or by the token
+     * endpoint, with a less helpful error.
+     */
+    private Optional<WorkflowException> expiredSubjectToken(WorkflowContext workflow, TaskContext task,
+            String subjectToken, String purpose) {
+        return SubjectTokenExpiry.expiredAt(subjectToken, Instant.now()).map(expiredAt -> {
+            String policy = authPolicyName == null ? "" : " (policy '" + authPolicyName + "')";
+            String details = "Task '" + task.taskName() + "' of " + workflow.definition().id() + policy
+                    + " has a subject token that expired at " + expiredAt + ". Start the instance with a fresh token"
+                    + ("token exchange".equals(purpose)
+                            ? ", or set token-exchange.refresh-token.enabled so the exchanged token is renewed."
+                            : ".");
+            LOG.debug("Flow OIDC: expired subject token for {}. {}", purpose, details);
+            return new WorkflowException(WorkflowError
+                    .error(Errors.AUTHENTICATION.toString(), Errors.AUTHENTICATION.status())
+                    .instance(task.position().jsonPointer())
+                    .title("Subject token expired for " + purpose)
+                    .details(details)
+                    .build());
+        });
     }
 
     /**
@@ -191,17 +254,38 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
                 .build()));
     }
 
+    /**
+     * Renews {@code previous} with its refresh token, using the client that obtained it.
+     */
+    private CompletableFuture<CachedToken> refresh(WorkflowContext workflow, TaskContext task, URI uri,
+            EndpointKey endpointKey, Optional<String> clientName, CachedToken previous) {
+        Duration connectionTimeout = configResolver.resolveConnectionTimeout(
+                workflow.definition().id(), task.taskName(), authPolicyName);
+        return oidcClient(workflow, task, uri, endpointKey, clientName, connectionTimeout)
+                .onItem().transformToUni(client -> client.refreshTokens(previous.refreshToken())
+                        .ifNoItem().after(connectionTimeout).fail())
+                .subscribeAsCompletionStage()
+                .whenComplete((tokens, error) -> metrics.tokenRequested(REFRESH_GRANT, error == null))
+                .thenApply(tokens -> toCachedToken(tokens, previous));
+    }
+
+    /**
+     * First the static OidcClients built at build time or configured by users; if none is found, the OidcClient
+     * configured or found at runtime (might require runtime expression evaluation).
+     */
+    private Uni<OidcClient> oidcClient(WorkflowContext workflow, TaskContext task, URI uri, EndpointKey endpointKey,
+            Optional<String> clientName, Duration connectionTimeout) {
+        return clientName
+                .map(clientRegistry::get)
+                .map(Uni.createFrom()::item)
+                .orElseGet(() -> configureOidcClientInRuntime(workflow, task, endpointKey, uri, connectionTimeout));
+    }
+
     private CompletableFuture<Tokens> negotiate(WorkflowContext workflow, TaskContext task, URI uri,
             EndpointKey endpointKey, Optional<String> clientName, Map<String, String> params) {
         Duration connectionTimeout = configResolver.resolveConnectionTimeout(
                 workflow.definition().id(), task.taskName(), authPolicyName);
-
-        // First try the configured static OidcClients built in build-time or configured by users;
-        // if none is found, try to configure/find the OidcClient in runtime (might require runtime expression evaluation)
-        final Uni<OidcClient> clientUni = clientName
-                .map(clientRegistry::get)
-                .map(Uni.createFrom()::item)
-                .orElseGet(() -> configureOidcClientInRuntime(workflow, task, endpointKey, uri, connectionTimeout));
+        final Uni<OidcClient> clientUni = oidcClient(workflow, task, uri, endpointKey, clientName, connectionTimeout);
 
         String grant = endpointKey.grant() == null ? null : endpointKey.grant().value();
         return clientUni
@@ -253,9 +337,37 @@ public final class OidcClientAuthProvider implements WorkflowAuthProvider {
                 + Objects.requireNonNullElse(endpointKey.clientSecret(), "");
     }
 
-    private static CachedToken toCachedToken(Tokens tokens) {
+    /**
+     * @param renewed the token these tokens renew, whose refresh token is kept when the server doesn't rotate it; or
+     *        {@code null}
+     */
+    private static CachedToken toCachedToken(Tokens tokens, CachedToken renewed) {
         Long expiresAt = tokens.getAccessTokenExpiresAt();
+        Instant now = Instant.now();
+        String refreshToken = tokens.getRefreshToken();
+        Instant refreshExpiresAt = refreshToken == null ? null : refreshExpiresAt(tokens, refreshToken, now);
+        if (refreshToken == null && renewed != null) {
+            refreshToken = renewed.refreshToken();
+            refreshExpiresAt = renewed.refreshExpiresAt();
+        }
         return new CachedToken(tokens.getAccessToken(), expiresAt == null ? null : Instant.ofEpochSecond(expiresAt),
-                Instant.now());
+                now, refreshToken, refreshExpiresAt);
+    }
+
+    /**
+     * {@code refresh_expires_in} when the server sends a positive one (a Keycloak extension), otherwise the refresh
+     * token's own {@code exp} when it is a JWT; {@code null} when neither says.
+     */
+    private static Instant refreshExpiresAt(Tokens tokens, String refreshToken, Instant now) {
+        try {
+            String expiresIn = tokens.get(REFRESH_EXPIRES_IN);
+            long seconds = expiresIn == null ? 0 : Long.parseLong(expiresIn);
+            if (seconds > 0) {
+                return now.plusSeconds(seconds);
+            }
+        } catch (RuntimeException e) {
+            // Not a number: fall back to the token itself
+        }
+        return SubjectTokenExpiry.expiresAt(refreshToken).orElse(null);
     }
 }

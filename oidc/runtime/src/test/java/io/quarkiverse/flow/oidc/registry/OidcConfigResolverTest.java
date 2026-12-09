@@ -415,6 +415,22 @@ class OidcConfigResolverTest {
         assertThat(resolver.resolveSubjectInputKey(workflowId, "my-task", null)).isEqualTo("subjectToken");
     }
 
+    @Test
+    @DisplayName("exchange_refresh_token_is_off_unless_a_key_enables_it")
+    void exchange_refresh_token_is_off_unless_a_key_enables_it() {
+        WorkflowDefinitionId workflowId = createWorkflowId("test-ns", "test-workflow", "1.0.0");
+        assertThat(resolver.resolveExchangeRefreshToken(workflowId, "charge", "my-policy")).isFalse();
+
+        FlowOidcConfig.ExchangeRefreshTokenConfig refresh = mock(FlowOidcConfig.ExchangeRefreshTokenConfig.class);
+        when(refresh.enabled()).thenReturn(Optional.of(true));
+        FlowOidcConfig.ClientOverrideConfig override = mock(FlowOidcConfig.ClientOverrideConfig.class,
+                org.mockito.Mockito.RETURNS_DEEP_STUBS);
+        when(override.tokenExchange().refreshToken()).thenReturn(refresh);
+        clientOverrides.put("test-ns:test-workflow", override);
+
+        assertThat(resolver.resolveExchangeRefreshToken(workflowId, "charge", null)).isTrue();
+    }
+
     private void globalSubjectToken(String inputKey, boolean enabled, Optional<String> attribute) {
         FlowOidcConfig.SecurityIdentityConfig identity = mock(FlowOidcConfig.SecurityIdentityConfig.class);
         when(identity.enabled()).thenReturn(enabled);

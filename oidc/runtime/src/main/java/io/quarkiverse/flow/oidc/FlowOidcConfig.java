@@ -74,6 +74,11 @@ public interface FlowOidcConfig {
         SubjectTokenOverrideConfig subjectToken();
 
         /**
+         * Token exchange options for this key.
+         */
+        TokenExchangeConfig tokenExchange();
+
+        /**
          * The Quarkus OIDC client name to use, configured under {@code quarkus.oidc-client.<name>}. That client's own
          * configuration governs the token endpoint and its request timeouts.
          */
@@ -112,6 +117,37 @@ public interface FlowOidcConfig {
          * <p>
          * Unset entries don't override a less specific key, so a task-level entry that only sets
          * {@link ClientOverrideConfig#name()} keeps the workflow-level value. When no key sets it, propagation is off.
+         */
+        Optional<Boolean> enabled();
+    }
+
+    /**
+     * Token exchange options for one workflow, task or named authentication policy.
+     */
+    interface TokenExchangeConfig {
+
+        /**
+         * Renewal of the exchanged token with a refresh token.
+         */
+        ExchangeRefreshTokenConfig refreshToken();
+    }
+
+    /**
+     * Renewal of the exchanged token with a refresh token, so a task that runs after the caller's token expired (for
+     * example after a {@code listen}) still acts for the caller.
+     */
+    interface ExchangeRefreshTokenConfig {
+
+        /**
+         * Whether to ask for a refresh token in the exchange ({@code requested_token_type} set to
+         * {@code urn:ietf:params:oauth:token-type:refresh_token}) and renew the exchanged token with it once it expires,
+         * instead of exchanging the subject token again. Needs the token cache.
+         * <p>
+         * The authorization server must allow it, or the exchange fails: in Keycloak, set the requesting client's
+         * {@code standard.token.exchange.enableRefreshRequestedTokenType} to {@code SAME_SESSION}. The refresh token then
+         * lives as long as the caller's session.
+         * <p>
+         * Unset entries don't override a less specific key. When no key sets it, it is off.
          */
         Optional<Boolean> enabled();
     }

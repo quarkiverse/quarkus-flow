@@ -310,6 +310,164 @@ class OidcClientAuthProviderTest {
         verify(client, times(2)).getTokens();
     }
 
+    @Test
+    @DisplayName("exchange_asks_for_a_refresh_token_when_enabled")
+    void exchange_asks_for_a_refresh_token_when_enabled() {
+        when(configResolver.resolveExchangeRefreshToken(any(), any(), any())).thenReturn(true);
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.of("user-token"));
+
+        provider(EXCHANGE, Map.of(), true).content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+
+        assertThat(requestedParams()).containsEntry("requested_token_type",
+                "urn:ietf:params:oauth:token-type:refresh_token");
+    }
+
+    @Test
+    @DisplayName("exchange_does_not_ask_for_a_refresh_token_by_default_or_without_the_cache")
+    void exchange_does_not_ask_for_a_refresh_token_by_default_or_without_the_cache() {
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.of("user-token"));
+        provider(EXCHANGE, Map.of(), true).content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+        assertThat(requestedParams()).doesNotContainKey("requested_token_type");
+
+        when(configResolver.resolveExchangeRefreshToken(any(), any(), any())).thenReturn(true);
+        provider(EXCHANGE, Map.of(), false).content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+        assertThat(requestedParams()).doesNotContainKey("requested_token_type");
+    }
+
+    @Test
+    @DisplayName("expired_exchanged_token_is_renewed_with_its_refresh_token")
+    void expired_exchanged_token_is_renewed_with_its_refresh_token() {
+        when(configResolver.resolveExchangeRefreshToken(any(), any(), any())).thenReturn(true);
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.of("user-token"));
+        // Expires inside the 30s refresh window, so the next call renews it
+        Tokens exchanged = tokens("exchanged", 10, "rt-1", "1800");
+        Tokens renewed = tokens("renewed", 300, "rt-2", "1800");
+        when(client.getTokens(anyMap())).thenReturn(item(exchanged));
+        when(client.refreshTokens("rt-1")).thenReturn(item(renewed));
+        OidcClientAuthProvider provider = provider(EXCHANGE, Map.of(), true);
+
+        String first = provider.content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+        String second = provider.content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+
+        assertThat(first).isEqualTo("exchanged");
+        assertThat(second).isEqualTo("renewed");
+        verify(client, times(1)).getTokens(anyMap());
+        verify(client).refreshTokens("rt-1");
+        verify(metrics).tokenRequested("refresh_token", true);
+    }
+
+    @Test
+    @DisplayName("failed_renewal_exchanges_the_subject_token_again")
+    void failed_renewal_exchanges_the_subject_token_again() {
+        when(configResolver.resolveExchangeRefreshToken(any(), any(), any())).thenReturn(true);
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.of("user-token"));
+        Tokens exchanged = tokens("exchanged", 10, "rt-1", "1800");
+        Tokens exchangedAgain = tokens("exchanged-again", 300, "rt-2", "1800");
+        when(client.getTokens(anyMap())).thenReturn(item(exchanged), item(exchangedAgain));
+        when(client.refreshTokens("rt-1"))
+                .thenReturn(io.smallrye.mutiny.Uni.createFrom().failure(new IllegalStateException("Session not active")));
+        OidcClientAuthProvider provider = provider(EXCHANGE, Map.of(), true);
+
+        provider.content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+        String second = provider.content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+
+        assertThat(second).isEqualTo("exchanged-again");
+        verify(client, times(2)).getTokens(anyMap());
+        verify(metrics).tokenRequested("refresh_token", false);
+    }
+
+    @Test
+    @DisplayName("renewal_works_after_the_subject_token_expired")
+    void renewal_works_after_the_subject_token_expired() throws InterruptedException {
+        when(configResolver.resolveExchangeRefreshToken(any(), any(), any())).thenReturn(true);
+        Instant expiry = Instant.now().plusSeconds(1);
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.of(jwt(expiry)));
+        Tokens exchanged = tokens("exchanged", 10, "rt-1", "1800");
+        Tokens renewed = tokens("renewed", 300, "rt-2", "1800");
+        when(client.getTokens(anyMap())).thenReturn(item(exchanged));
+        when(client.refreshTokens("rt-1")).thenReturn(item(renewed));
+        OidcClientAuthProvider provider = provider(EXCHANGE, Map.of(), true);
+        provider.content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+
+        // As after a listen: the caller's token is past its exp
+        while (!Instant.now().isAfter(expiry.plusMillis(100))) {
+            Thread.sleep(50);
+        }
+        String second = provider.content(workflow("i1"), task, DOWNSTREAM, "GET").join();
+
+        assertThat(second).isEqualTo("renewed");
+        verify(client, times(1)).getTokens(anyMap());
+    }
+
+    @Test
+    @DisplayName("exchange_of_an_expired_subject_token_fails_with_a_clear_error_and_requests_nothing")
+    void exchange_of_an_expired_subject_token_fails_with_a_clear_error_and_requests_nothing() {
+        when(subjectTokenResolver.resolve(any(), any(), any(), any()))
+                .thenReturn(Optional.of(jwt(Instant.parse("2026-01-01T00:00:00Z"))));
+
+        WorkflowError error = failure(provider(EXCHANGE, Map.of(), true));
+
+        assertThat(error.type()).isEqualTo(Errors.AUTHENTICATION.toString());
+        assertThat(error.status()).isEqualTo(401);
+        assertThat(error.title()).isEqualTo("Subject token expired for token exchange");
+        assertThat(error.details())
+                .contains("expired at 2026-01-01T00:00:00Z")
+                .contains("token-exchange.refresh-token.enabled");
+        verify(client, never()).getTokens(anyMap());
+    }
+
+    @Test
+    @DisplayName("propagation_of_an_expired_subject_token_fails_with_a_clear_error")
+    void propagation_of_an_expired_subject_token_fails_with_a_clear_error() {
+        when(configResolver.resolveTokenPropagation(any(), any(), any())).thenReturn(true);
+        when(subjectTokenResolver.resolve(any(), any(), any(), any()))
+                .thenReturn(Optional.of(jwt(Instant.parse("2026-01-01T00:00:00Z"))));
+
+        WorkflowError error = failure(provider(EXCHANGE, Map.of(), true));
+
+        assertThat(error.title()).isEqualTo("Subject token expired for token propagation");
+        assertThat(error.details()).doesNotContain("refresh-token");
+        verify(metrics).tokenPropagated(false);
+    }
+
+    @Test
+    @DisplayName("opaque_subject_token_is_sent_without_an_expiry_check")
+    void opaque_subject_token_is_sent_without_an_expiry_check() {
+        when(configResolver.resolveTokenPropagation(any(), any(), any())).thenReturn(true);
+        when(subjectTokenResolver.resolve(any(), any(), any(), any())).thenReturn(Optional.of("opaque.token"));
+
+        assertThat(provider(EXCHANGE, Map.of(), true).content(workflow("i1"), task, DOWNSTREAM, "GET").join())
+                .isEqualTo("opaque.token");
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, String> requestedParams() {
+        ArgumentCaptor<Map<String, String>> params = ArgumentCaptor.forClass(Map.class);
+        verify(client, org.mockito.Mockito.atLeastOnce()).getTokens(params.capture());
+        return params.getValue();
+    }
+
+    private static Tokens tokens(String accessToken, long expiresInSeconds, String refreshToken,
+            String refreshExpiresIn) {
+        Tokens tokens = mock(Tokens.class);
+        when(tokens.getAccessToken()).thenReturn(accessToken);
+        when(tokens.getAccessTokenExpiresAt()).thenReturn(Instant.now().plusSeconds(expiresInSeconds).getEpochSecond());
+        when(tokens.getRefreshToken()).thenReturn(refreshToken);
+        when(tokens.get("refresh_expires_in")).thenReturn(refreshExpiresIn);
+        return tokens;
+    }
+
+    private static io.smallrye.mutiny.Uni<Tokens> item(Tokens tokens) {
+        return io.smallrye.mutiny.Uni.createFrom().item(tokens);
+    }
+
+    private static String jwt(Instant exp) {
+        java.util.Base64.Encoder encoder = java.util.Base64.getUrlEncoder().withoutPadding();
+        String payload = "{\"sub\":\"alice\",\"exp\":" + exp.getEpochSecond() + "}";
+        return encoder.encodeToString("{\"alg\":\"none\"}".getBytes()) + "."
+                + encoder.encodeToString(payload.getBytes()) + ".sig";
+    }
+
     private WorkflowError failure(OidcClientAuthProvider provider) {
         CompletableFuture<String> content = provider.content(workflow("i1"), task, DOWNSTREAM, "GET");
 

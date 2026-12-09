@@ -2,6 +2,7 @@ package io.quarkiverse.flow.oidc.cache;
 
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -21,15 +22,25 @@ public interface TokenCacheRepository {
      * A token that expires within the refresh window counts as missing. Concurrent calls for the same key while a token
      * is being obtained share that one acquisition. A failed acquisition is not cached: every caller waiting on it gets
      * the failure, and the next call tries again. A token without a known expiry ({@link CachedToken#hasExpiry()} is
-     * {@code false}) is returned but not stored.
+     * {@code false}) is returned but not stored. A renewable token ({@link CachedToken#renewable()}) is kept until its
+     * refresh token expires, so the acquirer can renew it.
      *
      * @param key the cache key
      * @param instanceId the workflow instance using the token, or {@code null} to cache without linking
-     * @param acquirer obtains a new token; called at most once per acquisition
+     * @param acquirer obtains a new token, given the token it replaces (one that entered the refresh window, or
+     *        {@code null}); called at most once per acquisition
      * @return the token
      */
     CompletableFuture<CachedToken> getOrAcquire(TokenCacheKey key, String instanceId,
-            Supplier<CompletableFuture<CachedToken>> acquirer);
+            Function<CachedToken, CompletableFuture<CachedToken>> acquirer);
+
+    /**
+     * Same as {@link #getOrAcquire(TokenCacheKey, String, Function)}, for an acquirer that doesn't renew tokens.
+     */
+    default CompletableFuture<CachedToken> getOrAcquire(TokenCacheKey key, String instanceId,
+            Supplier<CompletableFuture<CachedToken>> acquirer) {
+        return getOrAcquire(key, instanceId, previous -> acquirer.get());
+    }
 
     /**
      * Removes the links of a terminated instance and evicts the tokens no other instance is linked to.
@@ -40,7 +51,7 @@ public interface TokenCacheRepository {
     int unlinkInstance(String instanceId);
 
     /**
-     * Evicts the tokens that expire within {@code window}.
+     * Evicts the tokens that expire within {@code window}; for a renewable token, when its refresh token does.
      *
      * @param window the refresh window
      * @return how many tokens were evicted

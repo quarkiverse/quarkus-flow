@@ -2,6 +2,7 @@ package io.quarkiverse.flow.oidc.cache;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -9,6 +10,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import jakarta.annotation.Priority;
@@ -28,7 +30,8 @@ import io.quarkus.cache.CaffeineCache;
  * Default {@link TokenCacheRepository}: tokens live in the {@code quarkus-cache} Caffeine cache {@value #CACHE_NAME}
  * and are lost on restart.
  * <p>
- * The cache stores only obtained tokens, each expiring on its own {@code expires_in}. Coordination per key lives
+ * The cache stores only obtained tokens, each expiring on its own {@code expires_in}, or for a renewable token when its
+ * refresh token expires, so the acquirer can renew it. Coordination per key lives
  * beside it: the acquisition in progress, which every caller for that key waits on (single flight), and the instances
  * linked to the key. Every change for a key happens inside {@link ConcurrentHashMap#compute} on that key, so lookups,
  * renewals and evictions of one key never interleave. The acquirer runs outside that lock, so no token request blocks
@@ -78,9 +81,10 @@ public class CaffeineTokenCacheRepository implements TokenCacheRepository {
 
     @Override
     public CompletableFuture<CachedToken> getOrAcquire(TokenCacheKey key, String instanceId,
-            Supplier<CompletableFuture<CachedToken>> acquirer) {
+            Function<CachedToken, CompletableFuture<CachedToken>> acquirer) {
         CompletableFuture<CachedToken> created = new CompletableFuture<>();
         AtomicReference<CompletableFuture<CachedToken>> result = new AtomicReference<>();
+        AtomicReference<CachedToken> replaced = new AtomicReference<>();
         states.compute(key, (k, current) -> {
             KeyState state = current != null ? current : new KeyState();
             if (instanceId != null) {
@@ -93,10 +97,9 @@ public class CaffeineTokenCacheRepository implements TokenCacheRepository {
                 if (cached != null && !cached.expiresWithin(refreshWindow, clock.instant())) {
                     result.set(CompletableFuture.completedFuture(cached));
                 } else {
-                    // Only this caller acquires; the others find the pending acquisition
-                    if (cached != null) {
-                        invalidate(key);
-                    }
+                    // Only this caller acquires; the others find the pending acquisition. The token it replaces stays
+                    // stored until then, so a renewable one is still there if the renewal fails
+                    replaced.set(cached);
                     state.pending = created;
                     result.set(created);
                 }
@@ -107,7 +110,7 @@ public class CaffeineTokenCacheRepository implements TokenCacheRepository {
             instanceLinks.computeIfAbsent(instanceId, id -> ConcurrentHashMap.newKeySet()).add(key);
         }
         if (result.get() == created) {
-            acquire(key, created, acquirer);
+            acquire(key, created, () -> acquirer.apply(replaced.get()));
         }
         return result.get();
     }
@@ -142,7 +145,7 @@ public class CaffeineTokenCacheRepository implements TokenCacheRepository {
             TokenCacheKey key = (TokenCacheKey) stored;
             states.compute(key, (k, state) -> {
                 CachedToken token = storedToken(key);
-                if (token != null && token.expiresWithin(window, clock.instant())) {
+                if (token != null && token.uselessWithin(window, clock.instant())) {
                     invalidate(key);
                     evicted.incrementAndGet();
                 }
@@ -201,17 +204,26 @@ public class CaffeineTokenCacheRepository implements TokenCacheRepository {
     }
 
     /**
-     * Stores {@code token} until it expires. Tokens without a known expiry, or already expired, are not stored.
+     * Stores {@code token} until it is no longer useful ({@link CachedToken#keepUntil()}), replacing the token it renews.
+     * Tokens without a known expiry, or already useless, are not stored, and the token they replace is dropped. A
+     * renewable token whose refresh token has no known expiry is stored without a time to live: unlinking its instances
+     * evicts it.
      */
     private void store(TokenCacheKey key, CachedToken token) {
-        if (tokens == null || !token.hasExpiry()) {
+        if (tokens == null) {
             return;
         }
-        Duration timeToLive = Duration.between(clock.instant(), token.expiresAt());
-        if (!timeToLive.isPositive()) {
+        Instant keepUntil = token.keepUntil();
+        Duration timeToLive = keepUntil == null ? null : Duration.between(clock.instant(), keepUntil);
+        if (!token.hasExpiry() || (timeToLive != null && !timeToLive.isPositive())) {
+            invalidate(key);
             return;
         }
         try {
+            if (timeToLive == null) {
+                tokens.put(key, CompletableFuture.completedFuture(token));
+                return;
+            }
             tokens.put(key, CompletableFuture.completedFuture(token), timeToLive);
         } catch (UnsupportedOperationException e) {
             // per-item-expiration turned off: the refresh window and the monitor still evict the token

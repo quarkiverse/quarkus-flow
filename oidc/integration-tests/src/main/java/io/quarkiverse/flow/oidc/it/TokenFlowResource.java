@@ -36,6 +36,9 @@ public class TokenFlowResource {
     ShortLivedTokenFlow shortLived;
 
     @Inject
+    RenewableExchangeFlow renewable;
+
+    @Inject
     TokenPropagationFlow propagation;
 
     @Inject
@@ -66,6 +69,12 @@ public class TokenFlowResource {
         } catch (CompletionException e) {
             return failure(e);
         }
+    }
+
+    @GET
+    @Path("/renewable")
+    public Response renewable(@QueryParam("subject") String subject) {
+        return run(renewable, subject);
     }
 
     @GET

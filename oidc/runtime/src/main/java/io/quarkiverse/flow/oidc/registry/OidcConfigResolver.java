@@ -157,6 +157,22 @@ public final class OidcConfigResolver {
     }
 
     /**
+     * Resolves whether token exchange asks for a refresh token and renews the exchanged token with it, following the same
+     * most-specific-wins cascade as {@link #resolveOidcClientName}. Entries that don't set
+     * {@code token-exchange.refresh-token.enabled} are skipped.
+     *
+     * @param workflowId the workflow identity
+     * @param taskName the task name within the workflow (maybe {@code null} or blank)
+     * @param authPolicyName the named authentication policy (maybe {@code null} or blank)
+     * @return the most specific value, or {@code false} if none is set
+     */
+    public boolean resolveExchangeRefreshToken(WorkflowDefinitionId workflowId, String taskName, String authPolicyName) {
+        return resolveOverride(override -> override.tokenExchange().refreshToken().enabled(), workflowId, taskName,
+                authPolicyName)
+                .orElse(false);
+    }
+
+    /**
      * The most specific value set by an override: the 6-level cascade, then the named authentication policy.
      */
     private <T> Optional<T> resolveOverride(Function<FlowOidcConfig.ClientOverrideConfig, Optional<T>> value,

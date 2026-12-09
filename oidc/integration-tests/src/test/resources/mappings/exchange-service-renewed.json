@@ -1,0 +1,21 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/exchange-service/whoami",
+    "headers": {
+      "Authorization": {
+        "equalTo": "Bearer renewed-token"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "user": "renewed"
+    }
+  }
+}

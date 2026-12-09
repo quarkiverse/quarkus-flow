@@ -219,7 +219,44 @@ Re-exchange without a task is out of scope: it needs the subject token, which is
 | B. `quarkus-scheduler` `@Scheduled` | Declarative | New dependency for one timer |
 | C. Own `ScheduledExecutorService` | No framework coupling | Thread lifecycle to manage by hand |
 
-The monitor only starts when the cache is enabled and the rate is positive.
+The monitor only starts when the cache is enabled and the rate is positive. A renewable token (§4.1) is evicted when its refresh token nears expiry, not its access token.
+
+#### 4.1 A task that runs after the subject token expired
+
+"The next task gets a new token" holds for client credentials only. When an instance waits (a `listen`, a `wait`, a slow task) longer than the caller's access token lives (usually 5 to 15 minutes), the next task can't act for the caller, even without a restart:
+
+| Case | Next task | Result |
+|---|---|---|
+| Client credentials | Requests a new token with the client's credentials | Works |
+| Token exchange | The exchanged token expired; exchanging again needs the captured subject token, which expired too | The authorization server rejects it |
+| Propagation | Forwards the captured token as is | The downstream service rejects it (401) |
+
+Spike (2026-12-09, Keycloak 26.4.7, Standard Token Exchange V2, access tokens of 60s; scripts outside the repository):
+
+| # | Scenario | Result |
+|---|---|---|
+| 1 | Exchange, nothing else requested | Access token only, no refresh token (`refresh_expires_in: 0`) |
+| 2 | `requested_token_type=urn:ietf:params:oauth:token-type:refresh_token`, client not configured | `invalid_request`, `requested_token_type unsupported` |
+| 3 | Same, with the requesting client's `standard.token.exchange.enableRefreshRequestedTokenType=SAME_SESSION` | Access token and refresh token; the refresh token lives as long as the caller's session (idle 30 min by default) |
+| 4 | After the caller's token expired: exchange it again | `invalid_request`, `Invalid token` |
+| 5 | After the caller's token expired: refresh grant with the exchanged refresh token | New access token, same user and session |
+| 6 | Caller's session ended (logout), then refresh | `invalid_grant`, `Session not active` |
+| 7 | Exchange with `scope=offline_access` | `Scope offline_access not allowed for token exchange` |
+
+Decision: **A1 + C**.
+
+- **A1, renew the exchanged token with a refresh token (opt-in).** With `client.<key>.token-exchange.refresh-token.enabled`, the exchange sends `requested_token_type=...:refresh_token` and the cache keeps the refresh token with the exchanged token (`CachedToken.refreshToken`, masked in `toString`). The entry stays in the cache until the refresh token expires (`refresh_expires_in`, otherwise the refresh token's `exp` when it is a JWT, otherwise until its instances end). When the exchanged token enters the refresh window, `getOrAcquire` hands it to the acquirer, which calls `OidcClient.refreshTokens(...)`; if that fails (session ended), it exchanges the subject token again. The parameter is only sent with the cache on, since the refresh token lives there. It is opt-in because an authorization server that doesn't allow it rejects the exchange (scenario 2).
+- **C, a clear error for an expired subject token.** Before propagating, and before an exchange (after the renewal is tried), a subject token that is a JWT past its `exp` fails the task with the spec's authentication error, titled `Subject token expired for token propagation` / `... token exchange`, instead of a rejection downstream or by the token endpoint. The signature isn't checked and opaque tokens are sent as before.
+
+| Option | Covers | Pros | Cons |
+|---|---|---|---|
+| **A1. Refresh token from the exchange, renewed on demand** (chosen) | Exchange | What Kogito does; one parameter and the refresh grant `OidcClient` already has | Needs the authorization server to allow it (Keycloak: `SAME_SESSION`); bound to the caller's session, so a wait longer than its idle timeout, or a logout, still fails; lost on restart |
+| A2. A1 plus a background refresh by the monitor | Exchange | Could keep the session alive during a long wait, if a refresh counts as session activity (not verified) | Requests tokens nobody may use; bound by the session's maximum lifespan anyway |
+| B. Exchange for a refresh token at instance start | Exchange, and propagation if it sent a derived token | Works even when the first exchange happens late | One more request per instance; propagation would no longer forward the caller's own token |
+| C. Clear error for an expired subject token (chosen, with A1) | Diagnosis | Tells the user what happened | Doesn't keep the call working |
+| D. Suspend until a new token arrives | All | Works for any wait | Needs interaction; fits only some flows |
+
+Propagation has no fix in Phase 1: it forwards the caller's own token, which can't be renewed without the caller's refresh token. Workflows that wait should use token exchange with A1. Waits longer than the caller's session, and restarts, stay in the Phase 2 direction below.
 
 ### 5. Configuration
 
@@ -231,6 +268,7 @@ New keys under `quarkus.flow.oidc`, final names to be settled in the PR:
 | `subject-token.input-key` and `client.<key>.subject-token.input-key` | `subjectToken` | Workflow input field holding the subject token |
 | `subject-token.security-identity.enabled` and `client.<key>.subject-token.security-identity.enabled` | `true` | Use the inbound token captured at instance start. Captured when any of them is `true` (§2.4) |
 | `subject-token.security-identity.attribute` and `client.<key>.subject-token.security-identity.attribute` | (unset) | Identity attribute holding the raw token, for mechanisms without a `TokenCredential`. Unset means read the `TokenCredential`; once set at a less specific level, a key can't go back to it |
+| `client.<key>.token-exchange.refresh-token.enabled` | (unset, means `false`) | Ask the exchange for a refresh token and renew the exchanged token with it once it expires (§4.1). Needs the token cache and the authorization server's consent |
 | `token-cache.enabled` | `true` | Cache exchanged and client-credentials tokens |
 | `token-cache.refresh-window` | `30s` | Tokens expiring within this window count as expired |
 | `token-cache.monitor-interval` | `60s` | Rate of the background eviction |
@@ -269,6 +307,7 @@ Tags never carry the client secret, a token or a subject hash. The OIDC client n
 
 - Inbound-token capture depends on how the SDK orders listeners (the identity integration tests fail if it changes).
 - Captured tokens are lost on restart; persisted instances that resume run without them until Phase 2.
+- A task that runs after the caller's token expired can't act for the caller, unless it uses token exchange with a refresh token (§4.1), and then only while the caller's session lasts. Propagation can't be renewed.
 - Propagation still needs an OAuth2/OIDC policy on the task. Tasks without a policy can't use it.
 - With the core HTTP retry and circuit breaker on, a missing subject token is retried and can open the circuit breaker for every instance of the task, until [#1213](https://github.com/quarkiverse/quarkus-flow/issues/1213) is fixed.
 
@@ -290,7 +329,7 @@ Source: `kogito-runtimes` `quarkus/addons/token-exchange` (`OpenApiCustomCredent
 | Propagation | `quarkus.openapi-generator.<spec>.auth.<scheme>.token-propagation=true` | `quarkus.flow.oidc.client.<key>.token-propagation.enabled=true` |
 | Cache key | `processInstanceId:authName`. One token per instance and auth; never shared between instances | (client, SHA-256 of subject, audience, scopes), linked to instances. Shared across instances of the same user |
 | Cache implementation | Caffeine, per-entry expiry = `expiresAt - proactive-refresh-seconds` | `quarkus-cache` Caffeine, per-entry expiry = `expiresAt`; refresh window checked on lookup; single flight and links in a map beside it |
-| Proactive refresh | When the entry expires, a background pool (10 threads) uses the **refresh token** returned by the exchange and stores the new tokens | Evicts; the next task gets a new token. Refresh tokens are not used |
+| Proactive refresh | When the entry expires, a background pool (10 threads) uses the **refresh token** returned by the exchange and stores the new tokens | Evicts; the next task gets a new token. With `token-exchange.refresh-token.enabled`, an expired exchanged token is renewed with its refresh token when a task needs it, not in the background (§4.1) |
 | Persistence | `TokenCacheRepository` SPI. The default in-memory one is a no-op. The JDBC extension stores the access and refresh tokens **in plaintext**, keyed by (instance, auth) | Phase 2 |
 | Cleanup when the instance ends | None. Entries leave on expiry; JDBC rows stay until a read finds them expired | Unlinked on completed/failed/cancelled, orphans evicted |
 | Missing subject token | `ConfigurationException`, the call fails | The call fails with the spec's authentication error, with the cause in its details (§1.1) |
@@ -300,7 +339,7 @@ Source: `kogito-runtimes` `quarkus/addons/token-exchange` (`OpenApiCustomCredent
 
 What we take from it, and what we don't:
 
-- **Take, for Phase 2:** using the refresh token from the exchange response for proactive refresh. It is the only way Kogito keeps a user token alive without the subject token, and it is option B below.
+- **Taken in Phase 1 (§4.1), on demand:** using the refresh token from the exchange response, the only way Kogito keeps a user token alive without the subject token. The background refresh is not taken (option A2 of §4.1).
 - **Don't take:** falling back to the subject token when the exchange fails. The user's token would leak to a service that was meant to receive an exchanged one.
 - **Don't take:** persisting raw request headers to recover the subject token. It stores bearer tokens in plaintext and usually doesn't work, because they have expired.
 - **Trade-off we accept:** Kogito's per-instance key is simpler and never shares a token between instances, at the cost of one exchange per instance. We share per subject, which is why linking and orphan eviction are needed.
@@ -318,7 +357,7 @@ Phase 1 keeps the captured subject token in memory only. After a restart, a resu
 
 Events are two different cases:
 
-- **An instance waiting on `listen` and resumed by an event** is the same instance. Without a restart, its captured token is still in memory; with one, the table above applies.
+- **An instance waiting on `listen` and resumed by an event** is the same instance. Without a restart, its captured token is still in memory, but it may have expired: token exchange with a refresh token renews the exchanged token, otherwise the task fails with a clear error (§4.1). With a restart, the table above applies.
 - **An instance started by an event** (Kafka, CloudEvent, `schedule.on`) has no user and no `SecurityIdentity`. Either the event carries the token (a Kafka header or a CloudEvent extension, mapped to the `subjectToken` input) or the call uses client credentials. Whether an event producer may act for a user is a security decision to make explicitly, not a default.
 
 ### Pluggable encryption of stored tokens (not decided)
@@ -346,6 +385,7 @@ Each step ends with green tests and is a checkpoint.
 3. **Subject token**: `CapturedSubjectToken` (`@MetaTransient`), `SubjectTokenResolver`, capture listener. Unit tests for the resolution order, the missing-token case, and that `PersistenceMetaUtils.durableMetadata` drops the holder. Done 2026-12-02 in `io.quarkiverse.flow.oidc.subject` (`SubjectTokenCaptureListener` also drops the holder on completed/failed/cancelled). Revised 2026-12-09: the listener captures every configured source (§2.4) into one `CapturedSubjectToken`, and `SubjectTokenResolver` takes the task and policy to resolve its settings. `oidc/runtime` now depends on `openworkflow-persistence-api` for `@MetaTransient`, like `opentelemetry/runtime`. The listener needs the container (request context, identity), so it is covered by the step 6 integration tests rather than unit tests.
 4. **Provider wiring**: decision flow of §1 in `OidcClientAuthProvider`; pass the cache and resolver in through `FlowOidcAuthCustomizer`/`OidcAuthProviderFactory`. Done 2026-12-02. The grant comes from the resolved `EndpointKey` (default client credentials). The cache key's client identity is the named client, or authority + token path + client id for a client built from the policy, never the secret. A subject from input or identity gets `subject_token_type=urn:ietf:params:oauth:token-type:access_token` unless the policy declares a type. The new beans are registered in `FlowOidcProcessor` (the runtime jar isn't indexed).
 5. **Lifecycle + monitor**: unlink on terminal events; `Vertx.setPeriodic` monitor. Done 2026-12-02: `TokenCacheLifecycleListener` is a separate, synchronous `WorkflowExecutionListener` (unlinking is in memory and the SPI is synchronous), so it runs even when identity capture is off. `TokenCacheMonitor` starts on `StartupEvent`, runs each eviction through `executeBlocking` (a persistent repository may block) and cancels its timer on `ShutdownEvent`.
+5a. **Renewal after the subject token expired** (§4.1). Done 2026-12-09 after review: `token-exchange.refresh-token.enabled` (`OidcConfigResolver.resolveExchangeRefreshToken`), `CachedToken.refreshToken`/`refreshExpiresAt`, `TokenCacheRepository.getOrAcquire` hands the replaced token to the acquirer, `OidcClientAuthProvider` renews with `OidcClient.refreshTokens` before exchanging again, and `SubjectTokenExpiry` reads a JWT's `exp` for the expired-subject error. Covered by unit tests and `RenewableExchangeTest` (WireMock).
 5b. **Metrics** (§6), with unit tests against a `SimpleMeterRegistry`. Done 2026-12-02. The Micrometer path is only covered by unit tests; the step 6 integration tests run without Micrometer (no-op path).
 6. **Integration tests** (`oidc/integration-tests`, WireMock OIDC and downstream, no fixed ports):
    - propagation from input and from `SecurityIdentity`, with `quarkus-oidc` and with `smallrye-jwt` (one test profile per mechanism, as in the spike), and from an application-provided attribute;

@@ -283,6 +283,73 @@ class CaffeineTokenCacheRepositoryTest {
     }
 
     @Test
+    @DisplayName("renewable_token_is_handed_to_the_acquirer_once_it_enters_the_refresh_window")
+    void renewable_token_is_handed_to_the_acquirer_once_it_enters_the_refresh_window() {
+        CachedToken renewable = renewable("t1", 60, 1800);
+        repository.getOrAcquire(KEY, "i1", previous -> CompletableFuture.completedFuture(renewable)).join();
+        clock.advance(Duration.ofSeconds(90)); // the access token expired, the refresh token didn't
+
+        List<CachedToken> handed = new ArrayList<>();
+        CachedToken renewed = repository.getOrAcquire(KEY, "i1", previous -> {
+            handed.add(previous);
+            return CompletableFuture.completedFuture(renewable("t2", 60, 1800));
+        }).join();
+
+        assertThat(handed).containsExactly(renewable);
+        assertThat(renewed.accessToken()).isEqualTo("t2");
+    }
+
+    @Test
+    @DisplayName("renewable_token_survives_a_failed_renewal")
+    void renewable_token_survives_a_failed_renewal() {
+        CachedToken renewable = renewable("t1", 60, 1800);
+        repository.getOrAcquire(KEY, "i1", previous -> CompletableFuture.completedFuture(renewable)).join();
+        clock.advance(Duration.ofSeconds(90));
+
+        CompletableFuture<CachedToken> failed = repository.getOrAcquire(KEY, "i1",
+                previous -> CompletableFuture.failedFuture(new IllegalStateException("IdP down")));
+        assertThatThrownBy(failed::join).hasRootCauseMessage("IdP down");
+
+        List<CachedToken> handed = new ArrayList<>();
+        repository.getOrAcquire(KEY, "i1", previous -> {
+            handed.add(previous);
+            return CompletableFuture.completedFuture(renewable("t2", 60, 1800));
+        }).join();
+        assertThat(handed).as("the next call can still renew it").containsExactly(renewable);
+    }
+
+    @Test
+    @DisplayName("monitor_keeps_a_renewable_token_until_its_refresh_token_nears_expiry")
+    void monitor_keeps_a_renewable_token_until_its_refresh_token_nears_expiry() {
+        repository.getOrAcquire(KEY, "i1", previous -> CompletableFuture.completedFuture(renewable("t1", 60, 300)))
+                .join();
+        repository.getOrAcquire(OTHER_KEY, "i1",
+                previous -> CompletableFuture.completedFuture(new CachedToken("no-refresh", null, clock.instant(),
+                        "rt", null)))
+                .join();
+        clock.advance(Duration.ofSeconds(90));
+
+        assertThat(repository.evictNearingExpiry(WINDOW)).as("access token expired, refresh token valid").isZero();
+        assertThat(repository.size()).isEqualTo(1);
+
+        clock.advance(Duration.ofSeconds(200)); // 10s left on the refresh token, inside the window
+        assertThat(repository.evictNearingExpiry(WINDOW)).isEqualTo(1);
+        assertThat(repository.size()).isZero();
+    }
+
+    @Test
+    @DisplayName("renewable_token_without_a_known_refresh_expiry_stays_until_its_instances_end")
+    void renewable_token_without_a_known_refresh_expiry_stays_until_its_instances_end() {
+        Instant now = clock.instant();
+        repository.getOrAcquire(KEY, "i1", previous -> CompletableFuture.completedFuture(
+                new CachedToken("t1", now.plusSeconds(60), now, "rt", null))).join();
+        clock.advance(Duration.ofHours(2));
+
+        assertThat(repository.evictNearingExpiry(WINDOW)).isZero();
+        assertThat(repository.unlinkInstance("i1")).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("pending_acquisition_is_not_evicted_by_unlinking")
     void pending_acquisition_is_not_evicted_by_unlinking() {
         CompletableFuture<CachedToken> pending = new CompletableFuture<>();
@@ -329,6 +396,12 @@ class CaffeineTokenCacheRepositoryTest {
 
         assertThat(acquirer.calls()).isEqualTo(1);
         assertThat(repository.size()).isEqualTo(1);
+    }
+
+    private CachedToken renewable(String value, long expiresInSeconds, long refreshExpiresInSeconds) {
+        Instant now = clock.instant();
+        return new CachedToken(value, now.plusSeconds(expiresInSeconds), now, "rt-" + value,
+                now.plusSeconds(refreshExpiresInSeconds));
     }
 
     private CompletableFuture<CachedToken> token(String value, long expiresInSeconds) {

@@ -1,0 +1,26 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/renewable-exchange/oauth2/token",
+    "bodyPatterns": [
+      {
+        "contains": "requested_token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Arefresh_token"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "access_token": "exchanged-token",
+      "token_type": "Bearer",
+      "expires_in": 5,
+      "refresh_token": "renewable-refresh-token",
+      "refresh_expires_in": 1800,
+      "issued_token_type": "urn:ietf:params:oauth:token-type:refresh_token"
+    }
+  }
+}

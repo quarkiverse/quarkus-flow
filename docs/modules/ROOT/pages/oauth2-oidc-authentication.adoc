@@ -597,6 +597,41 @@ Until this is fixed, for the calls that use token propagation or token exchange,
 ====
 
 [[client-caching-lifecycle]]
+[[expired-subject-token]]
+=== When the subject token has expired
+
+The caller's token usually lives 5 to 15 minutes.
+When a workflow waits longer than that before a call (a `listen`, a `wait`, a slow task), the token it captured has expired:
+
+* *Token propagation* would forward an expired token.
+* *Token exchange* needs to exchange it again once the exchanged token expires, and the authorization server rejects an expired subject token.
+
+When the subject token is a JWT past its `exp`, the task fails before any request is sent, with the same authentication error as above and the title `Subject token expired for token propagation` or `Subject token expired for token exchange`.
+Opaque tokens can't be checked, so they are sent and rejected downstream or by the token endpoint.
+
+Token propagation can't renew the caller's token: use it for workflows that call their services soon after they start.
+For workflows that wait, use token exchange and renew the exchanged token with a refresh token, as below.
+
+[[exchange-refresh-token]]
+==== Renew exchanged tokens with a refresh token
+
+Ask the exchange for a refresh token, and Quarkus Flow renews the exchanged token with it once it expires, instead of exchanging the caller's token again:
+
+[source,properties]
+----
+quarkus.flow.oidc.client."acme:orders".token-exchange.refresh-token.enabled=true
+----
+
+* It uses the same keys and resolution order as <<route-to-named-client,client routing>>, and is off by default.
+* The exchange request then carries `requested_token_type=urn:ietf:params:oauth:token-type:refresh_token`.
+The authorization server must allow it, or the exchange fails.
+In Keycloak (Standard Token Exchange), set the requesting client's `standard.token.exchange.enableRefreshRequestedTokenType` attribute to `SAME_SESSION`.
+* The refresh token is kept in the token cache, so it needs `quarkus.flow.oidc.token-cache.enabled=true` (the default).
+It is kept until it expires, or until the instances that used it end.
+* The refresh token lives as long as the caller's session at the authorization server.
+After a wait longer than the session's idle timeout (30 minutes by default in Keycloak), or after the caller logs out, the renewal fails, Quarkus Flow tries to exchange the caller's token again, and the task fails with the error above.
+* Like the captured token, the refresh token is kept in memory only, so it is lost on restart.
+
 == Client caching and lifecycle
 
 This section explains what Quarkus Flow caches, for how long, and who is responsible for the `OidcClient` instances behind your authenticated calls.

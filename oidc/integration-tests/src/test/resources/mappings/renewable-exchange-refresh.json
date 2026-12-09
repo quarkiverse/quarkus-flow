@@ -1,0 +1,28 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/renewable-exchange/oauth2/token",
+    "bodyPatterns": [
+      {
+        "contains": "grant_type=refresh_token"
+      },
+      {
+        "contains": "refresh_token=renewable-refresh-token"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "access_token": "renewed-token",
+      "token_type": "Bearer",
+      "expires_in": 300,
+      "refresh_token": "renewable-refresh-token-2",
+      "refresh_expires_in": 1800
+    }
+  }
+}
