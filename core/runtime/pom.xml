@@ -57,10 +57,6 @@
             <groupId>cloud.openworkflow.sdk</groupId>
             <artifactId>openworkflow-impl-validation</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.hibernate.validator</groupId>
-            <artifactId>hibernate-validator</artifactId>
-        </dependency>
 
         <!-- Quarkus -->
         <dependency>
