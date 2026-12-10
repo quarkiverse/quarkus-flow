@@ -69,7 +69,6 @@ public class WorkflowApplicationInitializer {
         LOG.info("Warming up {} WorkflowDefinition beans", definitionHandles.size());
         for (InstanceHandle<WorkflowDefinition> handle : definitionHandles) {
             try {
-                // This triggers the synthetic bean's supplier (WorkflowDefinitionRecorder)
                 handle.get().workflow();
             } catch (Exception e) {
                 LOG.warn("Flow: Failed to warm up WorkflowDefinition from {}",
