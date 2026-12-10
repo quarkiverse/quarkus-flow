@@ -154,7 +154,8 @@ final class FlowNativeProcessor {
         if (capabilities.isMissing(Capability.HIBERNATE_VALIDATOR)) {
             throw new IllegalStateException("Quarkus Flow validates workflow definitions with Hibernate Validator, "
                     + "which requires the quarkus-hibernate-validator extension in native mode. "
-                    + "Add the io.quarkus:quarkus-hibernate-validator dependency to your application.");
+                    + "Add the io.quarkus:quarkus-hibernate-validator dependency to your application, "
+                    + "or to its 'native' Maven profile if you only need it in native builds.");
         }
     }
 }
