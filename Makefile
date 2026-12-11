@@ -31,6 +31,7 @@ help: ## Show this help message
 	@echo "  make native         - Build native images (requires GraalVM)"
 	@echo "  make pre-commit     - Quick pre-commit check (format + unit tests)"
 	@echo "  make test-examples  - Test all examples"
+	@echo "  make test-oidc      - Test the OIDC module (unit + integration)"
 	@echo ""
 	@echo "Configuration:"
 	@echo "  MAVEN_THREADS       - Number of parallel threads (default: 15C) for commands which supports it"
@@ -83,9 +84,9 @@ test-core: ## Test core module only
 	@echo "🧪 Testing core module"
 	@mvn clean test $(MAVEN_OPTS) -pl core/runtime,core/deployment -am
 
-test-oidc: ## Test OIDC module (unit + integration tests)
+test-oidc: ## Test OIDC module (unit + integration tests, with quarkus-oidc and smallrye-jwt callers)
 	@echo "🧪 Testing OIDC module (unit + integration)"
-	@mvn clean verify $(MAVEN_OPTS_NO_THREADS) -pl oidc/integration-tests -am -DskipITs=false -Dno-format
+	@mvn clean verify $(MAVEN_OPTS_NO_THREADS) -pl oidc/integration-tests,oidc/integration-tests-quarkus-oidc,oidc/integration-tests-smallrye-jwt -am -DskipITs=false -Dno-format
 
 test-langchain4j: ## Test langchain4j module only
 	@echo "🧪 Testing langchain4j module"

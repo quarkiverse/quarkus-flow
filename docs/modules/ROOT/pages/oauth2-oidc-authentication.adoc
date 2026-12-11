@@ -13,6 +13,7 @@ This guide shows how to:
 * Enable OAuth2/OIDC token negotiation in a Quarkus Flow application.
 * Attach a token to an HTTP or OpenAPI call using the most common grants (Client Credentials, OIDC, Password, Token Exchange).
 * Reuse a single authentication across several calls, and use multiple authorization servers in one workflow.
+* Exchange the caller's token for a service token without declaring it in the workflow.
 * Keep client credentials out of your workflow code using xref:secrets.adoc[secrets].
 
 [TIP]
@@ -180,6 +181,7 @@ FlowDSL.http()
 ----
 <1> Username and password are resolved at runtime and passed as dynamic grant parameters to the token endpoint alongside client credentials.
 
+[[token-exchange]]
 == 6. Use Token Exchange (RFC 8693)
 
 If you need to exchange a subject (and optional actor) token for a new one scoped to a target audience, use the token-exchange grant:
@@ -198,6 +200,24 @@ FlowDSL.oauth2(oauth2 -> oauth2
         .grant(URN_IETF_PARAMS_OAUTH_GRANT_TYPE_TOKEN_EXCHANGE)
         .authority(baseUrl));
 ----
+
+=== Take the subject token from the caller
+
+You don't have to declare the subject.
+When the policy has none, Quarkus Flow uses the `subjectToken` field of the workflow input, or the token of the caller that started the instance (see <<subject-token>>):
+
+[source,java]
+----
+FlowDSL.oauth2(oauth2 -> oauth2
+        .endpoints(token -> token.token("/oauth2/token"))
+        .client(c -> c.id("my-client").secret("my-secret"))
+        .audiences("target-service")
+        .grant(URN_IETF_PARAMS_OAUTH_GRANT_TYPE_TOKEN_EXCHANGE)
+        .authority(baseUrl));
+----
+
+When the policy doesn't declare the subject token type, Quarkus Flow sends `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.
+Without a subject token, the call fails before any exchange is requested (see <<missing-subject-token>>).
 
 == 7. Call multiple authorization servers
 
@@ -371,6 +391,169 @@ All OIDC client tuning (client authentication, custom headers, TLS, proxy, etc.)
 ====
 Routing also changes who manages the client's lifecycle. A named client is created at startup and closed on shutdown by the `quarkus-oidc-client` extension itself, while a DSL-derived client is created, cached, and closed by Quarkus Flow — see <<client-lifecycle>>. In both cases, Quarkus Flow requests a new token from the authorization server on every authenticated call; it does not cache tokens or refresh them in the background.
 ====
+
+[[subject-token]]
+== 11. Where the subject token comes from
+
+Token exchange needs a subject token: the token of the user the workflow acts for.
+Quarkus Flow looks for one in this order:
+
+. The `subject` declared on the authentication policy (<<token-exchange, section 6>>).
+. The `subjectToken` field of the workflow input.
+. The token of the caller that started the instance.
+
+When none of them has a token, the call fails with an authentication error and no token is requested (see <<missing-subject-token>>).
+
+=== Pass it in the workflow input
+
+[source,java]
+----
+orderFlow.startInstance(Map.of("subjectToken", accessToken, "orderId", "42"));
+----
+
+Use it when the workflow doesn't start from an authenticated HTTP request: messaging, the scheduler, or your own code.
+Rename the field with `quarkus.flow.oidc.subject-token.input-key`.
+
+[NOTE]
+====
+When a persistence module is present, the workflow input is stored with the instance, so a token passed this way is stored as well, like the rest of the input.
+Prefer the caller's token when that matters.
+====
+
+=== Take it from the caller
+
+When an authenticated HTTP request starts the instance, Quarkus Flow reads the caller's token from the `SecurityIdentity`:
+
+[source,java]
+----
+@GET
+@Path("/orders/{id}")
+public Uni<WorkflowModel> process(String id) {
+    // The caller's bearer token is captured here, when the instance starts
+    return orderFlow.startInstance(Map.of("orderId", id));
+}
+----
+
+* It works with `quarkus-oidc` and `quarkus-smallrye-jwt`, which expose the token as a `TokenCredential`, from blocking and reactive endpoints, with proactive or lazy authentication.
+* Start the instance inside the request, as above.
+An instance started from another thread (`CompletableFuture.supplyAsync(...)`, `emitOn(...)`) doesn't see the caller.
+* Quarkus Flow only reads the identity; it never authenticates the caller.
+Secure the endpoint as usual.
+* The token is kept in memory with the instance and never persisted.
+A persisted instance resumed after a restart has no captured token.
+* Resuming a suspended instance doesn't replace the token captured when it started.
+
+To turn the capture off, set `quarkus.flow.oidc.subject-token.security-identity.enabled=false` (and don't enable it under any `client.<key>`, see <<subject-token-per-key>>).
+
+=== Use a custom authentication mechanism
+
+If your authentication mechanism doesn't expose the token as a `TokenCredential`, add it to the identity as an attribute with a `SecurityIdentityAugmentor`, and tell Quarkus Flow its name:
+
+[source,java]
+----
+@ApplicationScoped
+public class RawTokenAugmentor implements SecurityIdentityAugmentor {
+
+    @Override
+    public Uni<SecurityIdentity> augment(SecurityIdentity identity, AuthenticationRequestContext context) {
+        if (identity.isAnonymous()) {
+            return Uni.createFrom().item(identity);
+        }
+        return Uni.createFrom().item(QuarkusSecurityIdentity.builder(identity)
+                .addAttribute("my.raw-token", rawTokenOf(identity))
+                .build());
+    }
+}
+----
+
+[source,properties]
+----
+quarkus.flow.oidc.subject-token.security-identity.attribute=my.raw-token
+----
+
+[[subject-token-per-key]]
+=== Configure it per workflow or task
+
+The `quarkus.flow.oidc.subject-token.*` properties are the defaults.
+To change them for one workflow, task or named authentication policy, set them under `quarkus.flow.oidc.client."<key>"`, with the same keys and resolution order as <<route-to-named-client,client routing>>:
+
+[source,properties]
+----
+# Every version of the orders workflow reads the token from the authToken input field
+quarkus.flow.oidc.client."acme:orders".subject-token.input-key=authToken
+
+# The chargeCard task exchanges the token from another identity attribute
+quarkus.flow.oidc.client."acme:orders:1.0.0.task.chargeCard".subject-token.security-identity.attribute=payments.raw-token
+
+# The audit task never uses the caller's token
+quarkus.flow.oidc.client."acme:orders:1.0.0.task.audit".subject-token.security-identity.enabled=false
+----
+
+* An entry that doesn't set a property falls through to a less specific key, then to `quarkus.flow.oidc.subject-token.*`.
+* The caller's token is captured once, when the instance starts, before any task runs.
+So every attribute named by any key is captured then, and each task uses the one its configuration names.
+* The caller's token is captured when `security-identity.enabled` is `true` globally or under any key.
+* Once an attribute is set for a workflow, or globally, a more specific key can't go back to the `TokenCredential`.
+
+[[missing-subject-token]]
+=== When there is no subject token
+
+When token exchange finds no subject token, the task fails before any token is requested, with the spec's authentication error:
+
+* `type`: `https://serverlessworkflow.io/spec/1.0.0/errors/authentication`
+* `status`: `401`
+* `title`: `No subject token for token exchange`
+* `details`: the task, the workflow, the policy, and what each source had.
+The token value is never included.
+
+For example, for an instance started by an anonymous caller:
+
+[source,text]
+----
+Task 'callBilling' of my-namespace:my-workflow:1.0.0 (policy 'billing') has no token to send. Checked: policy subject: none; input 'subjectToken': missing; caller: anonymous.
+----
+
+The workflow can handle it like any other error:
+
+[source,yaml]
+----
+do:
+  - chargeOrder:
+      try:
+        - callBilling:
+            call: http
+            with:
+              method: post
+              endpoint:
+                uri: https://billing.example.com/charges
+                authentication:
+                  use: billing
+      catch:
+        errors:
+          with:
+            type: https://serverlessworkflow.io/spec/1.0.0/errors/authentication
+        do:
+          - askForLogin:
+              set:
+                status: login-required
+----
+
+[WARNING]
+====
+The HTTP resilience of Quarkus Flow retries this error and counts it towards opening the circuit breaker, like any other failure of the call (https://github.com/quarkiverse/quarkus-flow/issues/1213[#1213]).
+A single instance without a token can then open the circuit breaker for every instance of the task, including those that have a token, and the workflow sees `CircuitBreakerOpenException` instead of the authentication error.
+
+Until this is fixed, for the calls that use token exchange, either turn the retry and the circuit breaker off, or provide a `TypedGuard` that skips client errors (xref:fault-tolerance.adoc[Fault tolerance, section 6]).
+====
+
+[[expired-subject-token]]
+=== When the subject token has expired
+
+The caller's token usually lives 5 to 15 minutes.
+When a workflow waits longer than that before a call (a `listen`, a `wait`, a slow task), the token it captured has expired, and the authorization server rejects it.
+
+When the subject token is a JWT past its `exp`, the task fails before any token is requested, with the same authentication error as above and the title `Subject token expired for token exchange`.
+Opaque tokens can't be checked, so they are sent and rejected by the token endpoint.
 
 [[client-caching-lifecycle]]
 == Client caching and lifecycle
@@ -722,6 +905,7 @@ Check:
 2. **Token endpoint is correct** — For OAuth2, verify `.endpoints(e -> e.token("/oauth2/token"))`
 3. **Grant type is correct** — `CLIENT_CREDENTIALS`, `PASSWORD`, `TOKEN_EXCHANGE`, etc.
 4. **Scopes are valid** — Some auth servers require specific scopes
+5. **A subject token was found** — When the error title is `No subject token for token exchange`, no token was requested: its `details` say why (see <<missing-subject-token>>)
 
 **Timeout errors**
 
