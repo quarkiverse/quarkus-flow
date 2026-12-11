@@ -24,21 +24,28 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: site
-          path: site
+          path: ${{ runner.temp }}/site
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
 
-      - name: Download PR ID Artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: pr-id
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ github.event.workflow_run.id }}
-
-      - name: Store PR id as variable
+      # Resolve the PR from the workflow_run event (workflow_run.pull_requests is empty for forks),
+      # so nothing produced by the PR run decides which PR is commented on or which domain is used.
+      - name: Resolve PR number
         id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          echo "id=$(<pr-id.txt)" >> $GITHUB_OUTPUT
+          PR_ID="$(gh api -X GET "repos/$REPO/pulls" -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" \
+            | jq -r --arg sha "$HEAD_SHA" 'map(select(.head.sha == $sha)) | .[0].number // empty')"
+          if ! [[ "$PR_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::No open PR found for $HEAD_OWNER:$HEAD_BRANCH at $HEAD_SHA"
+            exit 1
+          fi
+          echo "id=$PR_ID" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -50,7 +57,11 @@ jobs:
 
       - name: Publishing to surge for preview
         id: deploy
-        run: ./node_modules/.bin/surge ./site --domain https://quarkiverse-flow-pr-${{ steps.pr.outputs.id }}-preview.surge.sh --token ${{ secrets.SURGE_TOKEN }}
+        env:
+          PR_ID: ${{ steps.pr.outputs.id }}
+          SITE_DIR: ${{ runner.temp }}/site
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+        run: ./node_modules/.bin/surge "$SITE_DIR" --domain "https://quarkiverse-flow-pr-${PR_ID}-preview.surge.sh" --token "$SURGE_TOKEN"
 
       - name: Update PR status comment on success
         uses: quarkusio/action-helpers@main
@@ -65,7 +76,7 @@ jobs:
           body-marker: <!-- Preview status comment marker -->
       - name: Update PR status comment on failure
         uses: quarkusio/action-helpers@main
-        if: ${{ failure() }}
+        if: ${{ failure() && steps.pr.outputs.id != '' }}
         with:
           action: maintain-one-comment
           github-token: ${{ secrets.GITHUB_TOKEN }}
