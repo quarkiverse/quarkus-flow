@@ -97,9 +97,7 @@ final class FlowNativeProcessor {
      */
     @BuildStep
     IndexDependencyBuildItem indexSdkTypes(Capabilities capabilities) {
-        if (capabilities.isMissing(Capability.HIBERNATE_VALIDATOR)) {
-            return null;
-        }
-        return new IndexDependencyBuildItem("cloud.openworkflow.sdk", "openworkflow-types");
+        return capabilities.isMissing(Capability.HIBERNATE_VALIDATOR) ? null
+                : new IndexDependencyBuildItem("cloud.openworkflow.sdk", "openworkflow-types");
     }
 }
