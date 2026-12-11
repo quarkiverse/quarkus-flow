@@ -28,32 +28,21 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
 
-      # The artifacts come from a pull_request run, which may be a fork: treat them as untrusted.
-      - name: Download PR ID Artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: pr-id
-          path: ${{ runner.temp }}/pr-id
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ github.event.workflow_run.id }}
-
-      # Accept the PR id only if it is numeric and that PR's head commit is the one that was built.
-      - name: Validate and store PR id
+      # Resolve the PR from the workflow_run event (workflow_run.pull_requests is empty for forks),
+      # so nothing produced by the PR run decides which PR is commented on or which domain is used.
+      - name: Resolve PR number
         id: pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-          PR_ID_FILE: ${{ runner.temp }}/pr-id/pr-id.txt
         run: |
-          PR_ID="$(head -c 16 "$PR_ID_FILE" | tr -d '[:space:]')"
+          PR_ID="$(gh api -X GET "repos/$REPO/pulls" -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" \
+            | jq -r --arg sha "$HEAD_SHA" 'map(select(.head.sha == $sha)) | .[0].number // empty')"
           if ! [[ "$PR_ID" =~ ^[0-9]+$ ]]; then
-            echo "::error::Invalid PR id in artifact"
-            exit 1
-          fi
-          PR_HEAD_SHA="$(gh api "repos/$REPO/pulls/$PR_ID" --jq '.head.sha')"
-          if [[ "$PR_HEAD_SHA" != "$HEAD_SHA" ]]; then
-            echo "::error::PR #$PR_ID head ($PR_HEAD_SHA) does not match the built commit ($HEAD_SHA)"
+            echo "::error::No open PR found for $HEAD_OWNER:$HEAD_BRANCH at $HEAD_SHA"
             exit 1
           fi
           echo "id=$PR_ID" >> "$GITHUB_OUTPUT"
