@@ -99,10 +99,6 @@
             <groupId>io.fabric8</groupId>
             <artifactId>kubernetes-model-extensions</artifactId>
         </dependency>
-        <!-- Native builds run with link-at-build-time, so every model type that
-             KubernetesClientImpl's DSL methods reference must be resolvable:
-             leases() needs coordination/v1 Lease, runtimeClasses() needs
-             node/v1 RuntimeClass. -->
         <dependency>
             <groupId>io.fabric8</groupId>
             <artifactId>kubernetes-model-coordination</artifactId>
