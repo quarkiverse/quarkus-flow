@@ -1,7 +1,6 @@
 package io.quarkiverse.flow.deployment;
 
 import java.util.Collection;
-import java.util.List;
 
 import org.jboss.jandex.ClassInfo;
 
@@ -23,36 +22,17 @@ import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
 import cloud.openworkflow.sdk.impl.schema.SchemaValidatorFactory;
 import io.quarkiverse.flow.Flowable;
 import io.quarkiverse.flow.dsl.executors.DataTypeConverter;
-import io.quarkiverse.flow.dsl.types.AgentFunction;
-import io.quarkiverse.flow.dsl.types.ContextFunction;
-import io.quarkiverse.flow.dsl.types.ContextPredicate;
-import io.quarkiverse.flow.dsl.types.FilterFunction;
-import io.quarkiverse.flow.dsl.types.FilterPredicate;
 import io.quarkiverse.flow.dsl.types.FunctionObject;
-import io.quarkiverse.flow.dsl.types.InstanceIdFunction;
-import io.quarkiverse.flow.dsl.types.LoopFunction;
-import io.quarkiverse.flow.dsl.types.LoopFunctionIndex;
-import io.quarkiverse.flow.dsl.types.LoopPredicate;
-import io.quarkiverse.flow.dsl.types.LoopPredicateIndex;
-import io.quarkiverse.flow.dsl.types.LoopPredicateIndexContext;
-import io.quarkiverse.flow.dsl.types.LoopPredicateIndexFilter;
-import io.quarkiverse.flow.dsl.types.SerializableConsumer;
-import io.quarkiverse.flow.dsl.types.SerializableFunction;
-import io.quarkiverse.flow.dsl.types.SerializablePredicate;
-import io.quarkiverse.flow.dsl.types.UniqueIdBiFunction;
 import io.quarkiverse.flow.internal.FlowAgentInvocationListener;
 import io.quarkiverse.flow.internal.FlowContextPropagator;
 import io.quarkus.deployment.Capabilities;
 import io.quarkus.deployment.Capability;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.Produce;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.GeneratedResourceBuildItem;
 import io.quarkus.deployment.builditem.IndexDependencyBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ServiceProviderBuildItem;
-import io.quarkus.deployment.pkg.builditem.ArtifactResultBuildItem;
-import io.quarkus.deployment.pkg.steps.NativeOrNativeSourcesBuild;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -85,24 +65,6 @@ final class FlowNativeProcessor {
         sp.produce(ServiceProviderBuildItem.allProvidersFromClassPath(WorkflowHttpTransportFactory.class.getName()));
     }
 
-    private static final List<Class<? extends FunctionObject>> DSL_LAMBDA_INTERFACES = List.of(
-            AgentFunction.class,
-            ContextFunction.class,
-            ContextPredicate.class,
-            FilterFunction.class,
-            FilterPredicate.class,
-            InstanceIdFunction.class,
-            LoopFunction.class,
-            LoopFunctionIndex.class,
-            LoopPredicate.class,
-            LoopPredicateIndex.class,
-            LoopPredicateIndexContext.class,
-            LoopPredicateIndexFilter.class,
-            SerializableConsumer.class,
-            SerializableFunction.class,
-            SerializablePredicate.class,
-            UniqueIdBiFunction.class);
-
     /**
      * Generates <a href="https://www.graalvm.org/latest/reference-manual/native-image/metadata/#reflection-metadata">reflection
      * metadata</a> for the DSL lambdas declared in {@link Flowable} implementors, so their {@code writeReplace} method is
@@ -117,24 +79,17 @@ final class FlowNativeProcessor {
             ObjectNode root = mapper.createObjectNode();
             ArrayNode reflectionArr = root.putArray("reflection");
             for (ClassInfo ci : flowables) {
-                String declaringClass = ci.name().toString();
-                for (Class<? extends FunctionObject> dslInterface : DSL_LAMBDA_INTERFACES) {
-                    addLambdaEntry(reflectionArr, declaringClass, dslInterface);
-                }
+                ObjectNode entry = reflectionArr.addObject();
+                entry.putObject("type").putObject("lambda")
+                        .put("declaringClass", ci.name().toString())
+                        .putArray("interfaces").add(FunctionObject.class.getName());
+                entry.put("allDeclaredFields", true);
+                entry.put("allDeclaredMethods", true);
             }
             generatedResources.produce(new GeneratedResourceBuildItem(
                     "META-INF/native-image/io.quarkiverse.flow/quarkus-flow/reachability-metadata.json",
                     mapper.writeValueAsBytes(root)));
         }
-    }
-
-    private static void addLambdaEntry(ArrayNode reflection, String declaringClass, Class<?> dslInterface) {
-        ObjectNode entry = reflection.addObject();
-        entry.putObject("type").putObject("lambda")
-                .put("declaringClass", declaringClass)
-                .putArray("interfaces").add(dslInterface.getName());
-        entry.put("allDeclaredFields", true);
-        entry.put("allDeclaredMethods", true);
     }
 
     /**
@@ -146,16 +101,5 @@ final class FlowNativeProcessor {
             return null;
         }
         return new IndexDependencyBuildItem("cloud.openworkflow.sdk", "openworkflow-types");
-    }
-
-    @Produce(ArtifactResultBuildItem.class)
-    @BuildStep(onlyIf = NativeOrNativeSourcesBuild.class)
-    void requireHibernateValidatorInNative(Capabilities capabilities) {
-        if (capabilities.isMissing(Capability.HIBERNATE_VALIDATOR)) {
-            throw new IllegalStateException("Quarkus Flow validates workflow definitions with Hibernate Validator, "
-                    + "which requires the quarkus-hibernate-validator extension in native mode. "
-                    + "Add the io.quarkus:quarkus-hibernate-validator dependency to your application, "
-                    + "or to its 'native' Maven profile if you only need it in native builds.");
-        }
     }
 }
