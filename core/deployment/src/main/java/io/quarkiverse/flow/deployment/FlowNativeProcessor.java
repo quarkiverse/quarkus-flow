@@ -1,9 +1,14 @@
 package io.quarkiverse.flow.deployment;
 
+import java.util.Set;
+import java.util.TreeSet;
+
 import org.jboss.jandex.ClassInfo;
+import org.jboss.jandex.IndexView;
 
 import io.quarkiverse.flow.Flowable;
 import io.quarkiverse.flow.dsl.executors.DataTypeConverter;
+import io.quarkiverse.flow.dsl.types.FunctionObject;
 import io.quarkiverse.flow.internal.FlowAgentInvocationListener;
 import io.quarkiverse.flow.internal.FlowContextPropagator;
 import io.quarkus.deployment.annotations.BuildProducer;
@@ -68,11 +73,28 @@ final class FlowNativeProcessor {
                 "io.serverlessworkflow.impl.executors.openapi.jackson.JacksonUnifiedOpenAPIReaderFactory$JacksonUnifiedOpenAPIReaderHolder"));
     }
 
+    /**
+     * Registers the classes declaring DSL lambdas as lambda capturing types, so their {@code writeReplace} method is
+     * available in native mode.
+     * <p>
+     * DSL lambdas may be declared anywhere, not only in {@link Flowable} implementors (e.g. a utility method returning a
+     * {@code SerializableFunction}). Every class that declares such a lambda references the target {@link FunctionObject}
+     * sub-interface in its constant pool, so the known users of those interfaces are registered as well.
+     */
     @BuildStep
     void registerSerializableFunctions(CombinedIndexBuildItem indexedClasses,
             BuildProducer<LambdaCapturingTypeBuildItem> producer) {
-        indexedClasses.getIndex().getAllKnownImplementations(Flowable.class).stream().map(ClassInfo::toString)
-                .map(LambdaCapturingTypeBuildItem::new).forEach(producer::produce);
+        IndexView index = indexedClasses.getIndex();
+        Set<String> declaringClasses = new TreeSet<>();
+        for (ClassInfo flowable : index.getAllKnownImplementations(Flowable.class)) {
+            declaringClasses.add(flowable.name().toString());
+        }
+        for (ClassInfo functionObjectType : index.getAllKnownSubinterfaces(FunctionObject.class)) {
+            for (ClassInfo user : index.getKnownUsers(functionObjectType.name())) {
+                declaringClasses.add(user.name().toString());
+            }
+        }
+        declaringClasses.stream().map(LambdaCapturingTypeBuildItem::new).forEach(producer::produce);
     }
 
     @BuildStep
