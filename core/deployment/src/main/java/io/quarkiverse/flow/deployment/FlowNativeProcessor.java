@@ -1,8 +1,10 @@
 package io.quarkiverse.flow.deployment;
 
-import java.util.Collection;
+import java.util.Set;
+import java.util.TreeSet;
 
 import org.jboss.jandex.ClassInfo;
+import org.jboss.jandex.IndexView;
 
 import cloud.openworkflow.sdk.http.URITemplateResolver;
 import cloud.openworkflow.sdk.impl.WorkflowModelFactory;
@@ -67,21 +69,33 @@ final class FlowNativeProcessor {
 
     /**
      * Generates <a href="https://www.graalvm.org/latest/reference-manual/native-image/metadata/#reflection-metadata">reflection
-     * metadata</a> for the DSL lambdas declared in {@link Flowable} implementors, so their {@code writeReplace} method is
-     * available in native mode.
+     * metadata</a> for the DSL lambdas, so their {@code writeReplace} method is available in native mode.
+     * <p>
+     * DSL lambdas may be declared anywhere, not only in {@link Flowable} implementors (e.g. a utility method returning a
+     * {@code SerializableFunction}). Every class that declares such a lambda references the target {@link FunctionObject}
+     * sub-interface in its constant pool, so the known users of those interfaces are registered as lambda declaring classes.
      */
     @BuildStep
     void registerLambdaCapturingTypes(CombinedIndexBuildItem indexedClasses,
             BuildProducer<GeneratedResourceBuildItem> generatedResources) {
-        Collection<ClassInfo> flowables = indexedClasses.getIndex().getAllKnownImplementations(Flowable.class);
-        if (!flowables.isEmpty()) {
+        IndexView index = indexedClasses.getIndex();
+        Set<String> declaringClasses = new TreeSet<>();
+        for (ClassInfo flowable : index.getAllKnownImplementations(Flowable.class)) {
+            declaringClasses.add(flowable.name().toString());
+        }
+        for (ClassInfo functionObjectType : index.getAllKnownSubinterfaces(FunctionObject.class)) {
+            for (ClassInfo user : index.getKnownUsers(functionObjectType.name())) {
+                declaringClasses.add(user.name().toString());
+            }
+        }
+        if (!declaringClasses.isEmpty()) {
             ObjectMapper mapper = new ObjectMapper();
             ObjectNode root = mapper.createObjectNode();
             ArrayNode reflectionArr = root.putArray("reflection");
-            for (ClassInfo ci : flowables) {
+            for (String declaringClass : declaringClasses) {
                 ObjectNode entry = reflectionArr.addObject();
                 entry.putObject("type").putObject("lambda")
-                        .put("declaringClass", ci.name().toString())
+                        .put("declaringClass", declaringClass)
                         .putArray("interfaces").add(FunctionObject.class.getName());
                 entry.put("allDeclaredFields", true);
                 entry.put("allDeclaredMethods", true);
