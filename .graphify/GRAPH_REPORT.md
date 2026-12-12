@@ -1,17 +1,17 @@
-# Graph Report - quarkus-flow  (2026-12-06)
+# Graph Report - quarkus-flow  (2026-12-12)
 
 ## Corpus Check
-- 1300 files · ~373,888 words
+- 1300 files · ~373,947 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 267 file(s) not represented in the graph (top: .properties 93, .adoc 80, (none) 28)
 
 ## Summary
-- 12783 nodes · 34185 edges · 631 communities (414 shown, 217 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 2935 edges (avg confidence: 0.88)
+- 12793 nodes · 34185 edges · 623 communities (413 shown, 210 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 2927 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6efb2cbd`
+- Built from commit: `761886ea`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,92 +19,92 @@
 - jakarta.enterprise.context.ApplicationScoped
 - jakarta.ws.rs.Path
 - org.junit.jupiter.api.Test
-- map
+- .post
 - org.junit.jupiter.api.DisplayName
-- JavaExpressionFactory.java
+- cloud.openworkflow.sdk.api.types.TaskBase
 - jakarta.inject.Singleton
 - FilterFunction
-- FuncCallOpenAPIStep
+- SpanBuilderFactory.java
 - io.quarkus.deployment.annotations.BuildStep
 - HelloResourceTest
-- KubernetesServiceAccountAuthenticationMechanism
+- TokenReviewCache
 - cloud.openworkflow.sdk.impl.TaskContext
 - RunRecorder
-- optional
-- FlowProcessor.java
-- RedisInstanceStore
+- io.smallrye.config.WithDefault
+- DiscoveredWorkflowBuildItem
+- RedisInstanceLocatorIT.java
 - RouterRequest
-- FlowAgentInvocationListener
+- .onAgentInvoked
 - TaskType
 - dev.langchain4j.agentic.Agent
 - .workflow
 - NewsletterDraft
 - ScoreExitConditionHolder.java
 - org.jboss.jandex.MethodInfo
-- TaskInfoKey
+- WorkflowInstanceEntity
 - .build
 - QuarkusDevUIPage
 - JandexMethodInputJsonSchema.java
 - JpaInstanceOperations
-- LeaseServiceTest
+- .podName
 - FlowLangChain4jProcessor.java
 - io.quarkus.deployment.annotations.BuildProducer
 - io.opentelemetry.api.trace.SpanBuilder
 - .call
 - FuncJacksonModule.java
 - RedisInstanceTransaction
-- duration
+- org.junit.jupiter.api.condition.DisabledOnOs
 - QwcFlowExecution
 - FaultToleranceProvider
 - switch
-- tools.jackson.databind.ObjectMapper
-- consumer
+- FuncDoTaskBuilder
+- CommonFuncOps.java
 - ScheduleOn
 - FuncTaskConfigurer
-- dev.langchain4j.agentic.scope.AgenticScope
+- FlowAgentContextListenerTest.java
 - Call4PapersFlow
 - TaskState
-- FlowNativeProcessor.java
+- Flowable
 - with
 - NamedHttpMetadataPropagationTest
-- org.junit.jupiter.params.ParameterizedTest
+- .safeName
 - containers
 - OidcConfigResolverTest
 - tools.jackson.core.JsonGenerator
 - ContentBasedRouterEventsPublisher
 - .isNamespaceAuthorized
 - CompletedTaskEntity
-- openworkflowspec-diagram-editor.js
+- ExtractionService
 - inputs
 - WorkflowOpenApiFilter.java
 - JpaPersistenceHandlerProducer.java
 - io.quarkus.test.security.TestSecurity
-- FlowRunnerConfig
-- dev.langchain4j.agentic.UntypedAgent
+- WorkflowApplicationReadyEvent
+- Runtime File Watcher for New Workflow Definitions - Design Specification
 - RedisInstanceScanPagingIT
 - FlowInstance
 - StructuredLoggingListener
 - .switchWhenOrElse
-- cloud.openworkflow.sdk.api.types.TaskBase
-- cloud.openworkflow.sdk.impl.WorkflowModel
-- .resolveClientName
-- cloud.openworkflow.sdk.impl.WorkflowDefinitionId
-- FlowAgentsBuilderServiceTest
+- ReflectionUtils.java
+- Decision
+- org.junit.jupiter.api.Nested
+- jakarta.ws.rs.Produces
+- dev.langchain4j.agentic.UntypedAgent
 - LangChain4j Integration
 - JavaModelCollection
-- InstancesResourceTest
-- JavaModel
+- FuncCloudEventPredicate.java
+- LoopAgenticFlow
 - RuntimeLoopAgenticFlowTest
-- FuncEmitTaskBuilder
-- CredentialsProviderSecretManager.java
+- RunnerExecResource
+- CredentialsProviderSecretManager
 - ConditionalAgenticFlow
-- DataTypeConverter
+- io.smallrye.mutiny.Uni
 - WorkflowInstrumentationContextTest.java
-- OTelWorkflowExecutionListener
+- OpenTelemetryTest
 - EndpointKey
 - .saveOrUpdate
-- .doTaskStartedOrRetried
-- PoolConfig
+- OTelWorkflowExecutionListener
+- FlowDurableKubeConfig
 - FlowPlanner
 - TokenAuthPolicy
 - Workflow Runner REST API - Design Specification
@@ -113,46 +113,46 @@
 - AgenticFlow
 - org.slf4j.Logger
 - OTelTaskSpanProxyTest
-- Proposal
-- .resolve
+- InvestmentMemoResourceTest.java
+- cloud.openworkflow.sdk.impl.WorkflowDefinitionId
 - .toOne
 - Kubernetes Quick Start Guide
 - dev.langchain4j.agentic.declarative.SequenceAgent
 - runner
-- FuncListenTaskBuilder
+- FuncListenSpec
 - SpanBuilderFactoryTest
-- WorkflowInstanceKey
-- org.junit.jupiter.api.BeforeAll
+- BuildPipelineResource
+- AbstractSchedulableFlow
 - TestAgentMethods
 - RuntimeSequentialAgenticFlowTest
 - .executeAndGetSpans
 - tools.jackson.databind.DeserializationContext
-- SerializableObjectMarshaller.java
+- .from
 - OidcAuthProviderFactoryTest
 - containers
 - containers
-- FuncListenToBuilder
-- org.junit.jupiter.api.condition.DisabledOnOs
+- cloud.openworkflow.sdk.api.types.Task
+- cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers
 - WorkflowRPCService
 - Durable Workflows on Kubernetes Example
 - MicrometerExecutionListener
-- WorkflowNamingConverterTest
+- WorkflowVersionComparator
 - common.sh
-- Call4PapersFlow
-- org.junit.jupiter.api.AfterEach
+- FuncCallHttpStep
+- SchedulerTriggeredFlowsIT.java
 - ManagementLifecycleRPCService
 - Build-Time Generation of LangChain4j Agentic Workflows
 - FlowQuartz.java
-- StatusConverter
+- cloud.openworkflow.sdk.impl.WorkflowStatus
 - Resilient Task Orchestrator (Quarkus Flow + Event-Driven Choreography)
-- WorkflowApplicationCreator
+- WorkflowApplicationCreator.java
 - io.quarkus.test.junit.QuarkusIntegrationTest
 - with
 - FuncTaskItemListBuilder
-- SchedulerConfig
-- cloud.openworkflow.sdk.impl.marshaller.WorkflowBufferFactory
+- PoolController
+- cloud.openworkflow.sdk.impl.persistence.hashing.HashItem
 - .configureCircuitBreaker
-- PoolMemberController
+- PoolLeaderController
 - TraceLoggerExecutionListener
 - cloud.openworkflow.sdk.impl.WorkflowContextData
 - Releasing Runner Docker Images
@@ -161,16 +161,16 @@
 - FlowAgentListenerDispatcher
 - Assessment: Move SDK Experimental DSL to Quarkus Flow
 - Trace Context Propagation Across Workflow Tasks and Agentic Topologies - Design Specification
-- java.lang.reflect.Method
+- .builder
 - dev.langchain4j.agentic.planner.AgentInstance
 - Order Fulfillment with Compensation (Quarkus Flow + Saga Pattern)
 - SerializationUtils.java
-- RuntimeWorkflowApplicationProvider
+- .builder
 - package.json
 - .sayHello
 - Quarkus Flow :: OIDC
 - do
-- FlowHttpConfig
+- FaultToleranceProvider.java
 - SpanInfo
 - Build & Test Core Job
 - FuncHttpTest
@@ -178,24 +178,24 @@
 - Deployment redis
 - .resolveName
 - Call4PapersAgentic
-- org.testcontainers.containers.GenericContainer
+- CustomEventConsumer
 - Agents
 - Search
-- FlowAgentServicesMockedTest
+- RuntimeWorkflowApplicationProvider
 - Quarkus Flow - Agent Guide
 - CloudEventEntity
 - with
 - RunnerAppSmokeTest
 - FlowPersistenceRestoreTest
-- WorkflowRPCService.java
-- io.quarkus.runtime.annotations.ConfigGroup
+- list
+- FlowProcessor.java
 - OTelWorkflowExecutionListener.java
 - FuncCallAsyncTest
 - with
 - CancelWorkflowIT
 - Align HTTP and gRPC Client Resolution with OIDC
-- list
-- build
+- org.junit.jupiter.api.BeforeEach
+- lts
 - RuntimeConditionalAgenticFlowTest
 - HttpClientConfig
 - 3. Execute the workflow
@@ -204,6 +204,7 @@
 - document
 - FlowDSLSerializationTest
 - WorkflowApplicationInitializer
+- cloud.openworkflow.sdk.impl.WorkflowModel
 - OrderFulfillmentWorkflow
 - ForTaskIT
 - FlowRunnerProcessor.java
@@ -216,7 +217,7 @@
 - StructuredLoggingHttpAsyncTest
 - RoleBinding quarkus-flow-runner-lease-manager
 - AgenticFlowAgentMetadataTest
-- RunTaskIT
+- RunTaskIT.java
 - FuncOAuth2HttpTest
 - Workflow Metrics with Micrometer + Grafana Demo (Quarkus Flow)
 - Docker Compose Deployment Guide
@@ -227,21 +228,20 @@
 - Quarkus Flow Knowledge Graph
 - Grafana Kubernetes Deployment
 - EventFormatter
-- RedisInstanceScanPagingIT.java
+- jakarta.transaction.Transactional
 - Agents
 - LeaseService
 - FlowAgentContextListenerTest
 - RuntimeParallelAgenticFlowTest
 - HttpPortUtils
 - Token Propagation and Exchange for Quarkus Flow
-- workflowmodel
 - Detailed Design
-- OTelEmittedEventDecorator.java
+- OTelEmittedEventDecorator
 - HTTP Basic Auth + Secrets Demo (Quarkus Flow)
 - Intelligent Newsletter Drafter (Quarkus Flow + LangChain4j + Human-in-the-Loop)
 - Petstore Workflow (Quarkus + Quarkus Flow + OpenAPI)
 - release-perform.yml
-- io.smallrye.config.WithDefault
+- FlowStructuredLoggingConfig
 - renovate.json
 - Contributing Guide
 - do
@@ -251,13 +251,13 @@
 - Durable Workflows Kubernetes Lease Verification Workflow
 - QwcFlowWorkflowHeader
 - release-snapshot.yml
-- io.quarkus.test.junit.QuarkusTest
-- OIDC Client Delegation Implementation
-- io.quarkus.test.junit.QuarkusTestProfile
+- map
+- OidcClientRegistry
+- StructuredLoggingWithQuarkusLoggingJsonTest.java
 - Surge.sh Preview Workflow
 - Quarkus Flow Examples Directory
 - AgentIdConstants
-- BuildPipelineIT
+- CoordinatorWorkflowIT
 - test-k8s-locally.sh
 - FlowContextPropagator
 - Persistence Database Test Matrix
@@ -282,7 +282,7 @@
 - io.quarkiverse.flow:quarkus-flow-parent
 - io.quarkiverse.flow:quarkus-flow
 - document
-- KubernetesServiceAccountAuthenticationMechanism.java
+- FlowRunnerConfig
 - Agents
 - ManagementLifecycleListener
 - GeneratedAgenticInputSchemaBigNumberIT
@@ -320,7 +320,7 @@
 - steps
 - io.cloudevents.CloudEvent
 - prepare-release
-- TestSequentialAgenticFlow
+- OTelSpanExporterResource
 - runner
 - .descriptor
 - IntakeAgents
@@ -331,21 +331,22 @@
 - ConfigMap infra-config
 - OTelTaskSpanProxyTest.java
 - Context
-- NamingStrategy
+- SecurityKubernetesProfile
+- HttpClientProvider.java
 - do
 - with
 - document
 - Component Architecture
-- .assertThatHasParent
+- SubmissionResource.java
 - SpanConstants
 - document
-- QuarkusHashFactory.java
-- PoolController
+- SecurityNoneProfile
+- JwtWithinWorkflowTest
 - document
 - document
 - Decision
 - document
-- .single
+- StructuredLoggingNoneModeTest
 - dev.langchain4j.agentic.scope.ResultWithAgenticScope
 - pre-release.yml
 - document
@@ -383,8 +384,8 @@
 - document
 - FormattingListener
 - HelloMessagingFlowAmqpTest
-- .isMechanismActive
 - .security
+- EmitEventWorkflowTest
 - with
 - with
 - Loading Workflows
@@ -396,7 +397,7 @@
 - Implementation Phases Breakdown
 - Testing Strategy
 - document
-- QuarkusManagedExecutorServiceFactory
+- JpaInstanceReader
 - antora.yml
 - with
 - runner
@@ -419,7 +420,7 @@
 - document
 - TryTaskIT
 - publish
-- .createInputSchema
+- PetstoreResource.java
 - document
 - metadata
 - postgres
@@ -444,7 +445,7 @@
 - metadata
 - metadata
 - metadata
-- .podName
+- LaggedInMemoryEvents.java
 - metadata
 - metadata
 - metadata
@@ -455,7 +456,7 @@
 - metadata
 - metadata
 - metadata
-- WorkflowApplicationCreator.java
+- tools.jackson.databind.JsonNode
 - steps
 - with
 - native-nigthly-ci.yaml
@@ -484,8 +485,8 @@
 - spec
 - ports
 - .peek
-- StringBuilder2String
-- contact_links
+- WorkflowAgentsOllamaMockResource
+- SecurityKubernetesApiKeyProfile
 - extensions
 - on
 - on
@@ -496,7 +497,7 @@
 - Secret runner-standard-secret
 - selector
 - build-report
-- jakarta.inject.Inject
+- WireMockTestResource
 - build-report
 - native-build
 - setup
@@ -518,64 +519,56 @@
 - permissions
 - on
 - base-durable/kustomization.yaml
-- .post
-- Decision
+- WiremockOllamaUtils
+- FlowAgentInvocationListener
 - com.fasterxml.jackson.annotation.JsonValue
 - DisabledInheritedValueEnum
 - SecurityKubernetesIT
-- cloud.openworkflow.sdk.api.types.ForIn
-- .type
+- .missing_required_field_accepted_when_validation_disabled
+- io.vertx.ext.web.RoutingContext
 - SpanRecordingFlowAgentListener
-- Security
+- SecurityAbacNamespaceProfile
 - io.quarkiverse.flow:quarkus-flow-bom
 - io.quarkiverse.flow:quarkus-flow-db-migration-parent
 - io.quarkiverse.flow:quarkus-flow-db-migration-quartz-parent
 - GrpcChannelProvider
-- Test: Dev UI Workflow Editor Rendering Round-Trip (quarkus-playwright)
+- WorkflowDiagramEditorTest
 - HelloMessagingFlowStructuredIT
-- FlowPlannerAgentFailureTest
+- LeaseAcquisitionException.java
 - NoneSecurityProfile
-- Key Components
-- Fabric8KubeInfoStrategy
+- Verdict
+- Fabric8KubeInfoStrategy.java
 - HelloMessagingFlowInMemoryTest
-- HelloMessagingFlowTest
+- ConfigureMetadata
 - JPAScanAllWithoutRequestContextIT
 - MCP access to Quarkus Flow workflows
 - MicroprofileConfigManager
 - OrdinalEnum
-- SecurityKubernetesApiKeyIT
+- KubernetesServiceAccountAuthenticationMechanismTest
 - KubeApiServer
-- Multi2CompletableFuture
+- DataTypeConverter
 - FlowContextPropagatorTest
-- TaskContextWorkflowTest.java
-- KubeInfoStrategy
-- FlowMessagingConfig
-- SpanUtilsTest
-- RedisPersistenceProducer.java
+- assertnotnull
+- FixedKubeInfoStrategy
+- cloud.openworkflow.sdk.impl.scheduler.AllStrategyCorrelationInfoFactory
 - LabeledEnum
-- TestWorkflowInstance
 - Decision
-- DataTypeConverterRegistry
 - TestPojo
 - RecordingListener
 - Architecture Overview
 - Configuration Model
 - Data Flow and Operations
-- EmptyCredentialsProvider
 - Practical Examples for Contributors
 - FieldValueEnum
-- SerializedEnum
+- tools.jackson.databind.annotation.JsonSerialize
 - TestEnum
-- AgenticTracingFlow
 - RaiseTaskIT
 - Error Handling
 - Testing Strategy
-- Impact on Quarkus Flow
 - JacksonAnnotatedPojo
 - RenamedEnum
 - Success Criteria
 - Implementation Structure
-- Impact on SDK Java
 - AMQP Integration
 - Antora Configuration
 - Antora Documentation System
@@ -600,12 +593,12 @@
   adr/2026-05-15-buildtime-agentic-workflow-generation.md → core/deployment/src/main/java/io/quarkiverse/flow/deployment/FlowProcessor.java
 - `2. Parametrise over workflow representations` --references--> `EchoNameWorkflow`  [INFERRED]
   adr/2026-07-22-devui-editor-roundtrip-test-proposal.md → core/deployment/src/test/java/io/quarkiverse/flow/deployment/test/devui/EchoNameWorkflow.java
-- `1. Extend `WorkflowDiagramEditorTest` with `@QuarkusPlaywright`` --references--> `WorkflowDiagramEditorTest`  [INFERRED]
-  adr/2026-07-22-devui-editor-roundtrip-test-proposal.md → core/deployment/src/test/java/io/quarkiverse/flow/deployment/test/devui/WorkflowDiagramEditorTest.java
-- `Related` --references--> `WorkflowDiagramEditorTest`  [INFERRED]
-  adr/2026-07-22-devui-editor-roundtrip-test-proposal.md → core/deployment/src/test/java/io/quarkiverse/flow/deployment/test/devui/WorkflowDiagramEditorTest.java
 - `Conventions` --references--> `Flow`  [INFERRED]
   AGENTS.md → core/runtime/src/main/java/io/quarkiverse/flow/Flow.java
+- `7. Interplay with build-time detection (`AgentFunction`, #1136)` --references--> `AgentFunction`  [INFERRED]
+  adr/2026-11-03-runtime-agent-call-detection-design.md → core/runtime/src/main/java/io/quarkiverse/flow/dsl/types/AgentFunction.java
+- `Related` --references--> `FlowContextPropagator`  [INFERRED]
+  adr/2026-10-07-opentelemetry-agentic-trace-context-propagation.md → core/runtime/src/main/java/io/quarkiverse/flow/internal/FlowContextPropagator.java
 
 ## Import Cycles
 - None detected.
@@ -620,71 +613,75 @@
 - **Nightly CI Workflows** — github_workflows_native_nightly_ci_workflow, github_workflows_quarkus_platform_nightly_workflow, github_workflows_issue_tracker_workflow [EXTRACTED 1.00]
 - **OAuth2 Grant Types** — oauth2_client_credentials_grant, oauth2_password_grant, oauth2_token_exchange_grant [EXTRACTED 1.00]
 
-## Communities (631 total, 217 thin omitted)
+## Communities (623 total, 210 thin omitted)
 
 ### Community 0 - "jakarta.enterprise.context.ApplicationScoped"
 Cohesion: 0.02
-Nodes (81): DevUIWorkflow, EchoNameWorkflow, GreetingsWorkflow, HelloWorldWorkflow, HttpRestFlow, SecretEchoWorkflow, EchoAgenticWorkflow, ForCircuitBreakerWorkflow (+73 more)
+Nodes (85): DevUIWorkflow, EchoNameWorkflow, GreetingsWorkflow, HelloWorldWorkflow, HttpRestFlow, SecretEchoWorkflow, MissingSecretFlow, EchoAgenticWorkflow (+77 more)
 
 ### Community 1 - "jakarta.ws.rs.Path"
-Cohesion: 0.03
-Nodes (54): GreetingResource, Message, IdentifierResource, SimpleResource, EchoResource, ExpressionScopeDescriptorResource, GenericAgenticResource, HelloAgenticResource (+46 more)
+Cohesion: 0.05
+Nodes (23): IdentifierResource, SimpleResource, EchoResource, ExpressionScopeDescriptorResource, HelloResource, JqExpressionResource, Message, OAuth2ClientCredentialsResource (+15 more)
 
 ### Community 2 - "org.junit.jupiter.api.Test"
 Cohesion: 0.02
-Nodes (21): FlowWorkflowDefinitionDevUIJsonRPCTest, LifecycleManagementDevUIJsonRPCTest, WorkflowDefinitionRoundTripJsonRPCTest, WorkflowDefinitionYamlRoundTripJsonRPCTest, TypeLiteral<>, FlowDefinitionInjectionTest, EchoResourceIT, EchoResourceTest (+13 more)
+Nodes (25): WorkflowNamingConverter, FlowWorkflowDefinitionDevUIJsonRPCTest, LifecycleManagementDevUIJsonRPCTest, TypeLiteral<>, FlowDefinitionInjectionTest, WorkflowNamingConverterTest, EchoResourceIT, EchoResourceTest (+17 more)
 
-### Community 3 - "map"
-Cohesion: 0.04
-Nodes (27): FuncOpenAPITest, WireMockTestResource, WireMockTestResource, WireMockTestResource, JwtWithinWorkflowTest, WireMockTestResource, OAuth2ClientCredentialsNonBlockingTest, WireMockTestResource (+19 more)
+### Community 3 - ".post"
+Cohesion: 0.06
+Nodes (6): OAuth2ClientCredentialsNonBlockingTest, WireMockTestResource, DefaultTestProfile, InstanceLifecycleIT, SecurityKubernetesApiKeyIT, TokenReviewClientTest
 
 ### Community 4 - "org.junit.jupiter.api.DisplayName"
 Cohesion: 0.02
-Nodes (21): ArbitraryClassInstantiation, Canary, DeserializeObjectWithTypeSecurityTest, StandardMetadataHandling, AsyncExecutionIT, EndResponse, DefaultTestProfile, InstancesResourceIT (+13 more)
+Nodes (24): ArbitraryClassInstantiation, Canary, DeserializeObjectWithTypeSecurityTest, StandardMetadataHandling, CollectionCallbackDuplicationRegressionTest, OidcEndpointPathCachingTest, OidcScopeCachingTest, AsyncExecutionIT (+16 more)
 
-### Community 5 - "JavaExpressionFactory.java"
-Cohesion: 0.05
-Nodes (14): BaseFuncListenSpec, JavaExpressionFactory, FuncEventFilterBuilder, FuncEventFilterPropertiesBuilder, FuncEventFilterSpec, TypeReference<>, ContextPredicate, EventDataPredicate (+6 more)
+### Community 5 - "cloud.openworkflow.sdk.api.types.TaskBase"
+Cohesion: 0.04
+Nodes (20): BaseFuncListenSpec, JavaListenExecutorBuilder, JavaExpressionFactory, FuncEventFilterBuilder, FuncEventFilterPropertiesBuilder, FuncEventFilterSpec, TypeReference<>, FuncListenToBuilder (+12 more)
 
 ### Community 6 - "jakarta.inject.Singleton"
-Cohesion: 0.15
+Cohesion: 0.17
 Nodes (4): WorkflowEventSocket, WorkflowWebSocket, NewsletterUpdatesSocket, WorkflowWebSocket
 
 ### Community 7 - "FilterFunction"
-Cohesion: 0.05
-Nodes (17): ConsumeStep, JavaContextFunctionCallExecutor, FuncCallStep, FuncCallTaskBuilder, FuncTaskTransformations, FuncTransformations, Step, ContextFunction (+9 more)
+Cohesion: 0.04
+Nodes (18): FuncEmitConfigurer, EmitStep, JavaContextFunctionCallExecutor, FuncCallStep, FuncEmitEventPropertiesBuilder, FuncEmitSpec, FuncEmitTaskBuilder, FuncTransformations (+10 more)
 
-### Community 8 - "FuncCallOpenAPIStep"
-Cohesion: 0.10
-Nodes (3): FuncCallOpenAPIConfigurer, FuncCallOpenAPIStep, FuncCallOpenAPITaskBuilder
+### Community 8 - "SpanBuilderFactory.java"
+Cohesion: 0.08
+Nodes (13): 1. A dedicated agent marker in the workflow document metadata, 2. Generated agentic workflows always set the marker, 3. Plain workflows opt in with the same key, 4. Stamp the `workflow.execute` span of agent workflows, 6. Use the semconv incubating constants, Alternatives Considered, Consequences, Decision (+5 more)
 
 ### Community 9 - "io.quarkus.deployment.annotations.BuildStep"
 Cohesion: 0.06
-Nodes (13): FlowNativeProcessor, FlowDurableKubernetesProcessor, FlowGrpcProcessor, FlowOTelProcessor, FlowPersistenceCommonProcessor, FlowDbMigrationProcessor, FlowPersistenceJpaProcessor, FlowPersistenceMVstoreProcessor (+5 more)
+Nodes (13): FlowProcessor, FlowDurableKubernetesProcessor, FlowGrpcProcessor, FlowOTelProcessor, FlowPersistenceCommonProcessor, FlowDbMigrationProcessor, FlowPersistenceJpaProcessor, FlowPersistenceMVstoreProcessor (+5 more)
 
-### Community 11 - "KubernetesServiceAccountAuthenticationMechanism"
-Cohesion: 0.07
-Nodes (10): KubernetesServiceAccountAuthenticationMechanism, CachedEntry, TokenReviewCache, LinkedHashMap<>, TokenReviewResult, FailedAuthentication, KubernetesServiceAccountAuthenticationMechanismTest, SuccessfulAuthentication (+2 more)
+### Community 11 - "TokenReviewCache"
+Cohesion: 0.22
+Nodes (5): CachedEntry, TokenReviewCache, LinkedHashMap<>, TokenReviewResult, TokenReviewCacheTest
 
 ### Community 12 - "cloud.openworkflow.sdk.impl.TaskContext"
-Cohesion: 0.06
-Nodes (9): AbstractJavaCallExecutor, JavaConsumerCallExecutor, JavaFilterFunctionCallExecutor, JavaFunctionCallExecutor, JavaFuncUtils, JavaLoopFunctionCallExecutor, JavaLoopFunctionIndexCallExecutor, LoopFunction (+1 more)
-
-### Community 14 - "optional"
-Cohesion: 0.13
-Nodes (9): FlowBuildConfig, FlowRuntimeConfig, FlowSecretsConfig, FlowTracingConfig, LocalConfig, ClientOverrideConfig, FlowGrpcConfig, MVStoreConfig (+1 more)
-
-### Community 15 - "FlowProcessor.java"
 Cohesion: 0.05
-Nodes (15): Build-Time Config Fix, DiscoveredWorkflowBuildItem, From, SOURCE, SPEC, FlowIdentifierBuildItem, FlowLoggingUtils, FlowProcessor (+7 more)
+Nodes (11): AbstractJavaCallExecutor, JavaConsumerCallExecutor, JavaFilterFunctionCallExecutor, JavaFunctionCallExecutor, JavaFuncUtils, JavaLoopFunctionCallExecutor, JavaLoopFunctionIndexCallExecutor, LoopFunction (+3 more)
+
+### Community 14 - "io.smallrye.config.WithDefault"
+Cohesion: 0.08
+Nodes (15): FlowBuildConfig, FlowDevUIBackendConfig, StorageConfig, FlowRuntimeConfig, LocalConfig, LocalStrategy, ClientOverrideConfig, FlowGrpcConfig (+7 more)
+
+### Community 15 - "DiscoveredWorkflowBuildItem"
+Cohesion: 0.07
+Nodes (13): Build-Time Config Fix, DiscoveredWorkflowBuildItem, From, SOURCE, SPEC, FlowIdentifierBuildItem, FlowResourceCollectorProcessor, GizmoFlowHelper (+5 more)
+
+### Community 16 - "RedisInstanceLocatorIT.java"
+Cohesion: 0.10
+Nodes (4): InfinispanInstanceLocatorAssertions, RedisInstanceLocatorIT, RedisInstanceLocator, RedisInstanceStore
 
 ### Community 18 - "RouterRequest"
-Cohesion: 0.08
-Nodes (17): CategoryRouter, ExpertsAgent, LegalExpert, MedicalExpert, RequestCategory, LEGAL, MEDICAL, TECHNICAL (+9 more)
+Cohesion: 0.11
+Nodes (15): CategoryRouter, ExpertRouterAgent, MoodExtractor, MoodPlannerAgent, RouterRequest, Activity, CostEstimate, TripItinerary (+7 more)
 
-### Community 19 - "FlowAgentInvocationListener"
-Cohesion: 0.10
-Nodes (12): 2. Several agents in one task: first-wins attributes, every call gets an event, 3. Config: opt-out, default on, 4. A core ServiceLoader SPI bridges the two modules, 5. A dedicated `ContextKey` holds the task span, not `Span.current()`, 6. Two call sites, because LangChain4j attaches listeners differently depending on how the agent runs, 7. Interplay with build-time detection (`AgentFunction`, #1136), Decision, FlowAgentInvocationListener (+4 more)
+### Community 19 - ".onAgentInvoked"
+Cohesion: 0.25
+Nodes (3): 6. Two call sites, because LangChain4j attaches listeners differently depending on how the agent runs, FlowAgentInvocationListenerTest, RecordingListener
 
 ### Community 20 - "TaskType"
 Cohesion: 0.10
@@ -692,87 +689,91 @@ Nodes (18): TaskType, CALL_A2A, CALL_ASYNCAPI, CALL_FUNCTION, CALL_GRPC, CALL_HT
 
 ### Community 21 - "dev.langchain4j.agentic.Agent"
 Cohesion: 0.06
-Nodes (11): EchoAgent, GenericAgentic, CriticAgent, DrafterAgent, InvestmentPrompt, InvestmentAnalystAgent, DrafterAgent, HumanEditorAgent (+3 more)
+Nodes (15): EchoAgent, GenericAgentic, CriticAgent, DrafterAgent, InvestmentAnalystAgent, InvestmentPrompt, InvestmentAnalystAgent, CriticAgent (+7 more)
 
 ### Community 22 - ".workflow"
-Cohesion: 0.06
-Nodes (9): FlowDSLDataFlowTransformationHelpersTest, FlowDSLReflectionsTest, Proposal, ProposalScore, WorkflowNumberConversionTest, WorkflowThenTest, FlowDSLOAuth2Test, FuncDoTaskTest (+1 more)
+Cohesion: 0.04
+Nodes (11): FlowDSLDataFlowTransformationHelpersTest, FlowDSLReflectionsTest, Proposal, ProposalScore, WorkflowNumberConversionTest, WorkflowThenTest, FlowDSLConsumeTest, FlowDSLOAuth2Test (+3 more)
 
 ### Community 23 - "NewsletterDraft"
-Cohesion: 0.05
-Nodes (27): CriticAgent, CriticEditorAgent, CriticReview, Scores, Verdict, APPROVE, REVISE, HumanReview (+19 more)
+Cohesion: 0.06
+Nodes (22): AutoDraftCriticAgent, DrafterAgent, HumanReview, ReviewStatus, DONE, NEEDS_REVISION, NewsletterDraft, Length (+14 more)
 
 ### Community 25 - "org.jboss.jandex.MethodInfo"
 Cohesion: 0.05
 Nodes (9): AgenticWorkflowBlueprint, ConditionalMetadata, FlowAgenticWorkflowBuildItem, FlowLangChain4jProcessor, GizmoAgentFlowsHelper, LoopMetadata, PredicateMetadata, ClassLoader (+1 more)
 
-### Community 27 - "TaskInfoKey"
-Cohesion: 0.06
-Nodes (5): RetriedTaskEntity, TaskInfoEntity, TaskInfoKey, TaskMetadataEntity, TaskMetadataKey
+### Community 27 - "WorkflowInstanceEntity"
+Cohesion: 0.04
+Nodes (9): Alert, TaskInfoEntity, TaskInfoKey, TaskMetadataEntity, TaskMetadataKey, WorkflowInstanceEntity, WorkflowInstanceKey, WorkflowMetadataEntity (+1 more)
 
 ### Community 28 - ".build"
-Cohesion: 0.05
-Nodes (6): FuncScheduleEventSpec, FuncScheduleSpec, FlowDSLScheduleTest, FlowWorkflowBuilderValidationTest, AbstractSchedulableFlow, OidcClientNameResolutionTest
+Cohesion: 0.06
+Nodes (4): FuncScheduleEventSpec, FuncScheduleSpec, FlowDSLScheduleTest, OidcClientNameResolutionTest
 
 ### Community 30 - "JandexMethodInputJsonSchema.java"
-Cohesion: 0.11
-Nodes (4): DotNames, JandexMethodInputJsonSchema, JsonValueAccessor, Lc4jAnnotations
+Cohesion: 0.09
+Nodes (4): DotNames, JandexMethodInputJsonSchema, JsonValueAccessor, TestKey
 
 ### Community 31 - "JpaInstanceOperations"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (6): CloudEventRepository, HashMappingInfoRepository, JpaInstanceOperations, JpaTransactionListener, MetadataSupport, WorkflowInstanceRepository
 
+### Community 32 - ".podName"
+Cohesion: 0.15
+Nodes (3): PoolMemberController, LeaseServiceTest, PoolMemberControllerTest
+
 ### Community 33 - "FlowLangChain4jProcessor.java"
-Cohesion: 0.06
-Nodes (6): Lc4jAnnotationScannerUtil, TestKey, ScheduleType, CRON, EVENT, EVERY
+Cohesion: 0.07
+Nodes (5): Lc4jAnnotationScannerUtil, ScheduleType, CRON, EVENT, EVERY
 
 ### Community 34 - "io.quarkus.deployment.annotations.BuildProducer"
-Cohesion: 0.16
-Nodes (3): FlowMessagingBuildConfig, FlowMessagingProcessor, FlowOidcProcessor
-
-### Community 36 - ".call"
-Cohesion: 0.06
-Nodes (5): Test Coverage, OidcAuthProviderFactoryIntegrationTest, OidcWorkflowRegistrarTest, TokenAuthPolicyExtractorTest, TokenAuthPolicyTest
+Cohesion: 0.07
+Nodes (10): 4. A core ServiceLoader SPI bridges the two modules, FlowCollectorProcessor, FlowNativeProcessor, blank_issues_enabled, contact_links, about, name, url (+2 more)
 
 ### Community 37 - "FuncJacksonModule.java"
-Cohesion: 0.06
-Nodes (11): JavaForExecutorBuilder, FuncForTaskBuilder, FuncJacksonModule, FunctionObject, LoopPredicate, LoopPredicateIndex, LoopPredicateIndexContext, LoopPredicateIndexFilter (+3 more)
+Cohesion: 0.08
+Nodes (9): JavaForExecutorBuilder, FuncJacksonModule, FunctionObject, LoopPredicate, LoopPredicateIndex, LoopPredicateIndexContext, LoopPredicateIndexFilter, SerializableConsumer (+1 more)
 
-### Community 39 - "duration"
+### Community 39 - "org.junit.jupiter.api.condition.DisabledOnOs"
 Cohesion: 0.03
-Nodes (36): FlowDevUITestBase, FlowInvokerWorkflowDevUIJsonRPCTest, WorkflowDiagramEditorRoundTripTest, WorkflowDiagramEditorTest, CustomEventPublisher, EventAdaptersUnremovableTest, FlowWorkflowFromFileProdTest, CustomListenerTest (+28 more)
+Nodes (37): FlowDevUITestBase, FlowInvokerWorkflowDevUIJsonRPCTest, WorkflowDiagramEditorRoundTripTest, EventAdaptersUnremovableTest, FlowWorkflowFromFileProdTest, HttpFlowClientConfigTest, CustomListenerTest, WorkflowApplicationIdTest (+29 more)
 
 ### Community 41 - "FaultToleranceProvider"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (7): FaultToleranceCircuitBreakerTest, FaultToleranceRetryTest, MyCustomException, CircuitBreakerCounters, CircuitBreakerKey, FaultToleranceProvider, WorkflowTaskContext
 
 ### Community 42 - "switch"
 Cohesion: 0.17
 Nodes (12): then, when, then, when, then, when, then, switch (+4 more)
 
-### Community 43 - "tools.jackson.databind.ObjectMapper"
-Cohesion: 0.05
-Nodes (5): EmitWorkflow, EmitWorkflowTest, MemberLeaseCoordinator, NewsletterOutBridge, Utils
+### Community 43 - "FuncDoTaskBuilder"
+Cohesion: 0.11
+Nodes (3): FuncDoTaskBuilder, FuncSetTaskBuilder, MapSetTaskConfiguration
 
-### Community 44 - "consumer"
-Cohesion: 0.05
-Nodes (10): CommonFuncOps, FuncCallHttpConfigurer, SwitchCaseConfigurer, FuncCallHttpStep, FuncCallHttpTaskBuilder, FuncSwitchTaskBuilder, SwitchCasePredicateBuilder, CallFnFluent (+2 more)
+### Community 44 - "CommonFuncOps.java"
+Cohesion: 0.14
+Nodes (4): CommonFuncOps, SwitchCaseConfigurer, SwitchCasePredicateBuilder, SwitchCaseSpec
 
 ### Community 45 - "ScheduleOn"
 Cohesion: 0.08
-Nodes (16): Agentic, StoryCreator, StoryPlanner, Agentic, StoryCreator, StoryPlanner, Agentic, StoryCreator (+8 more)
+Nodes (17): Agentic, StoryCreator, StoryPlanner, Agentic, FlowLangChain4JSchedulableIntervalWithArgsProcessorTest, StoryCreator, StoryPlanner, Agentic (+9 more)
 
-### Community 47 - "dev.langchain4j.agentic.scope.AgenticScope"
-Cohesion: 0.11
-Nodes (6): TestConditionalAgent, TestLoopAgent, FlowAgentListener, FlowAgentListener, FlowAgentListener, RecordingFlowAgentListener
+### Community 47 - "FlowAgentContextListenerTest.java"
+Cohesion: 0.14
+Nodes (4): FlowAgentListener, FlowAgentListener, FlowAgentListener, RecordingFlowAgentListener
 
 ### Community 48 - "Call4PapersFlow"
-Cohesion: 0.33
-Nodes (5): Call4PapersFlow, NotificationPayload, Proposal, ProposalScore, ProposalSubmission
+Cohesion: 0.16
+Nodes (10): Call4PapersFlow, NotificationPayload, Proposal, ProposalScore, ProposalSubmission, Call4PapersFlow, NotificationPayload, Proposal (+2 more)
 
 ### Community 49 - "TaskState"
-Cohesion: 0.06
-Nodes (23): Components, BuildSpec, BuildTask, TaskExecutionContext, TaskResult, TaskState, TaskStatus, COMPLETED (+15 more)
+Cohesion: 0.09
+Nodes (19): Components, BuildTask, TaskExecutionContext, TaskResult, TaskState, TaskStatus, COMPLETED, FAILED (+11 more)
+
+### Community 50 - "Flowable"
+Cohesion: 0.12
+Nodes (6): Flowable, WorkflowApplicationBeanCreator, FromFlow, FromResource, VersionlessDelegate, WorkflowDefinitionBeanCreators
 
 ### Community 51 - "with"
 Cohesion: 0.04
@@ -784,10 +785,10 @@ Nodes (44): command, env, image, name, ports, readinessProbe, resources, apiVers
 
 ### Community 56 - "tools.jackson.core.JsonGenerator"
 Cohesion: 0.09
-Nodes (7): FuncExportAsSerializer, FuncInputFromSerializer, FuncOutputAsSerializer, FunctionArgumentsSerializer, SerializableFunctionSerializer, TaskMetadataSerializer, AgenticAwareWorkflowModelSerializer
+Nodes (8): FuncExportAsSerializer, FuncForInSerializer, FuncInputFromSerializer, FuncOutputAsSerializer, FunctionArgumentsSerializer, SerializableFunctionSerializer, TaskMetadataSerializer, AgenticAwareWorkflowModelSerializer
 
 ### Community 57 - "ContentBasedRouterEventsPublisher"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (3): ContentBasedRouterEventsPublisher, FlowDomainEventsPublisher, FlowLifecycleEventsPublisher
 
 ### Community 59 - ".isNamespaceAuthorized"
@@ -795,16 +796,20 @@ Cohesion: 0.06
 Nodes (6): Namespace, NamespaceAuthorizationFilter, NamespaceAuthorizationService, DefinitionResourceTest, NamespaceAuthorizationFilterTest, NamespaceAuthorizationServiceTest
 
 ### Community 60 - "CompletedTaskEntity"
-Cohesion: 0.05
-Nodes (5): Alert, CompletedTaskEntity, HashMappingInfoEntity, JPAHashMappingInfo, MetadataEntity
+Cohesion: 0.06
+Nodes (7): Address, JavaModelSerializationTest, Person, CompletedTaskEntity, JPAHashMappingInfo, MetadataEntity, RetriedTaskEntity
 
-### Community 61 - "openworkflowspec-diagram-editor.js"
-Cohesion: 0.22
-Nodes (3): renderOpenWorkflowSpecDiagramEditor(), roots, unmountOpenWorkflowSpecDiagramEditor()
+### Community 61 - "ExtractionService"
+Cohesion: 0.11
+Nodes (12): ExtractedFields, ExtractionRootAgent, FieldExtractor, InputClassifier, PrioritizedFields, PrioritizingRootAgent, Priority, HIGH (+4 more)
 
 ### Community 62 - "inputs"
 Cohesion: 0.05
 Nodes (42): description, required, type, description, required, type, build_outcome, failure_description (+34 more)
+
+### Community 63 - "WorkflowOpenApiFilter.java"
+Cohesion: 0.10
+Nodes (3): OpenAPI Integration, WorkflowOpenApiFilter, WorkflowOpenApiFilterTest
 
 ### Community 64 - "JpaPersistenceHandlerProducer.java"
 Cohesion: 0.17
@@ -814,69 +819,93 @@ Nodes (4): JpaInstanceWriter, JpaCorrelationStrategy, JpaCorrelationStrategyFact
 Cohesion: 0.08
 Nodes (4): SecurityOidcAbacIT, SecurityOidcIT, SecurityOidcProfile, ReaderRoleEnforcementTest
 
-### Community 66 - "FlowRunnerConfig"
-Cohesion: 0.06
-Nodes (36): Alternatives Considered, Architecture, Build-Time Property, Components, Configuration, Context, Current Behavior, Error Resilience (+28 more)
+### Community 66 - "WorkflowApplicationReadyEvent"
+Cohesion: 0.09
+Nodes (15): Architecture, Components, Current Behavior, Files Changed, Interaction with Existing Components, Lifecycle, Runtime Property, WorkflowApplicationReadyEvent (+7 more)
 
-### Community 67 - "dev.langchain4j.agentic.UntypedAgent"
-Cohesion: 0.13
-Nodes (7): DynamicWorkflowExample, FlowAgentsBuilderService, ParallelAgenticFlow, FlowAgentsBuilder, RuntimeFlowParallelAgentService, RuntimeParallelAgenticFlow, FlowParallelAgentService
+### Community 67 - "Runtime File Watcher for New Workflow Definitions - Design Specification"
+Cohesion: 0.10
+Nodes (20): Alternatives Considered, Build-Time Property, Configuration, Context, Error Resilience, Goals, Integration Test, Java WatchService (+12 more)
+
+### Community 68 - "RedisInstanceScanPagingIT"
+Cohesion: 0.18
+Nodes (3): RedisInstanceScanPagingIT, TestWorkflowContext, TestWorkflowInstance
 
 ### Community 69 - "FlowInstance"
 Cohesion: 0.10
 Nodes (5): FlowInstance, LifecycleEventSummary, FlowInstanceComparators, FlowInstanceDeserializer, FlowInstanceSerializer
 
 ### Community 71 - ".switchWhenOrElse"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (5): FlowDSLTaskNameTest, ForEachTest, IntegrationTest, SwitchWhenOrElseTest, SwitchWhenTest
 
-### Community 72 - "cloud.openworkflow.sdk.api.types.TaskBase"
-Cohesion: 0.07
-Nodes (14): 5. Agent tasks from the Java DSL, recognized by the function type, Alternatives Considered, Consequences, GenAI Semantic Convention Attributes on Agentic Workflow Spans - Design Specification, Negative / risks, Positive, Testing Strategy, JavaCallFunctionBuilder (+6 more)
+### Community 72 - "ReflectionUtils.java"
+Cohesion: 0.08
+Nodes (8): 5. Agent tasks from the Java DSL, recognized by the function type, JavaCallFunctionBuilder, AgentFunction, CallJava, ReflectionUtils, CallJavaContextFunctionTest, Person, FlowDSLAgentTaskTest
 
-### Community 74 - ".resolveClientName"
-Cohesion: 0.22
-Nodes (4): `grpc/runtime`, ChannelExistenceFallbacks, ConfigOverrides, GrpcChannelProviderPriorityOrderTest
+### Community 73 - "Decision"
+Cohesion: 0.10
+Nodes (14): Verification, Context, Why the existing metadata is not enough, 1. Detection scope: leaf agents only, 2. Several agents in one task: first-wins attributes, every call gets an event, 3. Config: opt-out, default on, 5. A dedicated `ContextKey` holds the task span, not `Span.current()`, 7. Interplay with build-time detection (`AgentFunction`, #1136) (+6 more)
 
-### Community 75 - "cloud.openworkflow.sdk.impl.WorkflowDefinitionId"
-Cohesion: 0.07
-Nodes (16): 1. A new workflow-scoped discovery resource — `/instances` is left alone, What is deliberately out of scope, 4. The `flow-service-reader` role, WorkflowVersionComparator, ActiveInstancesResponse, AsyncExecutionResponse, ExecutionResponse, InstanceSnapshot (+8 more)
+### Community 74 - "org.junit.jupiter.api.Nested"
+Cohesion: 0.09
+Nodes (8): `grpc/runtime`, FlowDSLCallStepNameTest, Grpc, Http, OpenApi, ChannelExistenceFallbacks, ConfigOverrides, GrpcChannelProviderPriorityOrderTest
+
+### Community 75 - "jakarta.ws.rs.Produces"
+Cohesion: 0.08
+Nodes (16): 4. The `flow-service-reader` role, ProposalResource, MarketDataResource, CustomerProfileResource, SecureCustomerProfileResource, MarketDataResource, MarketDataSnapshot, GrpcGreetingResource (+8 more)
+
+### Community 76 - "dev.langchain4j.agentic.UntypedAgent"
+Cohesion: 0.09
+Nodes (8): DynamicWorkflowExample, FlowAgentsBuilderService, FlowAgentsBuilder, FlowAgentsBuilderServiceTest, NonExistentConditionalAgent, NonExistentLoopAgent, NonExistentParallelAgent, NonExistentSequentialAgent
 
 ### Community 77 - "LangChain4j Integration"
 Cohesion: 0.25
 Nodes (7): Agentic AI Workflows, Annotations to Generated Workflows Pattern, Hybrid LangChain4j Pattern, Java DSL Tasks Pattern, LangChain4j Integration, Open Workflow Specification, Quarkus Flow
 
-### Community 83 - "FuncEmitTaskBuilder"
-Cohesion: 0.09
-Nodes (6): FuncEmitConfigurer, EmitStep, FuncEmitEventPropertiesBuilder, FuncEmitSpec, FuncEmitTaskBuilder, EventDataFunction
+### Community 78 - "JavaModelCollection"
+Cohesion: 0.06
+Nodes (6): JavaModel, JavaModelCollection, ModelIterator, JavaModelCollectionMarshaller, JavaModelMarshaller, SerializableObjectMarshaller
+
+### Community 79 - "FuncCloudEventPredicate.java"
+Cohesion: 0.16
+Nodes (3): EventPropertiesPredicate, FuncCloudEventPredicate, FuncCloudEventPredicateFactory
+
+### Community 83 - "RunnerExecResource"
+Cohesion: 0.26
+Nodes (3): StatusResponse, RunnerExecResource, WorkflowDefinitionLookup
+
+### Community 84 - "CredentialsProviderSecretManager"
+Cohesion: 0.18
+Nodes (3): DumbCredentialsProvider, FlowSecretsConfig, CredentialsProviderSecretManager
 
 ### Community 85 - "ConditionalAgenticFlow"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (7): TestConditionalFlowBase, ConditionalAgenticFlow, RuntimeFlowConditionalAgentService, FlowConditionalAgentInstance, FlowConditionalAgentService, ConditionalAgentsListPropagationTest, TestConditionalFlow
 
-### Community 88 - "OTelWorkflowExecutionListener"
-Cohesion: 0.15
-Nodes (3): FlowOTelConfig, GenAi, OTelWorkflowExecutionListener
+### Community 86 - "io.smallrye.mutiny.Uni"
+Cohesion: 0.07
+Nodes (17): GreetingResource, Message, GenericAgenticResource, HelloAgenticResource, HelloResource, Message, Uni2CompletableFuture, HelloResource (+9 more)
+
+### Community 87 - "WorkflowInstrumentationContextTest.java"
+Cohesion: 0.07
+Nodes (3): InstrumentationContext, WorkflowInstrumentationContext, WorkflowInstrumentationContextTest
 
 ### Community 89 - "EndpointKey"
-Cohesion: 0.09
-Nodes (12): 1. SDK Integration: OidcAuthProviderFactory, 2. Policy Extraction: TokenAuthPolicyExtractor, 3. Static Registration: OidcClientWorkflowRegistrar, 4. Client Storage: OidcClientRegistry, 5. Cache Key: EndpointKey, 6. Expression Resolution: RuntimeExpressionResolver, 7. Runtime Auth Provider: OidcClientAuthProvider, 8. Config & Routing: OidcConfigResolver (+4 more)
+Cohesion: 0.11
+Nodes (3): 4. Client Storage: OidcClientRegistry, EndpointKey, EndpointKeyTest
 
-### Community 91 - ".doTaskStartedOrRetried"
-Cohesion: 0.08
-Nodes (3): Builder, InstrumentationContext, WorkflowInstrumentationContext
-
-### Community 92 - "PoolConfig"
-Cohesion: 0.17
-Nodes (5): WorkflowEngineHealthCheck, Health, Readiness, PoolConfig, LeaseAcquisitionHealthCheck
+### Community 92 - "FlowDurableKubeConfig"
+Cohesion: 0.18
+Nodes (6): WorkflowEngineHealthCheck, FlowDurableKubeConfig, Health, Readiness, PoolConfig, LeaseAcquisitionHealthCheck
 
 ### Community 93 - "FlowPlanner"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (8): 4. Carry each requesting task's context to its agent (`quarkus-flow-langchain4j`), Cause 1: task spans are never current inside the task body, Cause 2: generated agentic workflows start without the caller's context, Cause 3: agent invocations lose the requesting task's context, Context, AgentExchange, FlowPlanner, FlowPlannerTest
 
 ### Community 94 - "TokenAuthPolicy"
-Cohesion: 0.16
-Nodes (3): OidcClientConfigFactory, TokenAuthPolicy, TokenAuthPolicyExtractor
+Cohesion: 0.11
+Nodes (4): FlowOidcProcessor, OidcClientConfigFactory, TokenAuthPolicy, TokenAuthPolicyExtractor
 
 ### Community 95 - "Workflow Runner REST API - Design Specification"
 Cohesion: 0.22
@@ -890,20 +919,20 @@ Nodes (21): FlowMetrics, FAULT_TOLERANCE_CIRCUIT_BREAKER_CLOSED, FAULT_TOLERANCE
 Cohesion: 0.05
 Nodes (37): concurrency, cancel-in-progress, group, APP_NAME, APP_PART_OF, APP_VERSION, DEPLOYMENT_NAME, EXPECTED_REPLICAS (+29 more)
 
-### Community 98 - "AgenticFlow"
-Cohesion: 0.08
-Nodes (4): AgenticTopologyMapper, AgenticFlow, LoopAgenticFlow, FlowLoopAgentInstance
-
 ### Community 99 - "org.slf4j.Logger"
 Cohesion: 0.03
-Nodes (27): Shipped implementation note (2026-06-30), DevUIAgenticServiceBean, RuntimeDevApplicationBuilderCustomizer, WorkflowRegistrarService, WorkflowApplicationBuilderCustomizer, FlowDurableKubeConfig, InjectLeaseWorkflowApplicationBuilderCustomizer, DemoWorkflow (+19 more)
+Nodes (29): Shipped implementation note (2026-06-30), DevUIAgenticServiceBean, TestSerializationUtils, RuntimeDevApplicationBuilderCustomizer, WorkflowRegistrarService, QuarkusManagedExecutorServiceFactory, WorkflowApplicationBuilderCustomizer, TestSerializationUtils (+21 more)
 
-### Community 104 - ".resolve"
-Cohesion: 0.08
-Nodes (5): ClientConfigCascade, ClientNamingConvention, ClientConfigCascadeTest, ClientNamingConventionTest, OidcNamingConvention
+### Community 103 - "InvestmentMemoResourceTest.java"
+Cohesion: 0.20
+Nodes (4): InvestmentMemo, InvestmentMemo, InvestmentPrompt, InvestmentMemoResourceTest
+
+### Community 104 - "cloud.openworkflow.sdk.impl.WorkflowDefinitionId"
+Cohesion: 0.07
+Nodes (6): WorkflowDefinitionRoundTripJsonRPCTest, WorkflowDefinitionYamlRoundTripJsonRPCTest, ClientNamingConvention, ClientConfigCascadeTest, ClientNamingConventionTest, OidcNamingConvention
 
 ### Community 105 - ".toOne"
-Cohesion: 0.05
+Cohesion: 0.09
 Nodes (9): ListenUntilValidationTest, FlowDSLListenFirstTest, FuncEventFilterSpecTest, TestOrder, FuncEventFilterTest, HumanReview, NewsletterDraft, NewsletterRequest (+1 more)
 
 ### Community 106 - "Kubernetes Quick Start Guide"
@@ -911,40 +940,24 @@ Cohesion: 0.04
 Nodes (43): 📝 Adding Your Workflows, Check HA leases (Standard/Messaging), Check health, 🧹 Cleanup, ⚙️ Custom Configuration, Database connection failed, HA failover not working, Kubernetes Quick Start Guide (+35 more)
 
 ### Community 107 - "dev.langchain4j.agentic.declarative.SequenceAgent"
-Cohesion: 0.12
-Nodes (16): ActivityAgent, Agents, AudienceEditor, CreativeWriter, DinnerAgent, DrinksAgent, DumbAgent, EveningPlan (+8 more)
+Cohesion: 0.10
+Nodes (17): ActivityAgent, Agents, AudienceEditor, CreativeWriter, DinnerAgent, DrinksAgent, DumbAgent, EveningPlan (+9 more)
 
 ### Community 108 - "runner"
 Cohesion: 0.06
 Nodes (37): postgres, POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, QUARKUS_DATASOURCE_JDBC_URL, QUARKUS_DATASOURCE_PASSWORD, QUARKUS_DATASOURCE_USERNAME, driver (+29 more)
-
-### Community 109 - "FuncListenTaskBuilder"
-Cohesion: 0.11
-Nodes (4): FuncListenConfigurer, FuncListenSpec, FuncListenTaskBuilder, ListenStep
-
-### Community 111 - "WorkflowInstanceKey"
-Cohesion: 0.08
-Nodes (6): Address, JavaModelSerializationTest, Person, WorkflowInstanceKey, WorkflowMetadataEntity, WorkflowMetadataKey
 
 ### Community 113 - "TestAgentMethods"
 Cohesion: 0.07
 Nodes (8): JetBrainsRecord, JSpecifyRecord, NotNullIgnoredRecord, NotNullRecord, NullableRecord, OptionalFieldRecord, TestAgentMethods, TestRecord
 
 ### Community 115 - ".executeAndGetSpans"
-Cohesion: 0.15
-Nodes (4): ForkTaskIT, OTelBaseIT, SwitchTaskIT, WaitTaskIT
+Cohesion: 0.20
+Nodes (3): DoTaskIT, OTelBaseIT, SwitchTaskIT
 
 ### Community 116 - "tools.jackson.databind.DeserializationContext"
-Cohesion: 0.07
-Nodes (8): FuncExportAsDeserializer, FuncInputFromDeserializer, FunctionArgumentsDeserializer, FunctionDeserializer, SerializationUtils, SerializedLambdaDeserializer, TaskMetadataDeserializer, AgenticAwareWorkflowModelDeserializer
-
-### Community 117 - "SerializableObjectMarshaller.java"
-Cohesion: 0.15
-Nodes (3): JavaModelCollectionMarshaller, SerializableObjectMarshaller, AgenticAwareWorkflowModelMarshaller
-
-### Community 119 - "OidcAuthProviderFactoryTest"
-Cohesion: 0.09
-Nodes (3): OidcAuthProviderFactory, OidcClientAuthProvider, OidcAuthProviderFactoryTest
+Cohesion: 0.06
+Nodes (10): FuncExportAsDeserializer, FuncForInDeserializer, FuncInputFromDeserializer, FuncOutputAsDeserializer, FunctionArgumentsDeserializer, FunctionDeserializer, SerializationUtils, SerializedLambdaDeserializer (+2 more)
 
 ### Community 120 - "containers"
 Cohesion: 0.06
@@ -954,13 +967,9 @@ Nodes (35): env, image, imagePullPolicy, name, ports, volumeMounts, apiVersion, 
 Cohesion: 0.06
 Nodes (35): args, image, imagePullPolicy, name, ports, volumeMounts, apiVersion, kind (+27 more)
 
-### Community 122 - "FuncListenToBuilder"
-Cohesion: 0.09
-Nodes (6): JavaListenExecutorBuilder, JavaSwitchExecutorBuilder, JavaTaskExecutorFactory, FuncListenToBuilder, ConditionalTaskBuilderHelper, TypesUtils
-
-### Community 123 - "org.junit.jupiter.api.condition.DisabledOnOs"
-Cohesion: 0.04
-Nodes (27): QuarkusFlowInfinispanClusteredIT, QuarkusFlowInfinispanStandaloneIT, JPADurableCrashRecoveryIT, JPADurableWaitCrashRecoveryIT, QuarkusFlowAllCorrelationJpaIT, QuarkusFlowJpaIT, QuarkusFlowJpaLoopedTaskIT, MVStoreDurableCrashRecoveryIT (+19 more)
+### Community 123 - "cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers"
+Cohesion: 0.05
+Nodes (14): InfinispanRespClusteredResource, InfinispanRespStandaloneResource, QuarkusFlowInfinispanClusteredIT, QuarkusFlowInfinispanStandaloneIT, LoopThenListenWorkflow, QuarkusFlowJpaIT, QuarkusFlowJpaLoopedTaskIT, JpaInstanceLocator (+6 more)
 
 ### Community 124 - "WorkflowRPCService"
 Cohesion: 0.17
@@ -978,65 +987,61 @@ Nodes (3): MicrometerExecutionListener, WorkflowInstanceCounters, WorkflowMetada
 Cohesion: 0.28
 Nodes (16): count_ready_pods(), ensure_replicas(), find_leader_lease(), holder_to_pod_guess(), k(), lease_holder(), lease_jsonpath(), lease_renew() (+8 more)
 
-### Community 129 - "Call4PapersFlow"
-Cohesion: 0.39
-Nodes (5): Call4PapersFlow, NotificationPayload, Proposal, ProposalScore, ProposalSubmission
-
-### Community 130 - "org.junit.jupiter.api.AfterEach"
-Cohesion: 0.07
-Nodes (6): EventTriggeredFlowIT, SchedulerTriggeredFlowsIT, FlowJpaSchemaMigrationIT, TaskMetadataMaxLengthKeyIT, MVStoreRuntimeConfigTest, RuntimeOverrideProfile
+### Community 130 - "SchedulerTriggeredFlowsIT.java"
+Cohesion: 0.11
+Nodes (5): CustomEventPublisher, EventTriggeredFlowIT, SchedulerTriggeredFlowsIT, FlowJpaSchemaMigrationIT, TaskMetadataMaxLengthKeyIT
 
 ### Community 131 - "ManagementLifecycleRPCService"
 Cohesion: 0.15
 Nodes (9): ManagementLifecycleRPCService, Sort, LAST_UPDATE_ASC, LAST_UPDATE_DESC, START_TIME_ASC, START_TIME_DESC, STATUS_ASC, STATUS_DESC (+1 more)
 
 ### Community 132 - "Build-Time Generation of LangChain4j Agentic Workflows"
-Cohesion: 0.15
-Nodes (13): Build-Time Generation of LangChain4j Agentic Workflows, Code Removal, Conditional Predicate Generation, Consequences, Context, Implementation Details, Index-Based Agent Execution, Negative (+5 more)
+Cohesion: 0.09
+Nodes (23): 1. AgenticFlow Base Class, 2. Metadata Classes (Build-Time Only), 3. Index-Based Agent Execution, 4. Generated Flow Classes, 5. Input Schema Generation (Build-Time), Architecture, Build-Time Generation of LangChain4j Agentic Workflows, Build-Time Processing (+15 more)
 
 ### Community 133 - "FlowQuartz.java"
 Cohesion: 0.08
 Nodes (6): NoOpScheduler, FlowQuartzSchemaMigrationIT, PingJob, FlowScheduler, FlowQuartz, QuartzJob
 
-### Community 134 - "StatusConverter"
-Cohesion: 0.13
-Nodes (3): ActiveStatusConverter, StatusConverter, WorkflowStatusParamConverterProvider
+### Community 134 - "cloud.openworkflow.sdk.impl.WorkflowStatus"
+Cohesion: 0.07
+Nodes (12): 1. A new workflow-scoped discovery resource — `/instances` is left alone, What is deliberately out of scope, ActiveInstancesResponse, AsyncExecutionResponse, ExecutionResponse, InstanceSnapshot, ActiveStatusConverter, InstancesResource (+4 more)
 
 ### Community 135 - "Resilient Task Orchestrator (Quarkus Flow + Event-Driven Choreography)"
 Cohesion: 0.06
 Nodes (32): 1. **Event-Driven Choreography**, 1. Fix Critical Issues (High Priority), 2. Add Persistence (Medium Priority), 2. **Idempotent Task Execution**, 3. Add Real State Reconciliation (Medium Priority), 3. **State Reconciliation (Simulated)**, 4. **Automatic Retry**, 4. Nice-to-Have Improvements (+24 more)
 
-### Community 136 - "WorkflowApplicationCreator"
-Cohesion: 0.20
-Nodes (3): FlowRunConfig, Shell, WorkflowApplicationCreator
+### Community 136 - "WorkflowApplicationCreator.java"
+Cohesion: 0.08
+Nodes (9): CustomExecutionListener, SecretResolutionFromConfigFileTest, FlowRunConfig, Shell, FlowTracingConfig, FlowValidationConfig, Input, NoOpSchemaValidatorFactory (+1 more)
 
 ### Community 137 - "io.quarkus.test.junit.QuarkusIntegrationTest"
-Cohesion: 0.12
-Nodes (8): ExpressionScopeDescriptorsIT, HelloResourceIT, JqExpressionResourceIT, ProposalResourceIT, AuthFlowResourceIT, GrpcGreetingFlowIT, IndexedSpanInfo, TaskSpanKey
+Cohesion: 0.15
+Nodes (7): ExpressionScopeDescriptorsIT, HelloResourceIT, JqExpressionResourceIT, ProposalResourceIT, AuthFlowResourceIT, GrpcGreetingFlowIT, ForkTaskIT
 
 ### Community 138 - "with"
 Cohesion: 0.06
 Nodes (34): concurrency, cancel-in-progress, group, GH_TOKEN, PYTHONUNBUFFERED, jobs, update-graph, name (+26 more)
 
 ### Community 139 - "FuncTaskItemListBuilder"
-Cohesion: 0.03
-Nodes (12): FuncCallGrpcConfigurer, FuncCallGrpcStep, FuncCallGrpcTaskBuilder, FuncDoTaskBuilder, FuncForkTaskBuilder, FuncRaiseTaskBuilder, FuncSetTaskBuilder, FuncTaskItemListBuilder (+4 more)
+Cohesion: 0.02
+Nodes (24): FuncCallGrpcConfigurer, FuncCallHttpConfigurer, FuncCallOpenAPIConfigurer, FuncListenConfigurer, ConsumeStep, FuncCallGrpcStep, FuncCallGrpcTaskBuilder, FuncCallHttpTaskBuilder (+16 more)
 
-### Community 140 - "SchedulerConfig"
-Cohesion: 0.16
-Nodes (5): SchedulerConfig, SchedulerGroupConfig, PoolControllerDelayTest, SchedulerGroupConfig.SchedulerConfig, TestablePoolController
+### Community 140 - "PoolController"
+Cohesion: 0.10
+Nodes (7): SchedulerConfig, SchedulerGroupConfig, LeaseStartupEvent, PoolController, PoolControllerDelayTest, SchedulerGroupConfig.SchedulerConfig, TestablePoolController
 
-### Community 141 - "cloud.openworkflow.sdk.impl.marshaller.WorkflowBufferFactory"
-Cohesion: 0.13
-Nodes (6): CloudEventDataConverter, HashIndexConverter, HashItemConverter, MetaObjectConverter, URIDataConverter, WorkflowModelConverter
+### Community 141 - "cloud.openworkflow.sdk.impl.persistence.hashing.HashItem"
+Cohesion: 0.08
+Nodes (5): CloudEventDataConverter, HashIndexConverter, HashItemConverter, HashMappingInfoEntity, MetaObjectConverter
 
 ### Community 142 - ".configureCircuitBreaker"
 Cohesion: 0.14
 Nodes (5): CircuitBreakerConfig, ResilienceConfig, RetryConfig, TypeLiteral<>, TypeLiteral<TypedGuard<CompletionStage<WorkflowModel>>>
 
-### Community 143 - "PoolMemberController"
-Cohesion: 0.15
-Nodes (4): LeaseConfig, LeaseGroupConfig, MemberLeaseConfig, PoolMemberController
+### Community 143 - "PoolLeaderController"
+Cohesion: 0.13
+Nodes (5): LeaseConfig, LeaseGroupConfig, MemberLeaseConfig, PoolLeaderController, PoolLeaderControllerTest
 
 ### Community 146 - "cloud.openworkflow.sdk.impl.WorkflowContextData"
 Cohesion: 0.08
@@ -1051,20 +1056,20 @@ Cohesion: 0.19
 Nodes (3): FlowAgentInvocationNotifier, FlowAgentListenerDispatcher, FlowAgentInvocationNotifierTest
 
 ### Community 151 - "Assessment: Move SDK Experimental DSL to Quarkus Flow"
-Cohesion: 0.13
-Nodes (14): Assessment: Move SDK Experimental DSL to Quarkus Flow, Class renames, Context, Decision: Inline into `core/` — no new module, Execution plan (high level), Follow-up (separate PRs), Key characteristics, Package mapping (+6 more)
+Cohesion: 0.11
+Nodes (17): Assessment: Move SDK Experimental DSL to Quarkus Flow, Class renames, Context, Decision: Inline into `core/` — no new module, Execution plan (high level), Follow-up (separate PRs), Impact on SDK Java, Key characteristics (+9 more)
 
 ### Community 154 - "Trace Context Propagation Across Workflow Tasks and Agentic Topologies - Design Specification"
-Cohesion: 0.09
-Nodes (19): 1. Make the task span current around the task body (`quarkus-flow-opentelemetry`), 3. Carry the caller's context into generated workflows (`quarkus-flow-langchain4j`), Alternatives Considered, Consequences, Decision, Known limitations, Negative / Risks, Positive (+11 more)
+Cohesion: 0.16
+Nodes (12): 1. Make the task span current around the task body (`quarkus-flow-opentelemetry`), 3. Carry the caller's context into generated workflows (`quarkus-flow-langchain4j`), Alternatives Considered, Consequences, Decision, Known limitations, Negative / Risks, Positive (+4 more)
 
 ### Community 158 - "Order Fulfillment with Compensation (Quarkus Flow + Saga Pattern)"
 Cohesion: 0.10
 Nodes (20): 1) Run the app, 🧩 Architecture: The Saga Pattern, 🎯 Business Logic, Compensation Chain, 📖 Documentation, Error Handling Strategies, 🎓 Extend This Example, Key Concepts (+12 more)
 
-### Community 160 - "RuntimeWorkflowApplicationProvider"
-Cohesion: 0.09
-Nodes (11): SequentialAgenticFlow, RuntimeFlowSequentialAgentService, RuntimeSequentialAgenticFlow, RuntimeWorkflowApplicationProvider, FlowSequentialAgentService, CollectionCallbackDuplicationRegressionTest, TestLoopAgent, TestParallelAgent (+3 more)
+### Community 160 - ".builder"
+Cohesion: 0.12
+Nodes (7): SequentialAgenticFlow, RuntimeFlowSequentialAgentService, RuntimeSequentialAgenticFlow, FlowSequentialAgentService, FlowPlannerAgentFailureTest, SequentialTestAgent, WorkflowExecutionListenerBehaviourTest
 
 ### Community 161 - "package.json"
 Cohesion: 0.19
@@ -1078,13 +1083,17 @@ Nodes (4): Activation, Configuration, Notes, Quarkus Flow :: OIDC
 Cohesion: 0.06
 Nodes (32): then, when, then, when, then, do, handleUnknownCase, handleUnknownCaseSet1 (+24 more)
 
-### Community 166 - "FlowHttpConfig"
-Cohesion: 0.13
-Nodes (7): Changes by Module, `core/runtime` (HTTP), `oidc/runtime`, ClientOverrideConfig, FlowHttpConfig, Durations, FlowMetricsConfig
+### Community 167 - "SpanInfo"
+Cohesion: 0.14
+Nodes (4): IndexedSpanInfo, TaskSpanKey, WorkflowSpanKey, SpanInfo
 
 ### Community 168 - "Build & Test Core Job"
 Cohesion: 0.16
 Nodes (14): Code Coverage Reporting, Ollama LLM Setup, Test Matrix Strategy, Build & Test Job, Build Examples Job, Build & Test Core DevUI Job, Build & Test Core Job, Build & Test Extensions Job (+6 more)
+
+### Community 169 - "FuncHttpTest"
+Cohesion: 0.14
+Nodes (4): FuncHttpTest, WireMockTestResource, FuncOpenAPITest, WireMockTestResource
 
 ### Community 170 - ".descriptor"
 Cohesion: 0.17
@@ -1095,24 +1104,20 @@ Cohesion: 0.07
 Nodes (30): image, imagePullPolicy, name, ports, apiVersion, kind, metadata, spec (+22 more)
 
 ### Community 173 - "Call4PapersAgentic"
-Cohesion: 0.30
+Cohesion: 0.26
 Nodes (7): Agents, Call4PapersAgentic, ConferenceReviewerPlanner, Proposal, ProposalImproverAgent, ProposalReview, ScoreJavaProposal
 
-### Community 174 - "org.testcontainers.containers.GenericContainer"
-Cohesion: 0.13
-Nodes (4): InfinispanRespClusteredResource, InfinispanRespStandaloneResource, RedisDurableListenWorkflowIT, RedisResource
-
 ### Community 175 - "Agents"
-Cohesion: 0.05
-Nodes (29): Agents, AudienceEditor, CreativeWriter, EveningPlan, EveningPlannerAgent, EveningPlannerAgentWithExecutor, ExpertRouterAgent, ExtractedFields (+21 more)
+Cohesion: 0.06
+Nodes (25): Agents, AudienceEditor, CreativeWriter, DumbAgent, EveningPlan, EveningPlannerAgent, EveningPlannerAgentWithExecutor, ExpertsAgent (+17 more)
 
 ### Community 176 - "Search"
 Cohesion: 0.24
 Nodes (13): Compare Traces, Deep Dependency Graph, POST /q/flow/exec/{namespace}/{name}/{version}, Jaeger UI, Lookback, opentelemetry, Operation Filter, Quarkus Flow (+5 more)
 
-### Community 177 - "FlowAgentServicesMockedTest"
+### Community 177 - "RuntimeWorkflowApplicationProvider"
 Cohesion: 0.08
-Nodes (17): 1. A dedicated agent marker in the workflow document metadata, 2. Generated agentic workflows always set the marker, 3. Plain workflows opt in with the same key, 4. Stamp the `workflow.execute` span of agent workflows, 6. Use the semconv incubating constants, Context, Decision, Why the existing metadata is not enough (+9 more)
+Nodes (10): ParallelAgenticFlow, RuntimeFlowParallelAgentService, RuntimeParallelAgenticFlow, RuntimeWorkflowApplicationProvider, FlowParallelAgentService, FlowAgentServicesMockedTest, TestConditionalAgent, TestExecutionContextIsolationAgent (+2 more)
 
 ### Community 178 - "Quarkus Flow - Agent Guide"
 Cohesion: 0.08
@@ -1123,32 +1128,36 @@ Cohesion: 0.06
 Nodes (30): runs-on, steps, concurrency, cancel-in-progress, group, defaults, run, jobs (+22 more)
 
 ### Community 183 - "FlowPersistenceRestoreTest"
-Cohesion: 0.24
-Nodes (3): FlowPersistenceRestoreTest, FlowPersistenceConfig, FlowPersistenceRestore
+Cohesion: 0.10
+Nodes (7): FlowPersistenceRestoreTest, FlowPersistenceConfig, FlowPersistenceRestore, HashingPersistenceConfig, MD5, SDK, QuarkusHashFactory
 
-### Community 184 - "WorkflowRPCService.java"
-Cohesion: 0.12
-Nodes (3): AgenticDevUIWorkflow, WorkflowAgentMetadata, WorkflowInvocationMetadata
+### Community 184 - "list"
+Cohesion: 0.05
+Nodes (13): AgenticDevUIWorkflow, SendMetricWhenAutoEnabledTest, SendMetricWhenDisabledTest, SendMetricWhenEnabledTest, SendMetricWithCustomizedPrefixTest, ShouldNotSendHistogramWithDurationsDisabledTest, ShouldNotSendMetricsUsingPercentilesTest, ShouldSendMetricsUsingPercentilesTest (+5 more)
 
-### Community 186 - "io.quarkus.runtime.annotations.ConfigGroup"
-Cohesion: 0.13
-Nodes (6): FlowDevUIProcessor, LifecycleManagementBackendObjectMapperCustomizer, FlowDevUIBackendConfig, StorageConfig, FlowDevUIConfig, ObjectMapperCloudEventCustomizer
+### Community 186 - "FlowProcessor.java"
+Cohesion: 0.06
+Nodes (6): FlowDevUIProcessor, FlowLoggingUtils, LifecycleManagementBackendObjectMapperCustomizer, FlowDevUIConfig, ObjectMapperCloudEventCustomizer, SDKObjectMapperInitializer
 
 ### Community 189 - "with"
 Cohesion: 0.06
 Nodes (30): defaults, run, jobs, preview, name, on, workflow_run, pull-requests (+22 more)
 
+### Community 190 - "CancelWorkflowIT"
+Cohesion: 0.19
+Nodes (3): CancelWorkflowIT, Utils, TypeRef<>
+
 ### Community 192 - "Align HTTP and gRPC Client Resolution with OIDC"
 Cohesion: 0.10
 Nodes (18): Align HTTP and gRPC Client Resolution with OIDC, API Surface, Benefits, Config Shape, Consequences, Context, Current State, Decision (+10 more)
 
-### Community 193 - "list"
+### Community 193 - "org.junit.jupiter.api.BeforeEach"
 Cohesion: 0.03
-Nodes (11): FlowCircuitBreakerMetricsTest, MeterRegistryProducer, FlowMetricsWithCustomTypeGuardTest, MeterRegistryProducer, UniWorkflowTest, TimestampFormat, CUSTOM, EPOCH_MILLIS (+3 more)
+Nodes (11): FastCircuitBreakerTestProfiler, FlowCircuitBreakerMetricsTest, FaultToleranceProfile, FlowMetricsWithCustomTypeGuardTest, UniWorkflowTest, FlowMetadata, WorkflowNameUtils, FlowOidcConfig (+3 more)
 
-### Community 194 - "build"
-Cohesion: 0.07
-Nodes (29): if, name, secrets, uses, with, concurrency, cancel-in-progress, group (+21 more)
+### Community 194 - "lts"
+Cohesion: 0.06
+Nodes (34): if, name, secrets, uses, with, concurrency, cancel-in-progress, group (+26 more)
 
 ### Community 197 - "3. Execute the workflow"
 Cohesion: 0.22
@@ -1170,12 +1179,16 @@ Nodes (28): do, searchStarWarsCharacters, setQueryAndHeaders, document, dsl, nam
 Cohesion: 0.22
 Nodes (4): ReadyEventObserver, WorkflowApplicationInitializerTest, WorkflowApplicationInfo, WorkflowApplicationInitializer
 
+### Community 213 - "cloud.openworkflow.sdk.impl.WorkflowModel"
+Cohesion: 0.06
+Nodes (3): JavaModelFactory, TestConditionalAgent, TestLoopAgent
+
 ### Community 215 - "OrderFulfillmentWorkflow"
 Cohesion: 0.09
 Nodes (18): OrderFulfillmentWorkflow, OrderStep, WorkflowOutput, Concept mapping, Drive the machine, Prerequisites, Run it, Spring StateMachine → Quarkus Flow (Order Lifecycle) (+10 more)
 
 ### Community 217 - "FlowRunnerProcessor.java"
-Cohesion: 0.21
+Cohesion: 0.25
 Nodes (3): Link, Links, WorkflowDefinitionHeader
 
 ### Community 218 - "Quarkus Flow Runner - Docker Images"
@@ -1201,6 +1214,10 @@ Nodes (3): EnableStructuredLoggingWithPayloads, StructuredLoggingHttpAsyncTest, 
 ### Community 227 - "RoleBinding quarkus-flow-runner-lease-manager"
 Cohesion: 0.09
 Nodes (26): ServiceAccount quarkus-flow-runner, Role quarkus-flow-runner-lease-manager, RoleBinding quarkus-flow-runner-lease-manager, name, namespace, apiVersion, kind, metadata (+18 more)
+
+### Community 228 - "AgenticFlowAgentMetadataTest"
+Cohesion: 0.18
+Nodes (4): AgenticFlowAgentMetadataTest, DevUiTestSequentialAgenticFlow, TestAgent, TestSequentialAgenticFlow
 
 ### Community 230 - "FuncOAuth2HttpTest"
 Cohesion: 0.14
@@ -1230,33 +1247,29 @@ Nodes (37): 1. God Nodes (Most Connected Components), 2. Surprising Connections,
 Cohesion: 0.33
 Nodes (6): Grafana Dashboard for Quarkus Flow Metrics, Grafana Dashboard Provider Configuration, Grafana Prometheus Datasource Configuration, Grafana Kubernetes Deployment, Prometheus Scrape Configuration, Prometheus Kubernetes Deployment
 
-### Community 241 - "RedisInstanceScanPagingIT.java"
-Cohesion: 0.06
-Nodes (14): 2. A workflow-scoped, cross-shard lookup in the persistence backends, 3. Isolation by workflow id, 4. Redis uses a discovery index, 5. Authorization, Context, Decision, Workflow-Scoped Instance Discovery (Cross-Shard Lookup) - Design Specification, InfinispanInstanceLocatorAssertions (+6 more)
+### Community 241 - "jakarta.transaction.Transactional"
+Cohesion: 0.08
+Nodes (13): 2. A workflow-scoped, cross-shard lookup in the persistence backends, 3. Isolation by workflow id, 4. Redis uses a discovery index, 5. Authorization, Context, Decision, Workflow-Scoped Instance Discovery (Cross-Shard Lookup) - Design Specification, Proposal (+5 more)
 
 ### Community 242 - "Agents"
 Cohesion: 0.10
 Nodes (16): ActivityAgent, Agents, AudienceEditor, CreativeWriter, DinnerAgent, DrinksAgent, DumbAgent, EveningPlan (+8 more)
 
 ### Community 243 - "LeaseService"
-Cohesion: 0.17
-Nodes (3): PoolControllerIT, KubeUtils, LeaseService
+Cohesion: 0.16
+Nodes (4): PoolControllerIT, KubeInfoStrategy, KubeUtils, LeaseService
 
 ### Community 248 - "Token Propagation and Exchange for Quarkus Flow"
 Cohesion: 0.14
 Nodes (13): Approval, Architecture Overview, Core Components, Decision, Documentation, High-Level Flow, Migration from SonataFlow, New Documentation Page (+5 more)
 
-### Community 249 - "workflowmodel"
-Cohesion: 0.04
-Nodes (5): TestSerializationUtils, FlowMetadata, WorkflowNameUtils, TestSerializationUtils, InMemorySpanExporterProducer
-
 ### Community 250 - "Detailed Design"
 Cohesion: 0.22
 Nodes (9): 1. ~~OpenAPI Integration~~ (SUPERSEDED), 2. AuthenticationProvider Interface, 3. AuthenticationRegistry, 4. Subject Token Extraction, 8. Proactive Token Refresh, 9.1 Token Lifecycle Manager, 9.2 Workflow Event Listener, 9. Workflow Lifecycle Integration (+1 more)
 
-### Community 251 - "OTelEmittedEventDecorator.java"
-Cohesion: 0.08
-Nodes (16): Consequences, Context, Decision, Non-Goals, OpenTelemetry Trace Propagation Across CloudEvent-Triggered Workflow Execution - Design Specification, Overview, Phase 1 — CloudEvent `traceparent` fallback for the workflow root span, Phase 2 — Correlate flow logs with the active trace (+8 more)
+### Community 251 - "OTelEmittedEventDecorator"
+Cohesion: 0.14
+Nodes (15): Consequences, Context, Decision, Non-Goals, OpenTelemetry Trace Propagation Across CloudEvent-Triggered Workflow Execution - Design Specification, Overview, Phase 1 — CloudEvent `traceparent` fallback for the workflow root span, Phase 2 — Correlate flow logs with the active trace (+7 more)
 
 ### Community 252 - "HTTP Basic Auth + Secrets Demo (Quarkus Flow)"
 Cohesion: 0.15
@@ -1274,9 +1287,9 @@ Nodes (13): 1) Run the app, Architecture (high level), Debugging HTTP / OpenAPI 
 Cohesion: 0.08
 Nodes (24): concurrency, cancel-in-progress, group, tag, jobs, perform-release, name, on (+16 more)
 
-### Community 256 - "io.smallrye.config.WithDefault"
-Cohesion: 0.13
-Nodes (5): FlowStructuredLoggingConfig, EventFormatterValidationTest, StructuredLoggingListenerTest, TimestampFormatterTest, ClientOverrideConfig
+### Community 256 - "FlowStructuredLoggingConfig"
+Cohesion: 0.14
+Nodes (9): FlowStructuredLoggingConfig, TimestampFormat, CUSTOM, EPOCH_MILLIS, EPOCH_NANOS, EPOCH_SECONDS, ISO8601, EventFormatterValidationTest (+1 more)
 
 ### Community 257 - "renovate.json"
 Cohesion: 0.33
@@ -1306,17 +1319,17 @@ Nodes (3): Kind Kubernetes Cluster, Lease-based High Availability, Durable Workf
 Cohesion: 0.08
 Nodes (24): concurrency, cancel-in-progress, group, defaults, run, if, name, secrets (+16 more)
 
-### Community 267 - "io.quarkus.test.junit.QuarkusTest"
-Cohesion: 0.03
-Nodes (34): HelloResource, HelloWorkflow, Call4PapersTest, JqExpressionResourceTest, StructuredLoggingContainerModeTest, StructuredLoggingErrorTest, StructuredLoggingFileModeTest, StructuredLoggingNoneModeTest (+26 more)
-
-### Community 268 - "OIDC Client Delegation Implementation"
-Cohesion: 0.15
-Nodes (12): Architecture Components, Background, Client Registration Flowchart, Configuration Reference, Design Considerations, Design Philosophy: Authentication Reuse, Future Work: Secret-Based OAuth2 Configuration, Implementation Decisions (+4 more)
-
-### Community 269 - "io.quarkus.test.junit.QuarkusTestProfile"
+### Community 267 - "map"
 Cohesion: 0.02
-Nodes (22): FastCircuitBreakerTestProfiler, FaultToleranceProfile, ContainerModeProfile, EnableErrorLogging, FileModeProfile, NoneModeProfile, EnableStructuredLogging, EnableTruncation (+14 more)
+Nodes (47): Call4PapersTest, WireMockTestResource, JqExpressionResourceTest, ProposalResourceTest, EnableErrorLogging, StructuredLoggingErrorTest, FileModeProfile, StructuredLoggingFileModeTest (+39 more)
+
+### Community 268 - "OidcClientRegistry"
+Cohesion: 0.07
+Nodes (26): 1. SDK Integration: OidcAuthProviderFactory, 2. Policy Extraction: TokenAuthPolicyExtractor, 3. Static Registration: OidcClientWorkflowRegistrar, 5. Cache Key: EndpointKey, 6. Expression Resolution: RuntimeExpressionResolver, 7. Runtime Auth Provider: OidcClientAuthProvider, 8. Config & Routing: OidcConfigResolver, 9. Client Config Factory: OidcClientConfigFactory (+18 more)
+
+### Community 269 - "StructuredLoggingWithQuarkusLoggingJsonTest.java"
+Cohesion: 0.09
+Nodes (5): HelloWorkflow, ContainerModeProfile, StructuredLoggingContainerModeTest, StructuredLoggingWithQuarkusLoggingJsonTest, WithQuarkusLoggingJson
 
 ### Community 270 - "Surge.sh Preview Workflow"
 Cohesion: 0.67
@@ -1326,13 +1339,21 @@ Nodes (3): Build Website Workflow, Surge.sh Preview Teardown Workflow, Surge.sh 
 Cohesion: 0.13
 Nodes (12): Agentic HTTP Example, Documentation, LangChain4j Agentic Workflow Example, Prerequisites, Running the example, Quarkus Flow Examples Directory, 1) Run the app, 2) Use the provided APIs (+4 more)
 
+### Community 273 - "CoordinatorWorkflowIT"
+Cohesion: 0.17
+Nodes (3): BuildSpec, BroadcastProfile, CoordinatorWorkflowIT
+
 ### Community 275 - "FlowContextPropagator"
-Cohesion: 0.16
-Nodes (7): 2. A neutral context propagation SPI in core (`quarkus-flow`), FlowContextPropagator, Holder, Scope, Snapshot, OpenScope, OTelFlowContextPropagator
+Cohesion: 0.13
+Nodes (10): 2. A neutral context propagation SPI in core (`quarkus-flow`), Consequences, Negative / risks, Positive, FlowContextPropagator, Holder, Scope, Snapshot (+2 more)
 
 ### Community 283 - "DOCKER-COMPOSE.md"
 Cohesion: 0.25
 Nodes (5): `build-image.sh`, Makefile, `run-example.sh`, Runner Scripts, Scripts
+
+### Community 284 - "OpenWorkflowSpecDiagramEditorElement"
+Cohesion: 0.17
+Nodes (4): renderOpenWorkflowSpecDiagramEditor(), roots, unmountOpenWorkflowSpecDiagramEditor(), OpenWorkflowSpecDiagramEditorElement
 
 ### Community 285 - "Workflow Files Directory"
 Cohesion: 0.22
@@ -1354,17 +1375,17 @@ Nodes (72): io.quarkiverse.flow:quarkus-flow, io.quarkiverse.flow:quarkus-flow-d
 Cohesion: 0.08
 Nodes (24): exponential, do, errors, retry, seconds, do, executeAfterFailingTask, tryTask (+16 more)
 
+### Community 302 - "FlowRunnerConfig"
+Cohesion: 0.13
+Nodes (6): WorkflowExceptionMapper, FlowRunnerConfig, OpenApi, ApiKeyAuthenticationMechanism, KubernetesServiceAccountAuthenticationMechanism, ApiKeyAuthenticationMechanismTest
+
 ### Community 303 - "Agents"
-Cohesion: 0.06
-Nodes (25): TestA2AClientAgent, TestAgent1, TestAgent2, TestParallelAgent, TestParallelMapperAgent, TestPlannerAgent, TestSequenceAgent, TestSupervisorAgent (+17 more)
+Cohesion: 0.07
+Nodes (24): TestA2AClientAgent, TestAgent1, TestAgent2, TestParallelAgent, TestParallelMapperAgent, TestPlannerAgent, TestSequenceAgent, TestSupervisorAgent (+16 more)
 
 ### Community 305 - "GeneratedAgenticInputSchemaBigNumberIT"
 Cohesion: 0.18
 Nodes (10): BigIntegerExpenseEvent, BigIntegerExpensePlanner, BigIntegerExpenseReviewer, DoubleExpenseEvent, DoubleExpensePlanner, DoubleExpenseReviewer, ExpenseEvent, ExpensePlanner (+2 more)
-
-### Community 306 - "AgenticAwareWorkflowModel"
-Cohesion: 0.13
-Nodes (6): FuncExportAsMixIn, FuncForInMixIn, FuncInputFromMixIn, FuncOutputAsDeserializer, FuncOutputAsMixIn, AgenticAwareWorkflowModel
 
 ### Community 307 - "attributes"
 Cohesion: 0.08
@@ -1419,12 +1440,16 @@ Cohesion: 0.10
 Nodes (20): jobs, preview, name, on, pull_request_target, pull-requests, permissions, runs-on (+12 more)
 
 ### Community 339 - "io.cloudevents.CloudEvent"
-Cohesion: 0.07
-Nodes (12): Alternatives Considered, Extracting `traceparent` in `FlowMessagingConsumer` instead of `OTelWorkflowExecutionListener` (Phase 1), Keeping the original root span open across a restart (Phase 3), Re-parenting the workflow span onto each correlated event's trace (Phase 4), Round-tripping the input through the CE SDK to detect a CloudEvent (Phase 1), Wrapping the `ManagedExecutor` hop in `FlowMessagingConsumer` with a captured `Context`, CustomEventConsumer, EventPropertiesPredicate (+4 more)
+Cohesion: 0.14
+Nodes (7): Alternatives Considered, Extracting `traceparent` in `FlowMessagingConsumer` instead of `OTelWorkflowExecutionListener` (Phase 1), Keeping the original root span open across a restart (Phase 3), Re-parenting the workflow span onto each correlated event's trace (Phase 4), Round-tripping the input through the CE SDK to detect a CloudEvent (Phase 1), Wrapping the `ManagedExecutor` hop in `FlowMessagingConsumer` with a captured `Context`, FlowMessagingConsumer
 
 ### Community 340 - "prepare-release"
 Cohesion: 0.10
 Nodes (19): concurrency, cancel-in-progress, group, jobs, prepare-release, name, on, pull_request (+11 more)
+
+### Community 341 - "OTelSpanExporterResource"
+Cohesion: 0.33
+Nodes (3): EventView, OTelSpanExporterResource, SpanView
 
 ### Community 342 - "runner"
 Cohesion: 0.10
@@ -1435,8 +1460,8 @@ Cohesion: 0.17
 Nodes (3): ScopedImagesFlow, ScopeReadImagesFlow, ScopeWriteImagesFlow
 
 ### Community 344 - "IntakeAgents"
-Cohesion: 0.48
-Nodes (5): ClassifierAgent, DetailsAgent, ExtractionAgent, IntakeAgents, SummaryAgent
+Cohesion: 0.33
+Nodes (6): Email, ClassifierAgent, DetailsAgent, ExtractionAgent, IntakeAgents, SummaryAgent
 
 ### Community 345 - "6. OIDC Client Configuration"
 Cohesion: 0.50
@@ -1458,13 +1483,17 @@ Nodes (19): do, greet, document, dsl, name, namespace, properties, required (+11
 Cohesion: 0.11
 Nodes (18): apiVersion, data, kind, metadata, name, QUARKUS_REDIS_HOSTS, apiVersion, kind (+10 more)
 
+### Community 350 - "OTelTaskSpanProxyTest.java"
+Cohesion: 0.05
+Nodes (3): ClientConfigCascade, InMemorySpanExporterProducer, HttpCallTaskSpanIT
+
 ### Community 351 - "Context"
 Cohesion: 0.67
 Nodes (3): Context, Key Requirements, Security Boundaries
 
-### Community 352 - "NamingStrategy"
-Cohesion: 0.33
-Nodes (3): NamingStrategy, CLASS, SPEC
+### Community 353 - "HttpClientProvider.java"
+Cohesion: 0.06
+Nodes (6): Changes by Module, `core/runtime` (HTTP), `oidc/runtime`, FlowHttpConfig, HttpClientProvider, RoutingNameResolver
 
 ### Community 354 - "do"
 Cohesion: 0.33
@@ -1486,14 +1515,6 @@ Nodes (9): 1. Workflow Definition Loader, 2. Definition Management Resource, 3. 
 Cohesion: 0.12
 Nodes (16): basic, call, output, with, do, callProtectedApi, document, dsl (+8 more)
 
-### Community 361 - "QuarkusHashFactory.java"
-Cohesion: 0.18
-Nodes (4): HashingPersistenceConfig, MD5, SDK, QuarkusHashFactory
-
-### Community 362 - "PoolController"
-Cohesion: 0.16
-Nodes (3): LeaseStartupEvent, LocalStrategy, PoolController
-
 ### Community 363 - "document"
 Cohesion: 0.12
 Nodes (16): do, forTask, setTask1, setTask2, document, dsl, name, namespace (+8 more)
@@ -1510,13 +1531,9 @@ Nodes (15): Alternatives Considered, Consequences, Context, Decision, Flyway-Bas
 Cohesion: 0.12
 Nodes (15): do, fetchData, processResponse, document, dsl, name, namespace, version (+7 more)
 
-### Community 367 - ".single"
-Cohesion: 0.17
-Nodes (4): FlowDSLCallStepNameTest, Grpc, Http, OpenApi
-
 ### Community 368 - "dev.langchain4j.agentic.scope.ResultWithAgenticScope"
 Cohesion: 0.11
-Nodes (4): NonExistentConditionalAgent, NonExistentLoopAgent, NonExistentParallelAgent, NonExistentSequentialAgent
+Nodes (5): TestLoopAgent, TestParallelAgent, TestSequentialAgent, TestInnerLoopAgent, TestLoopAgent
 
 ### Community 369 - "pre-release.yml"
 Cohesion: 0.12
@@ -1573,10 +1590,6 @@ Nodes (12): dependencies, test-dependencies, language, java, metadata, descripti
 ### Community 385 - "HTTP OAuth2 + OIDC Example"
 Cohesion: 0.29
 Nodes (8): HTTP OAuth2 + OIDC Example, Image Service OpenAPI Specification with OAuth2, OAuth2 + OIDC Interactive Playground UI, OAuth2 Client Credentials Grant, OAuth2 Password Grant, OAuth2 Token Exchange Grant (RFC 8693), Quarkus OIDC Client, WireMock Dev Services
-
-### Community 387 - "AgenticTraceContextIT"
-Cohesion: 0.11
-Nodes (4): Verification, OpenTelemetryTest, AgenticTraceContextIT, HttpCallTaskSpanIT
 
 ### Community 388 - "build.yml"
 Cohesion: 0.15
@@ -1646,13 +1659,9 @@ Nodes (12): do, recovered, document, dsl, name, namespace, version, seconds (+4 
 Cohesion: 0.27
 Nodes (3): EventFormatterWorkflowApplicationIdTest, FormattingListener, TypeReference<>
 
-### Community 406 - ".isMechanismActive"
-Cohesion: 0.23
-Nodes (6): Enabled, AUTO, FALSE, TRUE, KubernetesInCluster, KubernetesInClusterTest
-
-### Community 407 - ".security"
-Cohesion: 0.27
-Nodes (3): Kubernetes, Service, KubernetesServiceAccountAuthenticationMechanism
+### Community 406 - ".security"
+Cohesion: 0.11
+Nodes (10): Enabled, AUTO, FALSE, TRUE, Kubernetes, Security, Service, KubernetesInCluster (+2 more)
 
 ### Community 408 - "with"
 Cohesion: 0.17
@@ -1781,10 +1790,6 @@ Nodes (9): do, setEcho, document, dsl, name, namespace, version, message (+1 mor
 ### Community 446 - "publish"
 Cohesion: 0.20
 Nodes (10): publish, name, needs, secrets, uses, with, additional_tags, artifact_name (+2 more)
-
-### Community 447 - ".createInputSchema"
-Cohesion: 0.20
-Nodes (3): FlowValidationConfig, Input, WorkflowOpenApiFilterTest
 
 ### Community 448 - "document"
 Cohesion: 0.20
@@ -1918,10 +1923,6 @@ Nodes (8): artifact, description, metadata, categories, guide, keywords, status,
 Cohesion: 0.22
 Nodes (8): artifact, description, metadata, categories, guide, keywords, status, name
 
-### Community 486 - "WorkflowApplicationCreator.java"
-Cohesion: 0.13
-Nodes (4): CustomExecutionListener, NoOpSchemaValidatorFactory, JQScopeSupplier, PrioritizedJQExpressionFactory
-
 ### Community 487 - "steps"
 Cohesion: 0.50
 Nodes (8): steps, steps, steps, steps, if, name, run, uses
@@ -1982,6 +1983,10 @@ Nodes (8): name, needs, runs-on, jobs, examples, validate, name, runs-on
 Cohesion: 0.20
 Nodes (10): name, runs-on, strategy, java-version, os, build, exclude, java-version (+2 more)
 
+### Community 502 - "io.opentelemetry.api.trace.Span"
+Cohesion: 0.14
+Nodes (3): FlowTaskSpanRef, OTelAgentInvocationListener, OTelAgentInvocationListenerTest
+
 ### Community 503 - "steps"
 Cohesion: 0.38
 Nodes (7): steps, steps, id, name, run, uses, working-directory
@@ -2030,10 +2035,6 @@ Nodes (7): name, port, protocol, targetPort, spec, ports, type
 Cohesion: 0.27
 Nodes (3): ServiceAccountTokenClaims, ServiceAccountTokenPeek, ServiceAccountTokenPeekTest
 
-### Community 517 - "contact_links"
-Cohesion: 0.33
-Nodes (5): blank_issues_enabled, contact_links, about, name, url
-
 ### Community 518 - "extensions"
 Cohesion: 0.22
 Nodes (9): name, runs-on, strategy, modules, name, extensions, include, fail-fast (+1 more)
@@ -2073,10 +2074,6 @@ Nodes (6): app, variant, app, matchLabels, variant, selector
 ### Community 528 - "build-report"
 Cohesion: 0.17
 Nodes (12): if, name, needs, runs-on, name, runs-on, name, runs-on (+4 more)
-
-### Community 529 - "jakarta.inject.Inject"
-Cohesion: 0.18
-Nodes (3): InvestmentAnalystAgent, InvestmentMemoFlow, InvestmentMemoFlow
 
 ### Community 530 - "build-report"
 Cohesion: 0.40
@@ -2158,45 +2155,41 @@ Nodes (4): on, schedule, workflow_dispatch, cron
 Cohesion: 0.50
 Nodes (3): apiVersion, kind, resources
 
-### Community 553 - ".post"
+### Community 556 - "FlowAgentInvocationListener"
 Cohesion: 0.11
-Nodes (5): OllamaMockResource, OllamaMockResource, OllamaMockResource, WiremockOllamaUtils, InstanceLifecycleIT
-
-### Community 556 - "Decision"
-Cohesion: 0.15
-Nodes (13): 1. The SPI lives in `quarkus-flow-langchain4j`, 2. It mirrors `AgentListener`, but doesn't extend it, 3. CDI discovery only, 4. Who calls it, 5. Failures are isolated, Alternatives Considered, Consequences, Context (+5 more)
+Nodes (16): 1. The SPI lives in `quarkus-flow-langchain4j`, 2. It mirrors `AgentListener`, but doesn't extend it, 3. CDI discovery only, 4. Who calls it, 5. Failures are isolated, Alternatives Considered, Consequences, Context (+8 more)
 
 ### Community 559 - "com.fasterxml.jackson.annotation.JsonValue"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (6): CodedEnum, NOT_FOUND, OK, DisabledValueEnum, OFF, ON
 
 ### Community 569 - "DisabledInheritedValueEnum"
 Cohesion: 0.17
 Nodes (7): DisabledInheritedValueEnum, HEAVY, LIGHT, InheritedLabelEnum, LARGE, SMALL, Labeled
 
+### Community 572 - "io.vertx.ext.web.RoutingContext"
+Cohesion: 0.19
+Nodes (3): ApiKey, PermitAllAuthenticationMechanism, PermitAllAuthenticationMechanismTest
+
 ### Community 573 - "SpanRecordingFlowAgentListener"
 Cohesion: 0.30
 Nodes (6): Callback, AFTER, BEFORE, ERROR, Invocation, SpanRecordingFlowAgentListener
-
-### Community 574 - "Security"
-Cohesion: 0.30
-Nodes (4): ApiKey, Security, ApiKeyAuthenticationMechanism, ApiKeyAuthenticationMechanismTest
 
 ### Community 578 - "GrpcChannelProvider"
 Cohesion: 0.22
 Nodes (4): Implementation, Module Updates, Shared Resolution Algorithm, GrpcChannelProvider
 
-### Community 579 - "Test: Dev UI Workflow Editor Rendering Round-Trip (quarkus-playwright)"
-Cohesion: 0.18
-Nodes (10): 1. Extend `WorkflowDiagramEditorTest` with `@QuarkusPlaywright`, 2. Parametrise over workflow representations, 3. Round-trip assertions, 4. New test class structure, Acceptance Criteria, Out of Scope, Problem Statement, Proposed Solution (+2 more)
+### Community 579 - "WorkflowDiagramEditorTest"
+Cohesion: 0.14
+Nodes (11): 1. Extend `WorkflowDiagramEditorTest` with `@QuarkusPlaywright`, 2. Parametrise over workflow representations, 3. Round-trip assertions, 4. New test class structure, Acceptance Criteria, Out of Scope, Problem Statement, Proposed Solution (+3 more)
 
 ### Community 582 - "NoneSecurityProfile"
 Cohesion: 0.20
 Nodes (3): DevServicesMessagingProfile, DevServicesKafkaProfile, NoneSecurityProfile
 
-### Community 583 - "Key Components"
-Cohesion: 0.20
-Nodes (10): 1. AgenticFlow Base Class, 2. Metadata Classes (Build-Time Only), 3. Index-Based Agent Execution, 4. Generated Flow Classes, 5. Input Schema Generation (Build-Time), Architecture, Build-Time Processing, Decision (+2 more)
+### Community 583 - "Verdict"
+Cohesion: 0.67
+Nodes (3): Verdict, APPROVE, REVISE
 
 ### Community 588 - "MCP access to Quarkus Flow workflows"
 Cohesion: 0.22
@@ -2206,13 +2199,17 @@ Nodes (5): Alternatives considered, Consequences, Context, Delivery and validati
 Cohesion: 0.22
 Nodes (6): OrdinalEnum, FIRST, SECOND, StringShapeEnum, LEFT, RIGHT
 
-### Community 595 - "TaskContextWorkflowTest.java"
-Cohesion: 0.36
-Nodes (3): ExampleEvent, TaskContextWorkflow, TaskContextWorkflowTest
+### Community 593 - "DataTypeConverter"
+Cohesion: 0.11
+Nodes (8): Current dependency chain, Files that import from experimental packages, Impact on Quarkus Flow, What changes for users, Multi2CompletableFuture, DataTypeConverter, DataTypeConverterRegistry, StringBuilder2String
 
-### Community 597 - "FlowMessagingConfig"
-Cohesion: 0.36
-Nodes (3): FlowMessagingConfig, MetadataConfig, MetadataItemConfig
+### Community 595 - "assertnotnull"
+Cohesion: 0.08
+Nodes (8): ExampleEvent, ForEachWorkflow, Order, OrdersPayload, ScorePayload, ConditionalWorkflowTest, ForEachWorkflowTest, TaskContextWorkflowTest
+
+### Community 599 - "cloud.openworkflow.sdk.impl.scheduler.AllStrategyCorrelationInfoFactory"
+Cohesion: 0.19
+Nodes (3): QuarkusFlowAllCorrelationJpaIT, QuarkusFlowAllCorrelationRedisIT, RedisPersistenceProducer
 
 ### Community 600 - "LabeledEnum"
 Cohesion: 0.33
@@ -2242,9 +2239,9 @@ Nodes (5): Example 1: Before Starting a Feature, Example 2: Code Review, Example
 Cohesion: 0.40
 Nodes (3): FieldValueEnum, DEBUG, INFO
 
-### Community 612 - "SerializedEnum"
-Cohesion: 0.40
-Nodes (3): SerializedEnum, CHOCOLATE, VANILLA
+### Community 612 - "tools.jackson.databind.annotation.JsonSerialize"
+Cohesion: 0.24
+Nodes (7): FuncExportAsMixIn, FuncForInMixIn, FuncInputFromMixIn, FuncOutputAsMixIn, SerializedEnum, CHOCOLATE, VANILLA
 
 ### Community 613 - "TestEnum"
 Cohesion: 0.40
@@ -2258,10 +2255,6 @@ Nodes (4): Error Handling, Error Response Format, Runtime Errors (Graceful Degra
 Cohesion: 0.50
 Nodes (4): Integration Tests, Test Patterns, Testing Strategy, Unit Tests
 
-### Community 618 - "Impact on Quarkus Flow"
-Cohesion: 0.50
-Nodes (4): Current dependency chain, Files that import from experimental packages, Impact on Quarkus Flow, What changes for users
-
 ### Community 620 - "RenamedEnum"
 Cohesion: 0.50
 Nodes (3): RenamedEnum, DARK, LIGHT
@@ -2274,29 +2267,25 @@ Nodes (3): ✅ Completed (As of 2026-06-08), ⏳ Pending (Future Releases), Succ
 Cohesion: 0.67
 Nodes (3): Implementation Structure, Key Implementation Notes, Module Layout
 
-### Community 623 - "Impact on SDK Java"
-Cohesion: 0.67
-Nodes (3): Impact on SDK Java, SDK version note, What to remove
-
 ## Knowledge Gaps
 - **214 isolated node(s):** `io.quarkiverse.flow:quarkus-flow-bom`, `SOURCE`, `SPEC`, `io.quarkiverse.flow:quarkus-flow-core-parent`, `START_TIME_ASC` (+209 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3323 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **217 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3326 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **210 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Flow` connect `jakarta.enterprise.context.ApplicationScoped` to `jakarta.ws.rs.Path`, `Call4PapersFlow`, `map`, `io.quarkus.test.junit.QuarkusTest`, `jakarta.inject.Inject`, `Trace Context Propagation Across Workflow Tasks and Agentic Topologies - Design Specification`, `.build`, `JandexMethodInputJsonSchema.java`, `FlowLangChain4jProcessor.java`, `duration`, `.descriptor`, `tools.jackson.databind.ObjectMapper`, `Call4PapersFlow`, `TaskState`, `Quarkus Flow - Agent Guide`, `FlowNativeProcessor.java`, `NamedHttpMetadataPropagationTest`, `WorkflowRPCService.java`, `list`, `TaskContextWorkflowTest.java`, `CredentialsProviderSecretManager.java`, `OrderFulfillmentWorkflow`, `.descriptor`, `FlowPlanner`, `HttpAsyncCompletionTest`, `EmptyCredentialsProvider`, `StructuredLoggingHttpAsyncTest`, `org.slf4j.Logger`, `AgenticFlow`, `AgenticTracingFlow`, `Lc4jAnnotations.java`, `workflowmodel`, `org.junit.jupiter.api.condition.DisabledOnOs`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Why does `Flow` connect `jakarta.enterprise.context.ApplicationScoped` to `jakarta.ws.rs.Path`, `map`, `StructuredLoggingWithQuarkusLoggingJsonTest.java`, `.builder`, `JandexMethodInputJsonSchema.java`, `FlowLangChain4jProcessor.java`, `org.junit.jupiter.api.condition.DisabledOnOs`, `.descriptor`, `Call4PapersFlow`, `TaskState`, `Quarkus Flow - Agent Guide`, `Flowable`, `NamedHttpMetadataPropagationTest`, `list`, `org.junit.jupiter.api.BeforeEach`, `Decision`, `assertnotnull`, `io.smallrye.mutiny.Uni`, `OrderFulfillmentWorkflow`, `.descriptor`, `FlowPlanner`, `HttpAsyncCompletionTest`, `StructuredLoggingHttpAsyncTest`, `org.slf4j.Logger`, `AgenticFlow`, `AbstractSchedulableFlow`, `cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **What connects `io.quarkiverse.flow:quarkus-flow-bom`, `SOURCE`, `SPEC` to the rest of the system?**
   _214 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `jakarta.enterprise.context.ApplicationScoped` be split into smaller, more focused modules?**
-  _Cohesion score 0.02043790493916036 - nodes in this community are weakly interconnected._
-- **Why does `Components` connect `TaskState` to `jakarta.enterprise.context.ApplicationScoped`, `Resilient Task Orchestrator (Quarkus Flow + Event-Driven Choreography)`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+  _Cohesion score 0.016242843829050727 - nodes in this community are weakly interconnected._
+- **Why does `Components` connect `TaskState` to `CoordinatorWorkflowIT`, `org.slf4j.Logger`, `Resilient Task Orchestrator (Quarkus Flow + Event-Driven Choreography)`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Should `jakarta.ws.rs.Path` be split into smaller, more focused modules?**
-  _Cohesion score 0.028382147838214782 - nodes in this community are weakly interconnected._
-- **Why does `🏗 Architecture` connect `Resilient Task Orchestrator (Quarkus Flow + Event-Driven Choreography)` to `TaskState`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+  _Cohesion score 0.052541404911479156 - nodes in this community are weakly interconnected._
 - **Should `org.junit.jupiter.api.Test` be split into smaller, more focused modules?**
-  _Cohesion score 0.016846501914375218 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.016398696650819933 - nodes in this community are weakly interconnected._
+- **Should `.post` be split into smaller, more focused modules?**
+  _Cohesion score 0.061952861952861954 - nodes in this community are weakly interconnected._
