@@ -50,6 +50,11 @@ files:
 Flow authorizePayment;
 ```
 
+> **Note:** only *direct* dependencies contribute workflows. A workflow library
+> that reaches the application transitively (as a dependency of another
+> dependency) is ignored, so declare each workflow library explicitly in the
+> application's `pom.xml`.
+
 ## Application override
 
 `payments-workflows` ships `payments:discount:1.0.0` with a standard 5% policy.

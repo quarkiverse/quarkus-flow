@@ -94,7 +94,7 @@ Because discovery happens at build time, dependency-provided workflows get the s
 
 The following rules apply:
 
-* Only *direct* dependencies are scanned: declare workflow libraries explicitly in the application. Workflows shipped by transitive dependencies are ignored.
+* Only *direct* dependencies on the runtime classpath are scanned: declare workflow libraries explicitly in the application. Transitive dependencies are never opened, so their workflows are ignored and they add no build time.
 * Different dependencies may ship files with the same name (for example, `flow/shared.yaml`): each workflow is still loaded from its own definition, since dependency-provided files are copied under `META-INF/quarkus-flow/dependencies/` at build time.
 * The scanned directory is determined by the *consuming application's* `quarkus.flow.definitions.dir`. Libraries should ship workflows under the default `flow/` directory unless all consumers agree on a custom one.
 * If the application defines a workflow with the same `namespace`, `name`, and `version` as a dependency-provided one, the *application definition wins* and the dependency's is ignored (a log message is emitted).
