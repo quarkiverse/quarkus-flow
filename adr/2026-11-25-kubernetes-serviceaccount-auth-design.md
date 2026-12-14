@@ -69,9 +69,11 @@ service's SA token is handled by the Kubernetes path.
   fabric8's `KubernetesClientImpl` eagerly constructs API-group clients at build
   time, and excluding `kubernetes-model-batch` alone fails client creation with
   `NoClassDefFoundError`. The working approach follows the Quarkus Kubernetes
-  Client guide ("depend only on the modules you need"): all `io.fabric8`
-  transitives are wildcard-excluded from `quarkus-kubernetes-client` and
-  `kubernetes-client-api`, and only the hand-picked modules the TokenReview
+  Client guide ("depend only on the modules you need"), applied in the
+  runner image application (`runner/app`), not in the published extensions:
+  all `io.fabric8` transitives are wildcard-excluded from the
+  `quarkus-flow-runner` (and `quarkus-flow-durable-kubernetes`) dependencies
+  and from `kubernetes-client-api`, and only the hand-picked modules the TokenReview
   path needs are re-added — `kubernetes-client-api`, `kubernetes-client`
   (impl), `kubernetes-model-core`, `kubernetes-model-common`,
   `kubernetes-model-admissionregistration` (hosts
@@ -84,16 +86,24 @@ service's SA token is handled by the Kubernetes path.
   code-injection advisory is acknowledged and accepted as low-risk here — the
   Runner processes no CRD schemas — pending the Quarkus BOM picking up the
   fixed version.
-- **Per-module closure ownership (lesson from the kind CI):** a wildcard
-  exclusion in one library module resolves nearest for every downstream
-  consumer and can silently strip jars another module needs — the runner
-  images lost `kubernetes-model-coordination` and
-  `kubernetes-model-autoscaling` this way, killing the durable-kubernetes
-  member-lease acquisition with an invisible `NoClassDefFoundError`. Every
-  module using the fabric8 client now declares its own hand-picked module
-  set (durable-kubernetes includes `coordination` and `autoscaling` for its
-  lease paths), images resolve the union of the declared sets, and each
-  module's tests guard its own closure.
+- **Slimming belongs to the application, never to an extension (lessons from
+  the kind CI and issue #1221):** a wildcard exclusion declared in a published
+  extension applies to every downstream consumer through Maven mediation and
+  silently strips jars other code needs. It first stripped
+  `kubernetes-model-coordination` and `kubernetes-model-autoscaling` from the
+  runner images (an invisible `NoClassDefFoundError` in the durable-kubernetes
+  member-lease acquisition). After 1.5.0 shipped with the exclusions in
+  `runner/runtime` and `durable-kubernetes/runtime`, it stripped
+  `kubernetes-model-rbac` from user applications that also use
+  `quarkus-openshift`/`quarkus-kubernetes`, breaking their builds (#1221).
+  Re-adding single jars does not help: the reporter's native build then
+  failed on further missing group models (`coordination`, `node`)
+  referenced by `KubernetesClientImpl`. Both extensions
+  therefore depend on plain `quarkus-kubernetes-client` (fabric8's default
+  closure). `runner/app`, whose final classpath this project owns, applies
+  the exclusions and re-adds the union of both modules' needs: the
+  TokenReview set above, plus `coordination` and `autoscaling` in the image
+  profiles that include durable-kubernetes.
 - **Audiences:** no audience restriction is configured by default. Pods using the
   default SA token mounted at `/var/run/secrets/kubernetes.io/serviceaccount/token`
   carry the API server's own audience, which `TokenReview` accepts without
@@ -199,8 +209,9 @@ exclusive `KUBERNETES` security type without forcing a breaking property rename.
   because the extension already backs the `durable-kubernetes` module in this
   repository and replaces fragile hand-rolled in-cluster TLS/token plumbing with
   maintained, native-image-supported machinery. Transitive `kubernetes-model-*`
-  artifacts unused by the TokenReview path are excluded at the POM level to keep
-  runner images thin (see API access, above); both modules share the extension's
+  artifacts unused by the TokenReview path are excluded in the runner image
+  application's POM to keep runner images thin, while the extension itself keeps
+  fabric8's default closure (see API access, above); both modules share the extension's
   single client and configuration, which is the desired behavior (same cluster).
 - Any valid SA token in the cluster can read workflow metadata in its own namespace —
   an accepted trade-off for v1 (platform-level trust), revisitable via an explicit

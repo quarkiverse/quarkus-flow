@@ -35,7 +35,10 @@ import io.quarkiverse.flow.config.FlowDefinitionsConfig;
 import io.quarkiverse.flow.customizer.ObjectMapperCloudEventCustomizer;
 import io.quarkiverse.flow.health.WorkflowEngineHealthCheck;
 import io.quarkiverse.flow.internal.NoOpScheduler;
+import io.quarkiverse.flow.internal.SDKObjectMapperInitializer;
+import io.quarkiverse.flow.internal.WorkflowApplicationBeanCreator;
 import io.quarkiverse.flow.internal.WorkflowApplicationInitializer;
+import io.quarkiverse.flow.internal.WorkflowDefinitionBeanCreators;
 import io.quarkiverse.flow.internal.WorkflowNameUtils;
 import io.quarkiverse.flow.internal.WorkflowRegistrarService;
 import io.quarkiverse.flow.metrics.MicrometerExecutionListener;
@@ -46,10 +49,7 @@ import io.quarkiverse.flow.providers.JQScopeSupplier;
 import io.quarkiverse.flow.providers.MicroprofileConfigManager;
 import io.quarkiverse.flow.providers.QuarkusManagedExecutorServiceFactory;
 import io.quarkiverse.flow.providers.WorkflowExceptionMapper;
-import io.quarkiverse.flow.recorders.SDKRecorder;
 import io.quarkiverse.flow.recorders.WorkflowApplicationCreator;
-import io.quarkiverse.flow.recorders.WorkflowApplicationRecorder;
-import io.quarkiverse.flow.recorders.WorkflowDefinitionRecorder;
 import io.quarkiverse.flow.structuredlogging.StructuredLoggingListener;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
@@ -58,15 +58,16 @@ import io.quarkus.arc.deployment.GeneratedBeanBuildItem;
 import io.quarkus.arc.deployment.GeneratedBeanGizmoAdaptor;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
+import io.quarkus.arc.runtime.BeanContainer;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.IsDevelopment;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
+import io.quarkus.deployment.annotations.Consume;
 import io.quarkus.deployment.annotations.Produce;
-import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.HotDeploymentWatchedFileBuildItem;
-import io.quarkus.deployment.builditem.ShutdownContextBuildItem;
+import io.quarkus.deployment.builditem.ServiceStartBuildItem;
 import io.quarkus.deployment.metrics.MetricsCapabilityBuildItem;
 import io.quarkus.gizmo.ClassCreator;
 import io.quarkus.gizmo.FieldCreator;
@@ -79,6 +80,8 @@ class FlowProcessor {
     private static final Logger LOG = LoggerFactory.getLogger(FlowProcessor.class); // NEW
 
     private static final String FEATURE = "flow";
+
+    private static final String ARC_STARTUP_EVENT_SERVICE = "io.quarkus.arc.startup-event";
 
     /**
      * Groups workflows by their versionless identifier (namespace:name) and selects
@@ -112,18 +115,17 @@ class FlowProcessor {
     }
 
     private static SyntheticBeanBuildItem produceSyntheticWorkflowDefinitionBean(String identifier,
-            WorkflowDefinitionRecorder recorder, DiscoveredWorkflowBuildItem workflow) {
-        SyntheticBeanBuildItem.ExtendedBeanConfigurator configurator = SyntheticBeanBuildItem
+            DiscoveredWorkflowBuildItem workflow) {
+        // Load workflow from classpath resource at runtime
+        return SyntheticBeanBuildItem
                 .configure(WorkflowDefinition.class)
                 .scope(ApplicationScoped.class)
                 .unremovable()
-                .setRuntimeInit()
                 .addQualifier().annotation(DotNames.IDENTIFIER)
                 .addValue("value", identifier).done()
-                .addInjectionPoint(ClassType.create(DotName.createSimple(WorkflowRegistrarService.class)));
-
-        // Load workflow from classpath resource at runtime
-        return configurator.createWith(recorder.workflowDefinitionFromResourceCreator(workflow.definitionResourcePath()))
+                .addInjectionPoint(ClassType.create(DotName.createSimple(WorkflowRegistrarService.class)))
+                .creator(WorkflowDefinitionBeanCreators.FromResource.class)
+                .param(WorkflowDefinitionBeanCreators.FromResource.RESOURCE_PATH, workflow.definitionResourcePath())
                 .done();
     }
 
@@ -136,18 +138,18 @@ class FlowProcessor {
      * preventing any ordering / lookup-before-registration issues at startup.
      */
     private static SyntheticBeanBuildItem produceVersionlessSyntheticBean(String versionlessIdentifier,
-            WorkflowDefinitionRecorder recorder, DiscoveredWorkflowBuildItem representative) {
+            DiscoveredWorkflowBuildItem representative) {
         String versionedIdentifier = representative.specIdentifier();
         return SyntheticBeanBuildItem.configure(WorkflowDefinition.class)
                 .scope(ApplicationScoped.class)
                 .unremovable()
-                .setRuntimeInit()
                 .addQualifier().annotation(DotNames.IDENTIFIER)
                 .addValue("value", versionlessIdentifier).done()
                 .addInjectionPoint(
                         ClassType.create(DotName.createSimple(WorkflowDefinition.class)),
                         AnnotationInstance.builder(DotNames.IDENTIFIER).value(versionedIdentifier).build())
-                .createWith(recorder.workflowDefinitionVersionlessDelegateCreator(versionedIdentifier))
+                .creator(WorkflowDefinitionBeanCreators.VersionlessDelegate.class)
+                .param(WorkflowDefinitionBeanCreators.VersionlessDelegate.VERSIONED_IDENTIFIER, versionedIdentifier)
                 .done();
     }
 
@@ -222,10 +224,8 @@ class FlowProcessor {
      * Produce one WorkflowDefinition bean per discovered descriptor.
      * Each bean is qualified with @Identifier("<id>").
      */
-    @Record(ExecutionTime.RUNTIME_INIT)
     @BuildStep
-    void produceWorkflowDefinitions(WorkflowDefinitionRecorder recorder,
-            BuildProducer<SyntheticBeanBuildItem> beans,
+    void produceWorkflowDefinitions(BuildProducer<SyntheticBeanBuildItem> beans,
             BuildProducer<FlowIdentifierBuildItem> identifiers,
             List<DiscoveredWorkflowBuildItem> discoveredWorkflows,
             FlowDefinitionsConfig flowDefinitionsConfig) {
@@ -234,7 +234,7 @@ class FlowProcessor {
                 .filter(DiscoveredWorkflowBuildItem::fromSource)
                 .toList();
         for (DiscoveredWorkflowBuildItem d : fromSource) {
-            produceWorkflowBeanFromSource(recorder, beans, identifiers, d);
+            produceWorkflowBeanFromSource(beans, identifiers, d);
         }
 
         List<DiscoveredWorkflowBuildItem> fromSpec = discoveredWorkflows.stream()
@@ -242,14 +242,14 @@ class FlowProcessor {
                 .toList();
 
         for (DiscoveredWorkflowBuildItem d : fromSpec) {
-            produceVersionedWorkflowDefinitionBean(recorder, beans, identifiers, d, flowDefinitionsConfig);
+            produceVersionedWorkflowDefinitionBean(beans, identifiers, d, flowDefinitionsConfig);
         }
 
         if (flowDefinitionsConfig.namingStrategy() == FlowDefinitionsConfig.NamingStrategy.SPEC) {
             selectLatestVersionPerWorkflow(fromSpec)
                     .forEach((versionlessId, representative) -> {
                         String displayLabel = versionlessId + "  →  " + representative.specIdentifier() + " (latest)";
-                        beans.produce(produceVersionlessSyntheticBean(versionlessId, recorder, representative));
+                        beans.produce(produceVersionlessSyntheticBean(versionlessId, representative));
                         identifiers.produce(new FlowIdentifierBuildItem(
                                 Set.of(versionlessId),
                                 Map.of(versionlessId, displayLabel)));
@@ -257,23 +257,23 @@ class FlowProcessor {
         }
     }
 
-    private void produceWorkflowBeanFromSource(WorkflowDefinitionRecorder recorder,
+    private void produceWorkflowBeanFromSource(
             BuildProducer<SyntheticBeanBuildItem> beans, BuildProducer<FlowIdentifierBuildItem> identifiers,
             DiscoveredWorkflowBuildItem it) {
         beans.produce(SyntheticBeanBuildItem.configure(WorkflowDefinition.class)
                 .scope(ApplicationScoped.class)
                 .unremovable()
-                .setRuntimeInit()
                 .addQualifier().annotation(DotNames.IDENTIFIER).addValue("value", it.className()).done()
                 .addInjectionPoint(ClassType.create(DotName.createSimple(it.className())),
                         AnnotationInstance.builder(DotName.createSimple(Any.class)).build())
                 .addInjectionPoint(ClassType.create(DotName.createSimple(WorkflowRegistrarService.class)))
-                .createWith(recorder.workflowDefinitionCreator(it.className()))
+                .creator(WorkflowDefinitionBeanCreators.FromFlow.class)
+                .param(WorkflowDefinitionBeanCreators.FromFlow.FLOW_CLASS_NAME, it.className())
                 .done());
         identifiers.produce(new FlowIdentifierBuildItem(Set.of(it.className())));
     }
 
-    private void produceVersionedWorkflowDefinitionBean(WorkflowDefinitionRecorder recorder,
+    private void produceVersionedWorkflowDefinitionBean(
             BuildProducer<SyntheticBeanBuildItem> beans, BuildProducer<FlowIdentifierBuildItem> identifiers,
             DiscoveredWorkflowBuildItem workflow, FlowDefinitionsConfig flowDefinitionsConfig) {
 
@@ -286,16 +286,13 @@ class FlowProcessor {
                 ? workflow.specIdentifier()
                 : flowSubclassIdentifier;
 
-        beans.produce(produceSyntheticWorkflowDefinitionBean(identifier, recorder, workflow));
+        beans.produce(produceSyntheticWorkflowDefinitionBean(identifier, workflow));
         identifiers.produce(new FlowIdentifierBuildItem(Set.of(identifier)));
     }
 
     @BuildStep
-    @Record(ExecutionTime.RUNTIME_INIT)
     void produceGeneratedFlows(List<DiscoveredWorkflowBuildItem> workflows,
             BuildProducer<GeneratedBeanBuildItem> classes,
-            BuildProducer<SyntheticBeanBuildItem> syntheticBeans,
-            WorkflowDefinitionRecorder recorder,
             FlowDefinitionsConfig flowDefinitionsConfig) {
 
         List<DiscoveredWorkflowBuildItem> fromSpec = workflows.stream().filter(DiscoveredWorkflowBuildItem::fromSpec)
@@ -315,18 +312,15 @@ class FlowProcessor {
         }
     }
 
-    @Record(ExecutionTime.RUNTIME_INIT)
     @BuildStep
-    void registerWorkflowApp(WorkflowApplicationRecorder recorder,
-            ShutdownContextBuildItem shutdown,
-            BuildProducer<SyntheticBeanBuildItem> beans) {
+    void registerWorkflowApp(BuildProducer<SyntheticBeanBuildItem> beans) {
 
         beans.produce(SyntheticBeanBuildItem.configure(WorkflowApplication.class)
                 .scope(ApplicationScoped.class)
                 .unremovable()
-                .setRuntimeInit()
                 .addInjectionPoint(ClassType.create(DotName.createSimple(WorkflowApplicationCreator.class)))
-                .createWith(recorder.workflowAppCreator(shutdown))
+                .creator(WorkflowApplicationBeanCreator.class)
+                .destroyer(WorkflowApplicationBeanCreator.class)
                 .done());
         LOG.info("Flow: Registering Workflow Application bean: {}", WorkflowApplication.class.getName());
     }
@@ -346,10 +340,14 @@ class FlowProcessor {
                 "Workflow identifier");
     }
 
-    @Record(ExecutionTime.RUNTIME_INIT)
     @BuildStep
-    void overrideObjectMapper(SDKRecorder recorder, BeanContainerBuildItem beanContainer) {
-        recorder.injectQuarkusObjectMapper(beanContainer.getValue());
+    @Consume(BeanContainerBuildItem.class)
+    ServiceStartBuildItem overrideObjectMapper(ServiceRegistrar reg) {
+        reg.forService("io.quarkiverse.flow.object-mapper")
+                .require(BeanContainer.class)
+                .before(ARC_STARTUP_EVENT_SERVICE)
+                .onStart((ctx, container) -> SDKObjectMapperInitializer.injectQuarkusObjectMapper(container));
+        return new ServiceStartBuildItem("flow-object-mapper");
     }
 
     @BuildStep(onlyIf = { IsDevelopment.class })
