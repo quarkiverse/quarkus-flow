@@ -1,7 +1,7 @@
 package io.quarkiverse.flow.deployment;
 
+import java.util.HashSet;
 import java.util.Set;
-import java.util.TreeSet;
 
 import org.jboss.jandex.ClassInfo;
 import org.jboss.jandex.IndexView;
@@ -79,7 +79,7 @@ final class FlowNativeProcessor {
     void registerLambdaCapturingTypes(CombinedIndexBuildItem indexedClasses,
             BuildProducer<GeneratedResourceBuildItem> generatedResources) {
         IndexView index = indexedClasses.getIndex();
-        Set<String> declaringClasses = new TreeSet<>();
+        Set<String> declaringClasses = new HashSet<>();
         for (ClassInfo flowable : index.getAllKnownImplementations(Flowable.class)) {
             declaringClasses.add(flowable.name().toString());
         }
