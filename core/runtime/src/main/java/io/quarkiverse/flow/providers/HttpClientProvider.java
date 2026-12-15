@@ -15,6 +15,7 @@ import static org.jboss.resteasy.reactive.client.api.QuarkusRestClientProperties
 import static org.jboss.resteasy.reactive.client.api.QuarkusRestClientProperties.USER_AGENT;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -23,9 +24,12 @@ import java.util.concurrent.TimeUnit;
 
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Any;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.client.ClientRequestFilter;
+import jakarta.ws.rs.client.ClientResponseFilter;
 
 import org.jboss.resteasy.reactive.client.impl.ClientBuilderImpl;
 import org.jboss.resteasy.reactive.common.jaxrs.MultiQueryParamMode;
@@ -33,9 +37,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
+import io.quarkiverse.flow.config.FlowHttpBuildConfig;
 import io.quarkiverse.flow.config.FlowHttpConfig;
+import io.quarkiverse.flow.config.HttpClientBuildConfig;
 import io.quarkiverse.flow.config.HttpClientConfig;
 import io.quarkus.arc.Arc;
+import io.quarkus.arc.InjectableBean;
+import io.quarkus.arc.InstanceHandle;
 import io.quarkus.proxy.ProxyConfiguration;
 import io.quarkus.proxy.ProxyConfigurationRegistry;
 
@@ -63,6 +71,7 @@ import io.quarkus.proxy.ProxyConfigurationRegistry;
  * # Named clients
  * quarkus.flow.http.client.named.secureA.connect-timeout=3000
  * quarkus.flow.http.client.named.secureA.user-agent=MyCompanyBot/1.0
+ * quarkus.flow.http.client.named.secureA.providers=org.acme.SigningFilter   # build time, see FlowHttpBuildConfig
  *
  * # Workflow-level routing
  * quarkus.flow.http.client.workflow.myFlow.name=secureA
@@ -76,8 +85,14 @@ public class HttpClientProvider {
 
     private static final Logger LOG = LoggerFactory.getLogger(HttpClientProvider.class.getName());
     private static final String DEFAULT_AGENT = "Quarkus Flow REST Client";
+    private static final String DEFAULT_CLIENT_LABEL = "default";
+    /**
+     * Bean types accepted in {@link HttpClientBuildConfig#providers()}.
+     */
+    private static final List<Class<?>> FILTER_TYPES = List.of(ClientRequestFilter.class, ClientResponseFilter.class);
 
     private final FlowHttpConfig config;
+    private final FlowHttpBuildConfig buildConfig;
     /**
      * Cached named clients, keyed by logical client name (e.g. "secureA").
      */
@@ -89,8 +104,9 @@ public class HttpClientProvider {
     private volatile Client defaultClient;
 
     @Inject
-    public HttpClientProvider(FlowHttpConfig config) {
+    public HttpClientProvider(FlowHttpConfig config, FlowHttpBuildConfig buildConfig) {
         this.config = config;
+        this.buildConfig = buildConfig;
         this.routingNameResolver = new RoutingNameResolver(config);
     }
 
@@ -126,8 +142,11 @@ public class HttpClientProvider {
     /**
      * Build a JAX-RS client from a {@link HttpClientConfig}, mapping our
      * Quarkus Flow config to RESTEasy Reactive / Quarkus rest-client properties.
+     *
+     * @param clientLabel {@code "default"} or the named-client name, used in log and error messages
+     * @param providers the filter bean class names to register (validated at build time)
      */
-    private Client buildClient(HttpClientConfig httpCfg) {
+    private Client buildClient(HttpClientConfig httpCfg, String clientLabel, List<String> providers) {
         ClientBuilder builder = ClientBuilder.newBuilder();
 
         httpCfg.connectTimeout()
@@ -196,7 +215,36 @@ public class HttpClientProvider {
                     .ifPresent(v -> builder.property(LOGGING_BODY_LIMIT, v));
         }
 
-        return builder.build();
+        return registerProviders(builder.build(), providers, clientLabel);
+    }
+
+    /**
+     * Register the filter beans listed in {@link HttpClientBuildConfig#providers()} on the given client.
+     */
+    private Client registerProviders(Client client, List<String> providers, String clientLabel) {
+        for (String className : providers) {
+            client.register(findFilterBean(className, clientLabel).get());
+            LOG.debug("Registered provider {} on Flow HTTP client '{}'", className, clientLabel);
+        }
+        return client;
+    }
+
+    /**
+     * Find the {@link ClientRequestFilter} / {@link ClientResponseFilter} class bean (any qualifier) whose bean class is
+     * {@code className}. The returned handle creates the instance lazily. The build already validated that such a bean
+     * exists, so a miss here means the bean was removed or the configuration changed after the build.
+     */
+    private InstanceHandle<?> findFilterBean(String className, String clientLabel) {
+        for (Class<?> type : FILTER_TYPES) {
+            for (InstanceHandle<?> handle : Arc.container().select(type, Any.Literal.INSTANCE).handles()) {
+                InjectableBean<?> bean = handle.getBean();
+                if (bean.getKind() == InjectableBean.Kind.CLASS && bean.getBeanClass().getName().equals(className)) {
+                    return handle;
+                }
+            }
+        }
+        throw new IllegalStateException("No CDI bean found for provider " + className + " of Flow HTTP client '"
+                + clientLabel + "'");
     }
 
     private Client getOrCreateDefaultClient() {
@@ -207,7 +255,7 @@ public class HttpClientProvider {
         synchronized (this) {
             if (defaultClient == null) {
                 LOG.debug("Creating default HttpClient");
-                defaultClient = buildClient(config);
+                defaultClient = buildClient(config, DEFAULT_CLIENT_LABEL, providersOf(buildConfig));
             }
             return defaultClient;
         }
@@ -215,12 +263,23 @@ public class HttpClientProvider {
 
     private Client buildNamedClient(String name) {
         HttpClientConfig namedConfig = config.named().get(name);
-        if (namedConfig == null) {
+        List<String> providers = providersOf(buildConfig.named().get(name));
+        if (namedConfig == null && providers.isEmpty()) {
             LOG.debug("Using default HTTP client for '{}'", name);
             return getOrCreateDefaultClient();
         }
+        if (namedConfig == null) {
+            // Only build-time properties (providers): a dedicated client with the default settings, so the providers
+            // never leak onto the shared default client.
+            LOG.debug("Creating named HttpClient '{}' with default settings", name);
+            return buildClient(config, name, providers);
+        }
         LOG.debug("Creating named HttpClient '{}'", name);
-        return buildClient(namedConfig);
+        return buildClient(namedConfig, name, providers);
+    }
+
+    private static List<String> providersOf(HttpClientBuildConfig clientBuildConfig) {
+        return clientBuildConfig == null ? List.of() : clientBuildConfig.providers().orElse(List.of());
     }
 
     private Client getOrCreateNamedClient(String name) {
