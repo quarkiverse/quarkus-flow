@@ -538,13 +538,6 @@ do:
                 status: login-required
 ----
 
-[WARNING]
-====
-The HTTP resilience of Quarkus Flow retries this error and counts it towards opening the circuit breaker, like any other failure of the call (https://github.com/quarkiverse/quarkus-flow/issues/1213[#1213]).
-A single instance without a token can then open the circuit breaker for every instance of the task, including those that have a token, and the workflow sees `CircuitBreakerOpenException` instead of the authentication error.
-
-Until this is fixed, for the calls that use token exchange, either turn the retry and the circuit breaker off, or provide a `TypedGuard` that skips client errors (xref:fault-tolerance.adoc[Fault tolerance, section 6]).
-====
 
 [[expired-subject-token]]
 === When the subject token has expired
