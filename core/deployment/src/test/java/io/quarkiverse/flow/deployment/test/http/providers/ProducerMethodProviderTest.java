@@ -18,8 +18,7 @@ public class ProducerMethodProviderTest {
             .overrideConfigKey("quarkus.flow.http.client.providers", FilterProducer.class.getName())
             .assertException(t -> assertThat(t)
                     .hasStackTraceContaining(FilterProducer.class.getName())
-                    .hasStackTraceContaining("'default'")
-                    .hasStackTraceContaining("@Singleton"));
+                    .hasStackTraceContaining("'default'"));
 
     @Test
     @DisplayName("A filter produced by a producer method is rejected: providers must be class beans")

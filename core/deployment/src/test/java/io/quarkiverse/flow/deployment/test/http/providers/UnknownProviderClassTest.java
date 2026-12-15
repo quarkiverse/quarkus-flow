@@ -18,8 +18,7 @@ public class UnknownProviderClassTest {
             .overrideConfigKey("quarkus.flow.http.client.providers", "org.acme.DoesNotExist")
             .assertException(t -> assertThat(t)
                     .hasStackTraceContaining("org.acme.DoesNotExist")
-                    .hasStackTraceContaining("'default'")
-                    .hasStackTraceContaining("@Singleton"));
+                    .hasStackTraceContaining("'default'"));
 
     @Test
     @DisplayName("An unknown provider class fails the application startup")

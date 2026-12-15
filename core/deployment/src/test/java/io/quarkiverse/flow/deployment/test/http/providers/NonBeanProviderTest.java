@@ -18,8 +18,7 @@ public class NonBeanProviderTest {
             .overrideConfigKey("quarkus.flow.http.client.named.plain.providers", PlainFilter.class.getName())
             .assertException(t -> assertThat(t)
                     .hasStackTraceContaining(PlainFilter.class.getName())
-                    .hasStackTraceContaining("'plain'")
-                    .hasStackTraceContaining("@Singleton"));
+                    .hasStackTraceContaining("'plain'"));
 
     @Test
     @DisplayName("A filter class that is not a CDI bean fails the application startup")

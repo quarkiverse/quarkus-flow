@@ -1,5 +1,7 @@
 package io.quarkiverse.flow.deployment;
 
+import static io.quarkiverse.flow.deployment.DotNames.CLIENT_REQUEST_FILTER;
+import static io.quarkiverse.flow.deployment.DotNames.CLIENT_RESPONSE_FILTER;
 import static io.quarkiverse.flow.deployment.FlowLoggingUtils.logWorkflowList;
 import static io.quarkiverse.flow.deployment.WorkflowNamingConverter.generateFlowClassIdentifier;
 import static io.quarkiverse.flow.deployment.WorkflowNamingConverter.namespaceToPackage;
@@ -15,8 +17,6 @@ import java.util.stream.Collectors;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Any;
 import jakarta.ws.rs.Priorities;
-import jakarta.ws.rs.client.ClientRequestFilter;
-import jakarta.ws.rs.client.ClientResponseFilter;
 
 import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.ClassType;
@@ -222,11 +222,10 @@ class FlowProcessor {
     @BuildStep
     void keepConfiguredHttpClientFilters(FlowHttpBuildConfig httpBuildConfig,
             BuildProducer<UnremovableBeanBuildItem> unremovable) {
-        String[] providers = configuredHttpClientProviders(httpBuildConfig).values().stream()
+        Set<String> providers = configuredHttpClientProviders(httpBuildConfig).values().stream()
                 .flatMap(List::stream)
-                .distinct()
-                .toArray(String[]::new);
-        if (providers.length > 0) {
+                .collect(Collectors.toSet());
+        if (!providers.isEmpty()) {
             unremovable.produce(UnremovableBeanBuildItem.beanClassNames(providers));
         }
     }
@@ -238,8 +237,8 @@ class FlowProcessor {
     @BuildStep
     void validateHttpClientProviders(FlowHttpBuildConfig httpBuildConfig, ValidationPhaseBuildItem validationPhase,
             BuildProducer<ValidationErrorBuildItem> errors) {
-        Set<DotName> filterTypes = Set.of(DotName.createSimple(ClientRequestFilter.class),
-                DotName.createSimple(ClientResponseFilter.class));
+        Set<DotName> filterTypes = Set.of(CLIENT_REQUEST_FILTER,
+                CLIENT_RESPONSE_FILTER);
         configuredHttpClientProviders(httpBuildConfig).forEach((clientLabel, classNames) -> {
             for (String className : classNames) {
                 boolean found = !validationPhase.getContext().beans().classBeans()
@@ -249,8 +248,7 @@ class FlowProcessor {
                 if (!found) {
                     errors.produce(new ValidationErrorBuildItem(new IllegalStateException(
                             "Provider " + className + " of Flow HTTP client '" + clientLabel + "' is not a CDI bean "
-                                    + "implementing ClientRequestFilter or ClientResponseFilter. Annotate the class with "
-                                    + "a bean-defining annotation such as @Singleton (producer methods are not supported).")));
+                                    + "implementing ClientRequestFilter or ClientResponseFilter.")));
                 }
             }
         });
