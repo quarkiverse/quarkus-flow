@@ -1,0 +1,22 @@
+document:
+  dsl: '1.0.0'
+  namespace: otel
+  name: otel-openapi
+  version: '1.0.0'
+do:
+  - openapi1:
+      call: openapi
+      with:
+        document:
+          endpoint: '${ $workflow.input.baseUrl + "/openapi-doc" }'
+        operationId: echo
+        parameters:
+          name: one
+  - openapi2:
+      call: openapi
+      with:
+        document:
+          endpoint: '${ $workflow.input.baseUrl + "/openapi-doc" }'
+        operationId: echo
+        parameters:
+          name: two

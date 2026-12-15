@@ -19,8 +19,11 @@ import org.slf4j.LoggerFactory;
 import cloud.openworkflow.sdk.api.types.CallHTTP;
 import cloud.openworkflow.sdk.api.types.CallOpenAPI;
 import cloud.openworkflow.sdk.api.types.TaskBase;
+import cloud.openworkflow.sdk.http.jakarta.JakartaHttpRequestDecorator;
+import cloud.openworkflow.sdk.impl.TaskContextData;
 import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import cloud.openworkflow.sdk.impl.WorkflowApplication.Builder;
+import cloud.openworkflow.sdk.impl.WorkflowContextData;
 import cloud.openworkflow.sdk.impl.WorkflowModel;
 import cloud.openworkflow.sdk.impl.config.ConfigManager;
 import cloud.openworkflow.sdk.impl.config.SecretManager;
@@ -36,6 +39,7 @@ import io.quarkiverse.flow.config.FlowBuildConfig;
 import io.quarkiverse.flow.config.FlowRuntimeConfig;
 import io.quarkiverse.flow.config.FlowTracingConfig;
 import io.quarkiverse.flow.dsl.model.JavaModelFactory;
+import io.quarkiverse.flow.internal.FlowHttpRequestDecorator;
 import io.quarkiverse.flow.internal.NoOpScheduler;
 import io.quarkiverse.flow.internal.NoOpSchemaValidatorFactory;
 import io.quarkiverse.flow.metrics.MicrometerExecutionListener;
@@ -241,8 +245,19 @@ public class WorkflowApplicationCreator {
         builder.withAdditionalObject(JakartaTransportFactory.HTTP_CLIENT_PROVIDER,
                 ((workflowContextData, taskContextData) -> httpClientProvider.clientFor(workflowContextData.definition().id(),
                         taskContextData.taskName())));
-        builder.withAdditionalObject(JakartaTransportFactory.HTTP_REQUEST_DECORATOR, ((workflowContextData,
-                taskContextData) -> List.of(new MetadataPropagationRequestDecorator(workflowContextData, taskContextData))));
+        final List<FlowHttpRequestDecorator> requestDecorators = FlowHttpRequestDecorator.all();
+        builder.withAdditionalObject(JakartaTransportFactory.HTTP_REQUEST_DECORATOR,
+                ((workflowContextData, taskContextData) -> httpRequestDecorators(requestDecorators, workflowContextData,
+                        taskContextData)));
+    }
+
+    private static List<JakartaHttpRequestDecorator> httpRequestDecorators(List<FlowHttpRequestDecorator> requestDecorators,
+            WorkflowContextData workflowContextData, TaskContextData taskContextData) {
+        final List<JakartaHttpRequestDecorator> decorators = new ArrayList<>(requestDecorators.size() + 1);
+        decorators.add(new MetadataPropagationRequestDecorator(workflowContextData, taskContextData));
+        requestDecorators.forEach(decorator -> decorators
+                .add(request -> decorator.decorate(request, workflowContextData, taskContextData)));
+        return decorators;
     }
 
     private void injectMicrometerListener(Builder builder) {

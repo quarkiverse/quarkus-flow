@@ -436,12 +436,15 @@ Tasks of type `raise` produce these additional attributes:
 
 While a Java function call task runs, its `task.execute` span is the current span. These are the tasks created with the Java DSL's `function(..)`, `consume(..)` and `agent(..)`. Spans the task creates, such as REST client calls, JDBC queries, LangChain4j AI service calls or your own `Span` instances, become children of the task span. They stay in the workflow's trace.
 
+The outgoing request spans of HTTP, OpenAPI and gRPC call tasks are also children of their own `task.execute` span. This holds whether the workflow is started from an incoming request or not, in fork branches, and after Java function tasks. Once a task completes, its span is no longer current: later tasks, and the code that runs after the workflow, are not parented to it.
+
 [NOTE]
 ====
-HTTP, OpenAPI, gRPC, A2A, AsyncAPI and MCP call tasks are not covered yet. Their outgoing request spans are not children of their task span:
+Some call tasks are not covered:
 
-* When the workflow is started from an incoming request, they are children of that request's span.
-* Otherwise, they start their own trace.
+* A2A, AsyncAPI and MCP call tasks. Their outgoing request spans are children of the incoming request's span when the workflow is started from a request. Otherwise, they start their own trace.
+* gRPC calls through the SDK's default channel, used when no Quarkus gRPC client is configured for the target service, produce no client span at all.
+* HTTP and OpenAPI call tasks of an application that replaces Quarkus Flow's HTTP client provider through a `WorkflowApplicationBuilderCustomizer`.
 ====
 
 To keep the task span from being current inside task bodies, set:
@@ -451,7 +454,7 @@ To keep the task span from being current inside task bodies, set:
 quarkus.flow.otel.task-span-current=false
 ----
 
-With this setting the task span is still recorded, but `Span.current()` inside the task body is whatever was current on the executing thread.
+With this setting the task span is still recorded, but `Span.current()` inside the task body is whatever was current on the executing thread. The outgoing request spans of HTTP, OpenAPI and gRPC call tasks are then no longer children of their task span either.
 
 [[agentic-workflows-trace-context]]
 === Agentic workflows

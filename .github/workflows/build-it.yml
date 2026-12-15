@@ -172,7 +172,7 @@ jobs:
             # listed explicitly or the augmentation step fails looking for them.
             modules: runner/runtime,runner/deployment,runner/integration-tests,runner/app,core/deployment,messaging/deployment,persistence/common/runtime,persistence/common/deployment,persistence/test-common,persistence/mvstore/runtime,persistence/mvstore/deployment,scheduler/memory/deployment
           - name: opentelemetry
-            modules: core/deployment,messaging/deployment,opentelemetry/runtime,opentelemetry/deployment,opentelemetry/integration-tests
+            modules: core/deployment,messaging/deployment,opentelemetry/runtime,opentelemetry/deployment,opentelemetry/integration-tests,grpc/runtime,grpc/deployment,opentelemetry/integration-tests-grpc
 
     steps:
       - uses: runs-on/action@v2
