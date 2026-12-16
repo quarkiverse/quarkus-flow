@@ -17,7 +17,7 @@ public class SaveProposalWorkflow extends Flow {
     @Override
     public Workflow descriptor() {
         return FlowWorkflowBuilder.workflow("saveProposalWorkflow")
-                .tasks(function("doSave", this::save, String.class).outputAs((Long o) -> o))
+                .tasks(function("doSave", this::save, String.class).outputAs(ProposalSteps.proposalId()))
                 .build();
     }
 
