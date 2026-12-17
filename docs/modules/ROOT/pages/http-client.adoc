@@ -26,6 +26,8 @@ For retry and circuit breaker configurations, see xref:fault-tolerance.adoc[Faul
 == 1. Understand the HTTP client model
 
 All Flow HTTP and OpenAPI tasks use a `jakarta.ws.rs.client.Client` managed by Quarkus Flow.
+For OpenAPI tasks, the same client also downloads the remote OpenAPI document (for example, `https://my-service/q/openapi?format=yaml`),
+so everything in this guide applies to that request too.
 
 At runtime, Quarkus Flow:
 
@@ -248,6 +250,8 @@ quarkus.flow.http.client.multi-query-param-mode=multi
 ----
 
 == 12. TLS, trust and host verification
+
+These settings also apply when an OpenAPI task downloads its OpenAPI document over HTTPS. When you route a workflow or task to a named client (see section 4), set them on that client instead, using `quarkus.flow.http.client.named.<name>.trust-all` and `quarkus.flow.http.client.named.<name>.verify-host`.
 
 [source,properties]
 ----
