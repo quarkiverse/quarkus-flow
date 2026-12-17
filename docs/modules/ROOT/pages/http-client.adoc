@@ -13,6 +13,7 @@ This guide shows how to:
 * Define *named* HTTP clients for specific external services.
 * Route specific workflows or tasks to a named client.
 * Configure static headers, logging, proxies, and TLS.
+* Register request/response filters, for example to sign requests.
 
 [TIP]
 For retry and circuit breaker configurations, see xref:fault-tolerance.adoc[Fault tolerance and resilience]. For correlation headers, see xref:tracing.adoc[Enable tracing].
@@ -140,7 +141,50 @@ quarkus.flow.http.client.static-headers=X-Env=prod,X-Tenant=acme
 quarkus.flow.http.client.named.secureA.static-headers=X-Env=prod,X-Region=us-east-1
 ----
 
-== 6. Logging and debugging HTTP requests
+== 6. Register request/response filters
+
+Some APIs need a per-request computation that the workflow authentication policies (`basic`, `bearer`, `digest`, `oauth2`, `oidc`, `certificate`) cannot express.
+A typical example is https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html[AWS Signature Version 4], which hashes the final payload, or a vendor-specific HMAC signature.
+
+For these cases, register a JAX-RS `ClientRequestFilter` and/or `ClientResponseFilter` on a Flow HTTP client with `providers` (comma-separated class names):
+
+[source,properties]
+----
+# Default client
+quarkus.flow.http.client.providers=org.acme.TracingFilter
+
+# Named client, routed to the workflows that call AWS
+quarkus.flow.http.client.named.aws.providers=org.acme.AwsSigV4ClientFilter
+quarkus.flow.http.client.workflow.dynamodb-put-item.name=aws
+----
+
+Each class must be a CDI bean that implements `ClientRequestFilter` and/or `ClientResponseFilter`.
+Quarkus Flow registers the container instance, so the filter can inject other beans:
+
+[source,java]
+----
+@Singleton
+public class AwsSigV4ClientFilter implements ClientRequestFilter {
+
+    @Inject
+    AwsCredentialsProvider credentials; // any bean or config you need
+
+    @Override
+    public void filter(ClientRequestContext ctx) throws IOException {
+        // compute the signature from ctx (method, URI, headers, entity)
+        // and add Authorization / X-Amz-Date / x-amz-content-sha256
+    }
+}
+----
+
+Keep in mind:
+
+* *Use `@Singleton`* (or another bean-defining annotation) on the filter class. The build fails if a configured class is not a filter bean. Filters created by producer methods are not supported.
+* *Do not annotate the filter with `@Provider`.* Quarkus REST Client automatically registers `@Provider` filters on every `@RegisterRestClient` client of your application, so a signing filter would leak to unrelated REST calls.
+* *Named clients do not inherit* the default client's `providers`. Each client registers only the filters listed in its own configuration.
+* *`providers` is fixed at build time.* Changing the filters of a client requires a rebuild. A named client that only sets `providers` gets its own client with the default client settings, so its filters never apply to the default client.
+
+== 7. Logging and debugging HTTP requests
 
 Enable the Quarkus REST client logger to see the exact payloads on the wire:
 
@@ -154,7 +198,7 @@ quarkus.flow.http.client.logging.body-limit=1024
 quarkus.log.category."org.jboss.resteasy.reactive.client.logging".level=DEBUG
 ----
 
-== 7. HTTP/2 and ALPN
+== 8. HTTP/2 and ALPN
 
 [source,properties]
 ----
@@ -162,7 +206,7 @@ quarkus.flow.http.client.http2=true
 quarkus.flow.http.client.alpn=true
 ----
 
-== 8. Proxy support
+== 9. Proxy support
 
 [WARNING]
 ====
@@ -185,7 +229,7 @@ quarkus.proxy.my-proxy.registry.host=proxy.mycorp.internal
 quarkus.flow.http.client.named.secureA.proxy-configuration-name=my-proxy
 ----
 
-== 9. Redirects, compression and chunk size
+== 10. Redirects, compression and chunk size
 
 [source,properties]
 ----
@@ -195,7 +239,7 @@ quarkus.flow.http.client.enable-compression=true
 quarkus.flow.http.client.max-chunk-size=16384
 ----
 
-== 10. Multi-valued query parameters
+== 11. Multi-valued query parameters
 
 [source,properties]
 ----
@@ -203,7 +247,7 @@ quarkus.flow.http.client.max-chunk-size=16384
 quarkus.flow.http.client.multi-query-param-mode=multi
 ----
 
-== 11. TLS, trust and host verification
+== 12. TLS, trust and host verification
 
 [source,properties]
 ----
