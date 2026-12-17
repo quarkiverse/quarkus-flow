@@ -7,7 +7,7 @@ import static io.quarkiverse.flow.deployment.WorkflowNamingConverter.generateFlo
 import static io.quarkiverse.flow.deployment.WorkflowNamingConverter.namespaceToPackage;
 import static io.quarkus.arc.processor.DotNames.SINGLETON;
 
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -258,7 +258,7 @@ class FlowProcessor {
      * Configured providers per client label ({@code "default"} or the named-client name).
      */
     private static Map<String, List<String>> configuredHttpClientProviders(FlowHttpBuildConfig httpBuildConfig) {
-        Map<String, List<String>> result = new LinkedHashMap<>();
+        Map<String, List<String>> result = new HashMap<>();
         httpBuildConfig.providers().ifPresent(classNames -> result.put("default", classNames));
         httpBuildConfig.named().forEach((name, clientConfig) -> clientConfig.providers()
                 .ifPresent(classNames -> result.put(name, classNames)));
