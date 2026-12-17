@@ -28,6 +28,10 @@
             <artifactId>openworkflow-impl-core</artifactId>
         </dependency>
         <dependency>
+            <groupId>cloud.openworkflow.sdk</groupId>
+            <artifactId>openworkflow-persistence-api</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
         </dependency>

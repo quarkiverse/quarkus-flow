@@ -15,6 +15,9 @@
         <module>runtime</module>
         <module>deployment</module>
         <module>integration-tests</module>
+        <module>test-common</module>
+        <module>integration-tests-quarkus-oidc</module>
+        <module>integration-tests-smallrye-jwt</module>
     </modules>
 
 </project>

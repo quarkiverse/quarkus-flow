@@ -32,6 +32,7 @@ import io.quarkiverse.flow.oidc.registry.EndpointKey;
 import io.quarkiverse.flow.oidc.registry.OidcClientRegistry;
 import io.quarkiverse.flow.oidc.registry.OidcClientWorkflowRegistrar;
 import io.quarkiverse.flow.oidc.registry.OidcConfigResolver;
+import io.quarkiverse.flow.oidc.subject.SubjectTokenResolver;
 import io.quarkus.oidc.client.OidcClient;
 import io.quarkus.oidc.client.OidcClients;
 
@@ -64,7 +65,8 @@ class OidcAuthProviderFactoryIntegrationTest {
         mockListener = mock(OidcClientWorkflowRegistrar.class);
         OidcConfigResolver mockConfigResolver = mock(OidcConfigResolver.class);
 
-        factory = new OidcAuthProviderFactory(registry, mockListener, mockConfigResolver);
+        factory = new OidcAuthProviderFactory(registry, mockListener, mockConfigResolver,
+                mock(SubjectTokenResolver.class));
     }
 
     @Test
