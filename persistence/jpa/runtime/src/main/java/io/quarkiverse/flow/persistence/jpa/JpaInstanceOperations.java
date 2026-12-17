@@ -109,7 +109,7 @@ public class JpaInstanceOperations implements PersistenceInstanceOperations {
                 workflowContext.definition().id(), instance.id(), instance.startedAt(), instance.input());
         repository.persist(entity);
         writeWorkflowMetadata(coordinator, instance, entity);
-        hashEvents.fire(coordinator);
+        writeBlobs(coordinator);
     }
 
     @Override
@@ -119,7 +119,7 @@ public class JpaInstanceOperations implements PersistenceInstanceOperations {
                 ((TaskContext) taskContext).retryAttempt());
         em.persist(entity);
         writeTaskMetadata(coordinator, workflowContext.instanceData(), entity);
-        hashEvents.fire(coordinator);
+        writeBlobs(coordinator);
     }
 
     @Override
@@ -138,6 +138,11 @@ public class JpaInstanceOperations implements PersistenceInstanceOperations {
                 entity::setContext);
         em.persist(entity);
         writeTaskMetadata(coordinator, workflowContext.instanceData(), entity);
+        writeBlobs(coordinator);
+    }
+
+    private void writeBlobs(HashMappingCoordinator coordinator) {
+        coordinator.persist();
         hashEvents.fire(coordinator);
     }
 

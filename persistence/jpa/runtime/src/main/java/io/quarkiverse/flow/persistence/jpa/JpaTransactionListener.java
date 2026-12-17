@@ -13,10 +13,6 @@ public class JpaTransactionListener {
         hashCoordinator.afterCommit();
     }
 
-    public void beforeCommit(@Observes(during = TransactionPhase.BEFORE_COMPLETION) HashMappingCoordinator hashCoordinator) {
-        hashCoordinator.persist();
-    }
-
     public void afterRollback(@Observes(during = TransactionPhase.AFTER_FAILURE) HashMappingCoordinator hashCoordinator) {
         hashCoordinator.afterRollback();
     }
