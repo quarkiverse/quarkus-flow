@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import org.slf4j.MDC;
+
 import cloud.openworkflow.sdk.impl.LifecycleEvents;
 import cloud.openworkflow.sdk.impl.WorkflowDefinitionData;
 import cloud.openworkflow.sdk.impl.WorkflowError;
@@ -29,6 +31,7 @@ import cloud.openworkflow.sdk.impl.lifecycle.WorkflowStatusEvent;
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowSuspendedEvent;
 import io.quarkiverse.flow.config.FlowStructuredLoggingConfig;
 import io.quarkiverse.flow.config.TimestampFormat;
+import io.quarkiverse.flow.internal.FlowTraceProvider;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
@@ -241,7 +244,22 @@ public class EventFormatter {
         json.put(FIELD_TIMESTAMP, formatTimestamp(event.eventDate()));
         json.put(FIELD_INSTANCE_ID, event.workflowContext().instanceData().id());
         json.put(FIELD_WORKFLOW_APPLICATION_ID, event.workflowContext().definition().application().id());
+        putTraceIds(json);
         return json;
+    }
+
+    private static void putTraceIds(Map<String, Object> json) {
+        String traceId = MDC.get(FlowTraceProvider.TRACE_ID);
+        if (traceId == null) {
+            return;
+        }
+        json.put(FlowTraceProvider.TRACE_ID, traceId);
+        json.put(FlowTraceProvider.SPAN_ID, MDC.get(FlowTraceProvider.SPAN_ID));
+        json.put(FlowTraceProvider.SAMPLED, Boolean.parseBoolean(MDC.get(FlowTraceProvider.SAMPLED)));
+        String parentId = MDC.get(FlowTraceProvider.PARENT_ID);
+        if (parentId != null) {
+            json.put(FlowTraceProvider.PARENT_ID, parentId);
+        }
     }
 
     private Map<String, Object> baseTaskEvent(String filterKey, TaskEvent event) {
