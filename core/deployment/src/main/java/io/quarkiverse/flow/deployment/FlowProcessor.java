@@ -1,10 +1,13 @@
 package io.quarkiverse.flow.deployment;
 
+import static io.quarkiverse.flow.deployment.DotNames.CLIENT_REQUEST_FILTER;
+import static io.quarkiverse.flow.deployment.DotNames.CLIENT_RESPONSE_FILTER;
 import static io.quarkiverse.flow.deployment.FlowLoggingUtils.logWorkflowList;
 import static io.quarkiverse.flow.deployment.WorkflowNamingConverter.generateFlowClassIdentifier;
 import static io.quarkiverse.flow.deployment.WorkflowNamingConverter.namespaceToPackage;
 import static io.quarkus.arc.processor.DotNames.SINGLETON;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -32,6 +35,7 @@ import cloud.openworkflow.sdk.impl.events.EventPublisher;
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionCompletableListener;
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
 import io.quarkiverse.flow.config.FlowDefinitionsConfig;
+import io.quarkiverse.flow.config.FlowHttpBuildConfig;
 import io.quarkiverse.flow.customizer.ObjectMapperCloudEventCustomizer;
 import io.quarkiverse.flow.health.WorkflowEngineHealthCheck;
 import io.quarkiverse.flow.internal.NoOpScheduler;
@@ -58,6 +62,8 @@ import io.quarkus.arc.deployment.GeneratedBeanBuildItem;
 import io.quarkus.arc.deployment.GeneratedBeanGizmoAdaptor;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
+import io.quarkus.arc.deployment.ValidationPhaseBuildItem;
+import io.quarkus.arc.deployment.ValidationPhaseBuildItem.ValidationErrorBuildItem;
 import io.quarkus.arc.runtime.BeanContainer;
 import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.IsDevelopment;
@@ -206,6 +212,57 @@ class FlowProcessor {
     @BuildStep
     UnremovableBeanBuildItem keepCustomExecutionListeners() {
         return UnremovableBeanBuildItem.beanTypes(WorkflowExecutionListener.class, WorkflowExecutionCompletableListener.class);
+    }
+
+    /**
+     * Keeps the filter beans listed in {@code quarkus.flow.http.client[.named.<name>].providers}: they are only referenced
+     * from configuration, and {@code HttpClientProvider} resolves them from the container at runtime. Other unused
+     * filter beans of the application are still removed.
+     */
+    @BuildStep
+    void keepConfiguredHttpClientFilters(FlowHttpBuildConfig httpBuildConfig,
+            BuildProducer<UnremovableBeanBuildItem> unremovable) {
+        Set<String> providers = configuredHttpClientProviders(httpBuildConfig).values().stream()
+                .flatMap(List::stream)
+                .collect(Collectors.toSet());
+        if (!providers.isEmpty()) {
+            unremovable.produce(UnremovableBeanBuildItem.beanClassNames(providers));
+        }
+    }
+
+    /**
+     * Fails the build when a configured HTTP client provider is not a class bean implementing
+     * {@code ClientRequestFilter} or {@code ClientResponseFilter}.
+     */
+    @BuildStep
+    void validateHttpClientProviders(FlowHttpBuildConfig httpBuildConfig, ValidationPhaseBuildItem validationPhase,
+            BuildProducer<ValidationErrorBuildItem> errors) {
+        Set<DotName> filterTypes = Set.of(CLIENT_REQUEST_FILTER,
+                CLIENT_RESPONSE_FILTER);
+        configuredHttpClientProviders(httpBuildConfig).forEach((clientLabel, classNames) -> {
+            for (String className : classNames) {
+                boolean found = !validationPhase.getContext().beans().classBeans()
+                        .filter(bean -> bean.getBeanClass().toString().equals(className))
+                        .filter(bean -> bean.getTypes().stream().anyMatch(type -> filterTypes.contains(type.name())))
+                        .isEmpty();
+                if (!found) {
+                    errors.produce(new ValidationErrorBuildItem(new IllegalStateException(
+                            "Provider " + className + " of Flow HTTP client '" + clientLabel + "' is not a CDI bean "
+                                    + "implementing ClientRequestFilter or ClientResponseFilter.")));
+                }
+            }
+        });
+    }
+
+    /**
+     * Configured providers per client label ({@code "default"} or the named-client name).
+     */
+    private static Map<String, List<String>> configuredHttpClientProviders(FlowHttpBuildConfig httpBuildConfig) {
+        Map<String, List<String>> result = new HashMap<>();
+        httpBuildConfig.providers().ifPresent(classNames -> result.put("default", classNames));
+        httpBuildConfig.named().forEach((name, clientConfig) -> clientConfig.providers()
+                .ifPresent(classNames -> result.put(name, classNames)));
+        return result;
     }
 
     /**
