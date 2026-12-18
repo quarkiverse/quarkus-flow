@@ -36,6 +36,7 @@ import io.quarkiverse.flow.config.FlowBuildConfig;
 import io.quarkiverse.flow.config.FlowRuntimeConfig;
 import io.quarkiverse.flow.config.FlowTracingConfig;
 import io.quarkiverse.flow.dsl.model.JavaModelFactory;
+import io.quarkiverse.flow.internal.FlowTraceProvider;
 import io.quarkiverse.flow.internal.NoOpScheduler;
 import io.quarkiverse.flow.internal.NoOpSchemaValidatorFactory;
 import io.quarkiverse.flow.metrics.MicrometerExecutionListener;
@@ -47,6 +48,8 @@ import io.quarkiverse.flow.providers.MetadataPropagationRequestDecorator;
 import io.quarkiverse.flow.providers.PrioritizedJQExpressionFactory;
 import io.quarkiverse.flow.providers.QuarkusManagedExecutorServiceFactory;
 import io.quarkiverse.flow.providers.WorkflowTaskContext;
+import io.quarkiverse.flow.structuredlogging.StructuredLoggingListener;
+import io.quarkiverse.flow.tracing.FlowObservabilityListener;
 import io.quarkiverse.flow.tracing.TraceLoggerExecutionListener;
 import io.quarkus.runtime.LaunchMode;
 import io.smallrye.faulttolerance.api.TypedGuard;
@@ -96,6 +99,12 @@ public class WorkflowApplicationCreator {
     Instance<MicrometerExecutionListener> micrometerListeners;
 
     @Inject
+    Instance<FlowTraceProvider> traceProviders;
+
+    @Inject
+    Instance<StructuredLoggingListener> structuredLoggingListeners;
+
+    @Inject
     @Any
     Instance<WorkflowApplicationBuilderCustomizer> customizers;
 
@@ -116,10 +125,7 @@ public class WorkflowApplicationCreator {
 
     public WorkflowApplication create() {
         final Builder builder = WorkflowApplication.builder();
-        if (flowTracingConfig.enabled().orElse(launchMode.isDevOrTest())) {
-            LOG.debug("Flow: Tracing enabled");
-            builder.withListener(new TraceLoggerExecutionListener());
-        }
+        injectObservabilityListener(builder);
 
         builder.withContextFactory(new JavaModelFactory()).withModelFactory(new JacksonModelFactory());
         builder.withScheduler(scheduler);
@@ -152,6 +158,29 @@ public class WorkflowApplicationCreator {
         LOG.debug("Flow: Bound ExecutorServiceFactory bean: {}", executorServiceFactory.getClass().getName());
     }
 
+    /**
+     * Registers tracing and lifecycle logging as one listener, so log lines see the span of their event (see
+     * {@link FlowObservabilityListener}).
+     */
+    private void injectObservabilityListener(Builder builder) {
+        List<WorkflowExecutionListener> loggers = new ArrayList<>();
+        if (flowTracingConfig.enabled().orElse(launchMode.isDevOrTest())) {
+            LOG.debug("Flow: Tracing enabled");
+            loggers.add(new TraceLoggerExecutionListener());
+        }
+        if (structuredLoggingListeners.isResolvable()) {
+            loggers.add(structuredLoggingListeners.get());
+        }
+        FlowTraceProvider traceProvider = traceProviders.isResolvable() ? traceProviders.get()
+                : null;
+        FlowObservabilityListener listener = new FlowObservabilityListener(traceProvider, loggers);
+        if (!listener.isEmpty()) {
+            builder.withListener(listener);
+            LOG.debug("Flow: Bound FlowObservabilityListener with trace provider: {}, loggers: {}",
+                    traceProvider == null ? "none" : traceProvider.getClass().getName(), loggers.size());
+        }
+    }
+
     private void injectCustomListeners(Builder builder) {
         final Set<Class<?>> internalListeners = Set.of(
                 TraceLoggerExecutionListener.class,
@@ -159,6 +188,8 @@ public class WorkflowApplicationCreator {
 
         executionListeners.stream()
                 .filter(listener -> !internalListeners.contains(listener.getClass()))
+                .filter(listener -> !(listener instanceof FlowTraceProvider)
+                        && !(listener instanceof StructuredLoggingListener))
                 .forEach(listener -> {
                     builder.withListener(listener);
                     LOG.debug("Flow: Bound WorkflowExecutionListener bean: {}", listener.getClass().getName());

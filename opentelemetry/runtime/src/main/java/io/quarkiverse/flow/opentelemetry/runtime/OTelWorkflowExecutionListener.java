@@ -23,6 +23,7 @@ import static io.quarkiverse.flow.opentelemetry.runtime.WorkflowInstrumentationC
 import static io.quarkiverse.flow.opentelemetry.runtime.WorkflowInstrumentationContext.setWorkflowInstrumentationContext;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 import jakarta.inject.Inject;
@@ -46,7 +47,6 @@ import cloud.openworkflow.sdk.impl.lifecycle.TaskSuspendedEvent;
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCancelledEvent;
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowCompletedEvent;
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowEvent;
-import cloud.openworkflow.sdk.impl.lifecycle.WorkflowExecutionListener;
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowFailedEvent;
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowResumedEvent;
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowStartedEvent;
@@ -58,9 +58,17 @@ import io.opentelemetry.api.trace.StatusCode;
 import io.opentelemetry.api.trace.TraceFlags;
 import io.opentelemetry.api.trace.TraceState;
 import io.opentelemetry.context.Context;
+import io.opentelemetry.sdk.trace.ReadableSpan;
+import io.quarkiverse.flow.internal.FlowTraceProvider;
 import io.quarkiverse.flow.opentelemetry.runtime.config.FlowOTelConfig;
 
-public class OTelWorkflowExecutionListener implements WorkflowExecutionListener {
+/**
+ * Traces workflow and task executions as OpenTelemetry spans.
+ * <p>
+ * Called by {@code FlowObservabilityListener} instead of being registered as a listener on its own, so the lifecycle
+ * log lines can carry the ids of the span of their event (see {@link #traceIds(WorkflowEvent)}).
+ */
+public class OTelWorkflowExecutionListener implements FlowTraceProvider {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OTelWorkflowExecutionListener.class);
 
@@ -74,6 +82,41 @@ public class OTelWorkflowExecutionListener implements WorkflowExecutionListener 
     FlowOTelConfig oTelConfig;
 
     private final ConcurrentHashMap<String, WorkflowInstrumentationContext> activeWorkflowContextRegistry = new ConcurrentHashMap<>();
+
+    @Override
+    public Optional<TraceIds> traceIds(WorkflowEvent event) {
+        if (!oTelConfig.isEnabled()) {
+            return Optional.empty();
+        }
+        WorkflowInstrumentationContext workflowContext = getWorkflowInstrumentationContext(
+                event.workflowContext().instanceData());
+        if (workflowContext == null) {
+            return Optional.empty();
+        }
+        InstrumentationContext context;
+        if (event instanceof TaskEvent taskEvent) {
+            TaskContext taskContext = (TaskContext) taskEvent.taskContext();
+            context = workflowContext.getTaskInstanceContext(taskContext.position().jsonPointer(),
+                    taskContext.iteration(), taskContext.retryAttempt());
+        } else {
+            context = workflowContext.getWorkflowInstanceContext();
+        }
+        return Optional.ofNullable(context)
+                .map(InstrumentationContext::getStartSpan)
+                .flatMap(OTelWorkflowExecutionListener::traceIdsOf);
+    }
+
+    private static Optional<TraceIds> traceIdsOf(Span span) {
+        SpanContext spanContext = span.getSpanContext();
+        if (!spanContext.isValid()) {
+            return Optional.empty();
+        }
+        String parentId = (span instanceof ReadableSpan readableSpan) && readableSpan.getParentSpanContext().isValid()
+                ? readableSpan.getParentSpanContext().getSpanId()
+                : null;
+        return Optional.of(new TraceIds(spanContext.getTraceId(), spanContext.getSpanId(), spanContext.isSampled(),
+                parentId));
+    }
 
     @Override
     public void onWorkflowStarted(WorkflowStartedEvent ev) {
