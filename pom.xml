@@ -58,7 +58,7 @@
         <version.org.jacoco>0.8.16</version.org.jacoco>
         <io.quarkiverse.playwright>4.0.1</io.quarkiverse.playwright>
         <com.h2database.version>2.5.252</com.h2database.version>
-        <org.wiremock.version>3.13.2</org.wiremock.version>
+        <org.wiremock.version>3.13.3</org.wiremock.version>
 
         <version.plugin.build.reporter.maven.extension>3.13.1</version.plugin.build.reporter.maven.extension>
     </properties>
