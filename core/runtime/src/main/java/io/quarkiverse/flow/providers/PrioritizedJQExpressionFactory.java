@@ -4,7 +4,7 @@ import java.util.function.Supplier;
 
 import cloud.openworkflow.sdk.impl.expressions.ExpressionDescriptor;
 import cloud.openworkflow.sdk.impl.expressions.jq.JQExpressionFactory;
-import net.thisptr.jackson.jq.v2.core.Environment;
+import net.thisptr.jackson.jq.v2.core.EnvironmentBuilder;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -23,7 +23,7 @@ import tools.jackson.databind.JsonNode;
  */
 public class PrioritizedJQExpressionFactory extends JQExpressionFactory {
 
-    public PrioritizedJQExpressionFactory(Supplier<Environment<JsonNode>> scopeSupplier) {
+    public PrioritizedJQExpressionFactory(Supplier<EnvironmentBuilder<JsonNode>> scopeSupplier) {
         super(scopeSupplier);
     }
 

@@ -45,10 +45,10 @@
 
         <quarkus.version>4.0.1</quarkus.version>
         <jandex.version>3.6.1</jandex.version>
-        <cloud.openworkflow.version>8.0.0-CR3</cloud.openworkflow.version>
+        <cloud.openworkflow.version>8.0.0-CR4</cloud.openworkflow.version>
         <io.cloudevents.version>5.1.0</io.cloudevents.version>
 
-        <io.quarkiverse.jackson-jq.version>3.0.0.Alpha1</io.quarkiverse.jackson-jq.version>
+        <io.quarkiverse.jackson-jq.version>3.0.0.Alpha2</io.quarkiverse.jackson-jq.version>
         <com.github.zafarkhaja.version>0.10.2</com.github.zafarkhaja.version>
         <io.quarkiverse.langchain4j.version>2.0.0</io.quarkiverse.langchain4j.version>
 
