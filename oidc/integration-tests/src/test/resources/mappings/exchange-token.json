@@ -1,0 +1,23 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/exchange/oauth2/token",
+    "bodyPatterns": [
+      {
+        "contains": "subject_token="
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "access_token": "exchanged-token",
+      "token_type": "Bearer",
+      "expires_in": 3600
+    }
+  }
+}
