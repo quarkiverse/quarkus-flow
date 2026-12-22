@@ -76,6 +76,35 @@ Every trace log emitted by the engine includes the following MDC fields:
 | The JSON pointer to the task's position in the workflow definition *(only present for task-level events)*.
 |===
 
+=== Trace ids with OpenTelemetry
+
+When xref:opentelemetry.adoc[OpenTelemetry tracing] is enabled (`quarkus-flow-opentelemetry`), every trace log also carries the ids of the span of its event, under the same MDC keys Quarkus OpenTelemetry uses for the rest of your application's logs:
+
+[cols="1,1,2",options="header"]
+|===
+| Key | Example | Description
+
+| `traceId`
+| `f6b41c5ff3da90f1bdcf2204ed258632`
+| The trace id of the workflow instance.
+
+| `spanId`
+| `0bf4bc8757f0317c`
+| The span id of the task's span for task-level events, or of the workflow's span otherwise.
+
+| `parentId`
+| `73b239373fe48c9e`
+| The id of that span's parent span.
+
+| `sampled`
+| `true`
+| Whether the trace is sampled.
+|===
+
+The ids are present on every lifecycle event, including the events that end the span (`task.completed`, `task.faulted`, `workflow.completed`, ...), so a log line always points to a span that your tracing backend received. Each retry of a task has its own span, so each retry logs its own `spanId`.
+
+To show them with pattern logging, add them to the format, for example `traceId=%X\{traceId} spanId=%X\{spanId}`.
+
 === Example JSON Output
 
 When JSON logging is enabled, your application will emit structured logs resembling this:
