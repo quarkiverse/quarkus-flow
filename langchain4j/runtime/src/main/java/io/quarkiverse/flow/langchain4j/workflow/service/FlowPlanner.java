@@ -86,7 +86,7 @@ public class FlowPlanner implements Planner {
             try (FlowContextPropagator.Scope ignored = callerContext.activate()) {
                 return instance.start();
             }
-        }).thenCompose(future -> future)
+        }, flow.definition().application().executorService()).thenCompose(future -> future)
                 .whenComplete((r, e) -> {
                     if (e != null) {
                         if (abortCause.get() != null) {
