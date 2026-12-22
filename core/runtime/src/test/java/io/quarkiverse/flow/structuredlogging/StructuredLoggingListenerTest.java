@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +26,7 @@ import cloud.openworkflow.sdk.impl.WorkflowPosition;
 import cloud.openworkflow.sdk.impl.lifecycle.TaskFailedEvent;
 import io.quarkiverse.flow.config.FlowStructuredLoggingConfig;
 import io.quarkiverse.flow.config.TimestampFormat;
+import io.quarkiverse.flow.dsl.FlowWorkflowBuilder;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -180,6 +182,9 @@ public class StructuredLoggingListenerTest {
         when(application.id()).thenReturn("theApplication");
         WorkflowDefinition definition = mock(WorkflowDefinition.class);
         when(definition.application()).thenReturn(application);
+        when(definition.workflow()).thenReturn(FlowWorkflowBuilder.workflow("truncate")
+                .tasks(t -> t.set("setValue", s -> s.expr(Map.of("done", true))))
+                .build());
         when(context.definition()).thenReturn(definition);
         Exception ex = new IllegalArgumentException("Javierito was here");
         assertThat(new EventFormatter(config, objectMapper).formatTaskFailed(new TaskFailedEvent(context, taskContext, ex)))
