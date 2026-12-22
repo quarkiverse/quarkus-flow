@@ -18,7 +18,7 @@
         <surefire-plugin.version>3.7.0</surefire-plugin.version>
 
         <quarkus.flow.version>3.0.0-SNAPSHOT</quarkus.flow.version>
-        <io.quarkiverse.langchain4j.version>2.0.0</io.quarkiverse.langchain4j.version>
+        <io.quarkiverse.langchain4j.version>2.1.0.CR1</io.quarkiverse.langchain4j.version>
     </properties>
 
     <dependencyManagement>
