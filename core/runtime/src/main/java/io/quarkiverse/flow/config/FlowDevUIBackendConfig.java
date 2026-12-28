@@ -12,12 +12,12 @@ public interface FlowDevUIBackendConfig {
     interface StorageConfig {
 
         /**
-         * Enables or disables backend persistence for Dev UI workflow data.
+         * Whether the Dev UI records the workflow instances and their task runs, payloads included.
          * <p>
-         * When disabled, no storage is used and no workflow metadata is persisted (DevUI only).
-         * <p>
+         * Only applies in dev mode. The 100 most recent instances of each workflow are kept in memory until the
+         * application restarts.
          */
-        @WithDefault("false")
+        @WithDefault("true")
         boolean enabled();
     }
 }

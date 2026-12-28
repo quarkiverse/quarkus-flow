@@ -88,7 +88,24 @@ One of the most powerful features of Quarkus Flow is its visualizer. Because you
 
 1. Press `d` in the terminal where Quarkus is running to open the **Quarkus Dev UI** in your browser.
 2. Find the **Quarkus Flow** card and click the **Workflows** link.
-3. Click on your `hello-workflow` to visualize your workflow in the interactive Diagram Editor, showing all tasks and their execution flow!
+3. Click the eye button of your `hello-workflow` to visualize your workflow in the interactive Diagram Editor, showing all tasks and their execution flow!
+
+**Step 3: Run it and see what each run did** +
+In dev mode, the Dev UI records your workflow instances. Click a workflow's name in the **Workflows** page to open its page, with its runs on the left.
+
+1. Click **New run**, fill in the input and click **Run**. If the workflow declares an input schema, you get a form with its fields; otherwise, a JSON editor.
+2. Watch the tasks run on the timeline. The first row is the workflow itself, with its input and output. Select a task to see its input, its output, or the error that made it fail. Use the arrow next to a task that contains others, such as a `for`, to collapse it. The arrow keys do the same: up and down move between the tasks, right opens and left closes.
++
+image::devui-instance-waterfall.png[Page of a workflow with its runs on the left and the tasks of the selected run on a timeline,align=center]
+3. Click another run to compare it with the one you were looking at, or **Run again** to start from its input. Runs started elsewhere, such as with `curl`, show up in the list too.
+
+The **Diagram** tab shows the workflow's diagram.
+
+To see the runs of all workflows, click the **Instances** link in the **Quarkus Flow** card. Search by workflow name or status, and click an instance to open it in its workflow's page.
+
+image::devui-instances.png[List of workflow instances filtered by workflow name,align=center]
+
+IMPORTANT: Inputs and outputs are shown as they are, without masking, and stay in memory until the application restarts. The Dev UI keeps the latest 100 instances of each workflow, plus any still running. Recording only works in dev mode; to turn it off, set `quarkus.flow.devui.backend.storage.enabled=false`.
 
 == What’s next?
 

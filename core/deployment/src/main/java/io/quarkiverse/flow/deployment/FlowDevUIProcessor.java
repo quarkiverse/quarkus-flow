@@ -19,7 +19,7 @@ import io.quarkus.devui.spi.page.Page;
 public class FlowDevUIProcessor {
 
     @BuildStep(onlyIf = IsDevelopment.class)
-    CardPageBuildItem card() {
+    CardPageBuildItem card(FlowDevUIConfig flowDevUIConfig) {
         CardPageBuildItem cardPage = new CardPageBuildItem();
         cardPage.addPage(Page.webComponentPageBuilder()
                 .title("Workflows")
@@ -27,6 +27,11 @@ public class FlowDevUIProcessor {
                 .dynamicLabelJsonRPCMethodName(
                         "getNumbersOfWorkflows")
                 .icon("font-awesome-solid:diagram-project"));
+        cardPage.addPage(Page.webComponentPageBuilder()
+                .title("Instances")
+                .componentLink("qwc-flow-instances.js")
+                .icon("font-awesome-solid:bars-staggered"));
+        cardPage.addBuildTimeData("instanceStorageEnabled", flowDevUIConfig.backend().storage().enabled());
         cardPage.addLibraryVersion("cloud.openworkflow.sdk", "serverlessworkflow-impl-core", "Open Workflow SDK",
                 "https://open-workflow-specification.org/");
         cardPage.addLibraryVersion("io.cloudevents", "cloudevents-json-jackson", "CloudEvents SDK",

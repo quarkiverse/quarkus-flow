@@ -2,12 +2,17 @@ package io.quarkiverse.flow.devui;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cloud.openworkflow.sdk.impl.TaskContext;
+import cloud.openworkflow.sdk.impl.TaskContextData;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowStatus;
 import cloud.openworkflow.sdk.impl.lifecycle.TaskCancelledEvent;
 import cloud.openworkflow.sdk.impl.lifecycle.TaskCompletedEvent;
 import cloud.openworkflow.sdk.impl.lifecycle.TaskEvent;
@@ -24,6 +29,9 @@ import cloud.openworkflow.sdk.impl.lifecycle.WorkflowResumedEvent;
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowStartedEvent;
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowStatusEvent;
 import cloud.openworkflow.sdk.impl.lifecycle.WorkflowSuspendedEvent;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.StringNode;
 
 @ApplicationScoped
 public class ManagementLifecycleListener implements WorkflowExecutionListener {
@@ -31,9 +39,11 @@ public class ManagementLifecycleListener implements WorkflowExecutionListener {
     private static final Logger log = LoggerFactory.getLogger(ManagementLifecycleListener.class);
 
     private final WorkflowInstanceStore store;
+    private final ObjectMapper objectMapper;
 
-    public ManagementLifecycleListener(WorkflowInstanceStore store) {
+    public ManagementLifecycleListener(WorkflowInstanceStore store, ObjectMapper objectMapper) {
         this.store = store;
+        this.objectMapper = objectMapper;
     }
 
     @Override
@@ -49,7 +59,7 @@ public class ManagementLifecycleListener implements WorkflowExecutionListener {
                     ev.workflowContext().definition().workflow().getDocument().getVersion(),
                     ev.workflowContext().instanceData().status(),
                     now,
-                    ev.workflowContext().instanceData().input());
+                    snapshot(ev.workflowContext().instanceData().input()));
 
             store.saveOrUpdate(flowInstance);
             log.debug("Workflow started: {}", instanceId);
@@ -60,12 +70,14 @@ public class ManagementLifecycleListener implements WorkflowExecutionListener {
 
     @Override
     public void onTaskStarted(TaskStartedEvent ev) {
-        updateInstanceWithTaskEvent(ev, "task.started");
+        updateInstanceWithTaskEvent(ev, "task.started", existing -> existing.startTaskRun(newTaskRun(ev)));
     }
 
     @Override
     public void onTaskCompleted(TaskCompletedEvent ev) {
-        updateInstanceWithTaskEvent(ev, "task.completed");
+        updateInstanceWithTaskEvent(ev, "task.completed", existing -> existing.endTaskRun(taskRunId(ev.taskContext()),
+                run -> run.completed(epochMillis(ev), finalInput(run, ev.taskContext()),
+                        snapshot(ev.taskContext().output()))));
     }
 
     @Override
@@ -76,6 +88,10 @@ public class ManagementLifecycleListener implements WorkflowExecutionListener {
 
             Optional.ofNullable(store.findByInstanceId(instanceId)).ifPresent(existing -> {
                 existing.recordTaskFailure(ev.taskContext().taskName(), now, ev.cause());
+                existing.endTaskRun(taskRunId(ev.taskContext()), run -> run.failed(epochMillis(ev),
+                        finalInput(run, ev.taskContext()),
+                        ev.cause() == null ? null : ev.cause().getClass().getSimpleName(),
+                        ev.cause() == null ? null : FlowInstance.truncate(ev.cause().getMessage())));
                 store.saveOrUpdate(existing);
             });
         } catch (Exception e) {
@@ -85,7 +101,9 @@ public class ManagementLifecycleListener implements WorkflowExecutionListener {
 
     @Override
     public void onTaskCancelled(TaskCancelledEvent ev) {
-        updateInstanceWithTaskEvent(ev, "task.cancelled");
+        updateInstanceWithTaskEvent(ev, "task.cancelled",
+                existing -> existing.endTaskRun(taskRunId(ev.taskContext()),
+                        run -> run.cancelled(epochMillis(ev), finalInput(run, ev.taskContext()))));
     }
 
     @Override
@@ -100,7 +118,7 @@ public class ManagementLifecycleListener implements WorkflowExecutionListener {
 
     @Override
     public void onTaskRetried(TaskRetriedEvent ev) {
-        updateInstanceWithTaskEvent(ev, "task.retried");
+        updateInstanceWithTaskEvent(ev, "task.retried", existing -> existing.startTaskRun(newTaskRun(ev)));
     }
 
     @Override
@@ -110,7 +128,7 @@ public class ManagementLifecycleListener implements WorkflowExecutionListener {
             Instant now = ev.eventDate().toInstant();
 
             Optional.ofNullable(store.findByInstanceId(instanceId)).ifPresent(existing -> {
-                existing.recordCompletion(now, ev.output());
+                existing.recordCompletion(now, snapshot(ev.output()));
                 store.saveOrUpdate(existing);
                 log.debug("Workflow completed: {}", instanceId);
             });
@@ -193,14 +211,73 @@ public class ManagementLifecycleListener implements WorkflowExecutionListener {
     }
 
     private void updateInstanceWithTaskEvent(TaskEvent ev, String eventType) {
+        updateInstanceWithTaskEvent(ev, eventType, existing -> {
+        });
+    }
+
+    private void updateInstanceWithTaskEvent(TaskEvent ev, String eventType, Consumer<FlowInstance> taskRunUpdate) {
         try {
             String instanceId = ev.workflowContext().instanceData().id();
             Optional.ofNullable(store.findByInstanceId(instanceId)).ifPresent(existing -> {
                 existing.recordTaskEvent(eventType, ev.taskContext().taskName(), ev.eventDate().toInstant());
+                taskRunUpdate.accept(existing);
                 store.saveOrUpdate(existing);
             });
         } catch (Exception e) {
             log.error("Error handling {} event", eventType, e);
+        }
+    }
+
+    private TaskRun newTaskRun(TaskEvent ev) {
+        TaskContextData task = ev.taskContext();
+        Optional<TaskContext> parent = parentOf(task);
+        return new TaskRun(
+                taskRunId(task),
+                parent.map(ManagementLifecycleListener::taskRunId).orElse(null),
+                depthOf(task),
+                task.taskName(),
+                task.position().jsonPointer(),
+                task.iteration(),
+                task.retryAttempt(),
+                WorkflowStatus.RUNNING,
+                epochMillis(ev),
+                null,
+                snapshot(task.input()),
+                null,
+                null,
+                null);
+    }
+
+    private static String taskRunId(TaskContextData task) {
+        return task.position().jsonPointer() + "#" + task.iteration();
+    }
+
+    private static Optional<TaskContext> parentOf(TaskContextData task) {
+        return task instanceof TaskContext context ? context.parent() : Optional.empty();
+    }
+
+    private static int depthOf(TaskContextData task) {
+        return parentOf(task).map(parent -> depthOf(parent) + 1).orElse(0);
+    }
+
+    private static long epochMillis(TaskEvent ev) {
+        return ev.eventDate().toInstant().toEpochMilli();
+    }
+
+    // The start event fires before input.from is applied, so the start snapshot is stale when a filter replaced the input.
+    private JsonNode finalInput(TaskRun run, TaskContextData task) {
+        return task.input() == task.rawInput() ? run.input() : snapshot(task.input());
+    }
+
+    private JsonNode snapshot(WorkflowModel model) {
+        if (model == null) {
+            return null;
+        }
+        try {
+            return objectMapper.readTree(objectMapper.writeValueAsBytes(model));
+        } catch (Exception e) {
+            log.debug("Payload can't be serialized for the Dev UI", e);
+            return StringNode.valueOf("[not serializable: " + model.objectClass().getSimpleName() + "]");
         }
     }
 }

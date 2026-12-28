@@ -4,9 +4,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-import cloud.openworkflow.sdk.impl.WorkflowModel;
 import cloud.openworkflow.sdk.impl.WorkflowStatus;
-import cloud.openworkflow.sdk.impl.model.jackson.JacksonModelFactory;
 import io.quarkiverse.flow.devui.FlowInstance.LifecycleEventSummary;
 import tools.jackson.core.JsonParser;
 import tools.jackson.databind.DeserializationContext;
@@ -19,8 +17,6 @@ import tools.jackson.databind.ValueDeserializer;
  */
 public class FlowInstanceDeserializer extends ValueDeserializer<FlowInstance> {
 
-    private static final JacksonModelFactory modelFactory = new JacksonModelFactory();
-
     @Override
     public FlowInstance deserialize(JsonParser jp, DeserializationContext context) {
         JsonNode node = context.readTree(jp);
@@ -31,7 +27,7 @@ public class FlowInstanceDeserializer extends ValueDeserializer<FlowInstance> {
         String workflowVersion = node.get("workflowVersion").asString();
         WorkflowStatus status = WorkflowStatus.valueOf(node.get("status").asString());
         Instant startTime = Instant.ofEpochMilli(node.get("startTime").asLong());
-        WorkflowModel input = readWorkflowModel(node.get("input"));
+        JsonNode input = readPayload(node.get("input"));
 
         FlowInstance instance = new FlowInstance(
                 instanceId,
@@ -46,7 +42,7 @@ public class FlowInstanceDeserializer extends ValueDeserializer<FlowInstance> {
         JsonNode endTimeNode = node.get("endTime");
         if (endTimeNode != null && !endTimeNode.isNull()) {
             Instant endTime = Instant.ofEpochMilli(endTimeNode.asLong());
-            WorkflowModel output = readWorkflowModel(node.get("output"));
+            JsonNode output = readPayload(node.get("output"));
             instance.recordCompletion(endTime, output);
         }
 
@@ -90,11 +86,8 @@ public class FlowInstanceDeserializer extends ValueDeserializer<FlowInstance> {
         }
     }
 
-    private WorkflowModel readWorkflowModel(JsonNode node) {
-        if (node == null || node.isNull()) {
-            return null;
-        }
-        return modelFactory.fromAny(node);
+    private JsonNode readPayload(JsonNode node) {
+        return node == null || node.isNull() ? null : node;
     }
 
 }

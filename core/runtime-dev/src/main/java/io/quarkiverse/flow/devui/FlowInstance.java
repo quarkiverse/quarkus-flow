@@ -1,13 +1,19 @@
 package io.quarkiverse.flow.devui;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.UnaryOperator;
 
-import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import cloud.openworkflow.sdk.impl.WorkflowStatus;
+import tools.jackson.databind.JsonNode;
 
 public final class FlowInstance {
 
@@ -16,14 +22,15 @@ public final class FlowInstance {
     private final String workflowName;
     private final String workflowVersion;
     private final Instant startTime;
-    private final WorkflowModel input;
+    private final JsonNode input;
     private WorkflowStatus status;
     private Instant lastUpdateTime;
     private Instant endTime;
     private String errorCode;
     private String errorMessage;
-    private WorkflowModel output;
+    private JsonNode output;
     private final List<LifecycleEventSummary> history;
+    private final Map<String, TaskRun> taskRuns = new LinkedHashMap<>();
 
     public FlowInstance(
             String instanceId,
@@ -32,7 +39,7 @@ public final class FlowInstance {
             String workflowVersion,
             WorkflowStatus status,
             Instant startTime,
-            WorkflowModel input) {
+            JsonNode input) {
         this.instanceId = Objects.requireNonNull(instanceId, "instanceId is required");
         this.workflowNamespace = Objects.requireNonNull(workflowNamespace, "workflowNamespace is required");
         this.workflowName = Objects.requireNonNull(workflowName, "workflowName is required");
@@ -55,11 +62,14 @@ public final class FlowInstance {
         this.history.add(new LifecycleEventSummary("task.failed", taskName, timestamp, errorMsg));
     }
 
-    public void recordCompletion(Instant timestamp, WorkflowModel output) {
+    public void recordCompletion(Instant timestamp, JsonNode output) {
         this.status = WorkflowStatus.COMPLETED;
         this.lastUpdateTime = timestamp;
         this.endTime = timestamp;
         this.output = output;
+        this.errorCode = null;
+        this.errorMessage = null;
+        closeTaskRuns(WorkflowStatus.CANCELLED, timestamp);
         this.history.add(new LifecycleEventSummary("workflow.completed", null, timestamp, null));
     }
 
@@ -72,6 +82,7 @@ public final class FlowInstance {
             this.errorCode = cause.getClass().getSimpleName();
             this.errorMessage = errorMsg != null ? truncate(errorMsg) : null;
         }
+        closeTaskRuns(WorkflowStatus.FAULTED, timestamp);
         this.history.add(new LifecycleEventSummary("workflow.failed", null, timestamp, errorMsg));
     }
 
@@ -79,6 +90,7 @@ public final class FlowInstance {
         this.status = WorkflowStatus.CANCELLED;
         this.lastUpdateTime = timestamp;
         this.endTime = timestamp;
+        closeTaskRuns(WorkflowStatus.CANCELLED, timestamp);
         this.history.add(new LifecycleEventSummary("workflow.cancelled", null, timestamp, null));
     }
 
@@ -104,6 +116,52 @@ public final class FlowInstance {
         this.history.add(new LifecycleEventSummary(eventType, taskName, timestamp, null));
     }
 
+    public void startTaskRun(TaskRun run) {
+        synchronized (taskRuns) {
+            taskRuns.put(run.id(), run);
+        }
+    }
+
+    /**
+     * Ends a task run. Does nothing when the run is unknown or has already ended.
+     */
+    public void endTaskRun(String id, UnaryOperator<TaskRun> end) {
+        synchronized (taskRuns) {
+            taskRuns.computeIfPresent(id, (key, run) -> run.endTime() == null ? end.apply(run) : run);
+        }
+    }
+
+    /**
+     * Returns the task runs in display order: each run is followed by the runs it contains, siblings by start.
+     */
+    public List<TaskRun> getTaskRuns() {
+        List<TaskRun> topLevel = new ArrayList<>();
+        Map<String, List<TaskRun>> children = new HashMap<>();
+        synchronized (taskRuns) {
+            for (TaskRun run : taskRuns.values()) {
+                if (run.parentId() != null && taskRuns.containsKey(run.parentId())) {
+                    children.computeIfAbsent(run.parentId(), key -> new ArrayList<>()).add(run);
+                } else {
+                    topLevel.add(run);
+                }
+            }
+        }
+        List<TaskRun> ordered = new ArrayList<>();
+        topLevel.forEach(run -> addWithChildren(run, children, ordered));
+        return Collections.unmodifiableList(ordered);
+    }
+
+    private static void addWithChildren(TaskRun run, Map<String, List<TaskRun>> children, List<TaskRun> ordered) {
+        ordered.add(run);
+        children.getOrDefault(run.id(), List.of()).forEach(child -> addWithChildren(child, children, ordered));
+    }
+
+    private void closeTaskRuns(WorkflowStatus status, Instant timestamp) {
+        synchronized (taskRuns) {
+            taskRuns.replaceAll((id, run) -> run.endTime() == null ? run.closed(status, timestamp.toEpochMilli()) : run);
+        }
+    }
+
     public String getInstanceId() {
         return instanceId;
     }
@@ -118,6 +176,10 @@ public final class FlowInstance {
 
     public String getWorkflowVersion() {
         return workflowVersion;
+    }
+
+    public WorkflowDefinitionId getWorkflowId() {
+        return new WorkflowDefinitionId(workflowNamespace, workflowName, workflowVersion);
     }
 
     public WorkflowStatus getStatus() {
@@ -144,11 +206,11 @@ public final class FlowInstance {
         return errorMessage;
     }
 
-    public WorkflowModel getInput() {
+    public JsonNode getInput() {
         return input;
     }
 
-    public WorkflowModel getOutput() {
+    public JsonNode getOutput() {
         return output;
     }
 
@@ -156,7 +218,7 @@ public final class FlowInstance {
         return Collections.unmodifiableList(this.history);
     }
 
-    private String truncate(String str) {
+    static String truncate(String str) {
         if (str == null || str.length() <= 1024) {
             return str;
         }

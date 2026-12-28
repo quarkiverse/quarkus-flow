@@ -7,9 +7,12 @@ import java.util.List;
 
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import cloud.openworkflow.sdk.impl.WorkflowStatus;
+import io.smallrye.mutiny.helpers.test.AssertSubscriber;
 
 public class InMemoryFlowInstanceStoreTest {
 
@@ -33,6 +36,79 @@ public class InMemoryFlowInstanceStoreTest {
             softly.assertThat(found.getInstanceId()).isEqualTo("id1");
             softly.assertThat(found.getStatus()).isEqualTo(WorkflowStatus.RUNNING);
         });
+    }
+
+    @Test
+    @DisplayName("Publishes the id of each saved instance")
+    void should_publish_the_id_of_each_saved_instance() {
+        AssertSubscriber<String> subscriber = store.changes().subscribe()
+                .withSubscriber(AssertSubscriber.create(Long.MAX_VALUE));
+
+        store.saveOrUpdate(createWorkflowInstance("id1", WorkflowStatus.RUNNING, Instant.EPOCH, Instant.EPOCH));
+        store.saveOrUpdate(createWorkflowInstance("id2", WorkflowStatus.RUNNING, Instant.EPOCH, Instant.EPOCH));
+
+        subscriber.assertItems("id1", "id2");
+    }
+
+    @Test
+    @DisplayName("A subscriber that does not keep up neither fails the save nor loses changes")
+    void should_save_when_a_subscriber_does_not_keep_up() {
+        AssertSubscriber<String> subscriber = store.changes().subscribe().withSubscriber(AssertSubscriber.create(0));
+
+        for (int i = 0; i < 1000; i++) {
+            store.saveOrUpdate(createWorkflowInstance("id" + i, WorkflowStatus.RUNNING, Instant.EPOCH, Instant.EPOCH));
+        }
+
+        assertThat(store.listAll(0, 2000, WorkflowInstanceStore.Sort.START_TIME_ASC)).hasSize(1000);
+        subscriber.request(1000);
+        assertThat(subscriber.getItems()).hasSize(1000);
+    }
+
+    @Test
+    @DisplayName("Finds the instances of one workflow version, the most recently started first")
+    void should_find_the_instances_of_a_workflow() {
+        store.saveOrUpdate(finishedInstance("old", "orders", "1.0", 1));
+        store.saveOrUpdate(finishedInstance("new", "orders", "1.0", 2));
+        store.saveOrUpdate(finishedInstance("other-version", "orders", "2.0", 3));
+        store.saveOrUpdate(finishedInstance("other-workflow", "payments", "1.0", 4));
+
+        assertThat(store.findByWorkflow(new WorkflowDefinitionId("test-namespace", "orders", "1.0")))
+                .extracting(FlowInstance::getInstanceId).containsExactly("new", "old");
+    }
+
+    @Test
+    @DisplayName("Keeps the 100 most recent instances of each workflow")
+    void should_drop_the_oldest_finished_instances_of_a_workflow() {
+        store.saveOrUpdate(finishedInstance("payment", "payments", "1.0", 0));
+        for (int i = 1; i <= 103; i++) {
+            store.saveOrUpdate(finishedInstance("order" + i, "orders", "1.0", i));
+        }
+
+        assertThat(store.listAll(0, 1000, WorkflowInstanceStore.Sort.START_TIME_ASC)).hasSize(101)
+                .extracting(FlowInstance::getInstanceId).contains("payment", "order4", "order103")
+                .doesNotContain("order1", "order2", "order3");
+    }
+
+    @Test
+    @DisplayName("Never drops an instance that has not ended")
+    void should_keep_running_instances_over_the_limit() {
+        store.saveOrUpdate(new FlowInstance("running", "test-namespace", "orders", "1.0", WorkflowStatus.RUNNING,
+                Instant.EPOCH, null));
+        for (int i = 1; i <= 100; i++) {
+            store.saveOrUpdate(finishedInstance("order" + i, "orders", "1.0", i));
+        }
+
+        assertThat(store.findByInstanceId("running")).isNotNull();
+        assertThat(store.findByInstanceId("order1")).isNull();
+        assertThat(store.findByInstanceId("order2")).isNotNull();
+    }
+
+    private static FlowInstance finishedInstance(String id, String workflow, String version, long startSecond) {
+        Instant start = Instant.ofEpochSecond(startSecond);
+        FlowInstance instance = new FlowInstance(id, "test-namespace", workflow, version, WorkflowStatus.RUNNING, start,
+                null);
+        instance.recordCompletion(start, null);
+        return instance;
     }
 
     @Test

@@ -10,9 +10,11 @@ import org.assertj.core.api.SoftAssertions;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.asset.StringAsset;
 import org.jboss.shrinkwrap.api.spec.JavaArchive;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
 import io.quarkus.devui.tests.DevUIJsonRPCTest;
 import io.quarkus.test.QuarkusDevModeTest;
 import io.restassured.RestAssured;
@@ -25,7 +27,6 @@ public class LifecycleManagementDevUIJsonRPCTest extends DevUIJsonRPCTest {
     static final QuarkusDevModeTest devMode = new QuarkusDevModeTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class)
                     .addAsResource(new StringAsset("""
-                            quarkus.flow.devui.backend.storage.enabled=true
                             quarkus.http.port=0
                             """),
                             "application.properties")
@@ -81,6 +82,44 @@ public class LifecycleManagementDevUIJsonRPCTest extends DevUIJsonRPCTest {
                 .isEmpty();
 
         softly.assertAll();
+    }
+
+    @Test
+    @DisplayName("Lists the instances of one workflow without their payloads")
+    void should_list_the_instances_of_a_workflow() throws Exception {
+        executeDevUIWorkflow(2);
+        WorkflowDefinitionId workflowId = WorkflowDefinitionId.of(new DevUIWorkflow().descriptor());
+
+        JsonNode instances = this.executeJsonRPCMethod("listWorkflowInstances", Map.of("id", workflowId));
+
+        Assertions.assertThat(instances.size()).isGreaterThanOrEqualTo(2);
+        JsonNode latest = instances.get(0);
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(latest.path("instanceId").asString()).isNotBlank();
+            softly.assertThat(latest.path("status").asString()).isEqualTo("COMPLETED");
+            softly.assertThat(latest.path("startTime").asLong())
+                    .isGreaterThanOrEqualTo(instances.get(1).path("startTime").asLong());
+            softly.assertThat(latest.path("endTime").asLong()).isPositive();
+            softly.assertThat(latest.has("input")).isFalse();
+        });
+    }
+
+    @Test
+    @DisplayName("Lists the instances of all workflows without their payloads, each with its workflow")
+    void should_list_the_instances_of_all_workflows() throws Exception {
+        executeDevUIWorkflow(2);
+
+        JsonNode instances = this.executeJsonRPCMethod("listInstanceSummaries");
+
+        Assertions.assertThat(instances.size()).isGreaterThanOrEqualTo(2);
+        JsonNode latest = instances.get(0);
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(latest.path("workflowId").path("name").asString())
+                    .isEqualTo(new DevUIWorkflow().descriptor().getDocument().getName());
+            softly.assertThat(latest.path("startTime").asLong())
+                    .isGreaterThanOrEqualTo(instances.get(1).path("startTime").asLong());
+            softly.assertThat(latest.has("input")).isFalse();
+        });
     }
 
     @Test
@@ -160,6 +199,63 @@ public class LifecycleManagementDevUIJsonRPCTest extends DevUIJsonRPCTest {
                     .isEqualTo("Message from Alice to me!");
             softly.assertThat(workflowInstance.path("output").has("null")).isFalse();
         });
+    }
+
+    @Test
+    @DisplayName("Serves the task runs of an instance in order, with their payloads")
+    void should_get_task_runs_in_order() throws Exception {
+        String instanceId = runAsyncAndWaitForCompletion();
+
+        JsonNode runs = this.executeJsonRPCMethod("getTaskRuns", Map.of("instanceId", instanceId));
+
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(runs.valueStream().map(run -> run.path("taskName").asString()))
+                    .containsExactly("taskHello", "aliceFn", "messageFn");
+            softly.assertThat(runs.valueStream().map(run -> run.path("status").asString())).containsOnly("COMPLETED");
+            softly.assertThat(runs.valueStream()).allMatch(run -> run.path("startTime").isNumber()
+                    && run.path("endTime").isNumber());
+            softly.assertThat(runs.path(1).path("output").path("name").asString()).isEqualTo("Alice");
+            softly.assertThat(runs.path(2).path("output").path("message").asString())
+                    .isEqualTo("Message from Alice to me!");
+        });
+    }
+
+    @Test
+    @DisplayName("An unknown instance has no task runs")
+    void should_get_no_task_runs_for_an_unknown_instance() throws Exception {
+        JsonNode runs = this.executeJsonRPCMethod("getTaskRuns", Map.of("instanceId", "unknown"));
+
+        Assertions.assertThat(runs.isArray()).isTrue();
+        Assertions.assertThat(runs).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Listing instances does not carry their task runs")
+    void list_should_not_carry_task_runs() throws Exception {
+        runAsyncAndWaitForCompletion();
+
+        JsonNode instances = this.executeJsonRPCMethod("listAllWorkflowInstances", Map.of(
+                "page", 0,
+                "size", 20,
+                "sort", "LAST_UPDATE_DESC"));
+
+        Assertions.assertThat(instances).isNotEmpty();
+        Assertions.assertThat(instances.valueStream()).noneMatch(instance -> instance.has("taskRuns"));
+    }
+
+    private String runAsyncAndWaitForCompletion() {
+        String instanceId = RestAssured.given()
+                .get("/hello/async")
+                .then()
+                .statusCode(202)
+                .extract()
+                .path("id");
+        await().atMost(Duration.ofSeconds(10))
+                .untilAsserted(() -> Assertions.assertThat(
+                        this.executeJsonRPCMethod("findByWorkflowInstanceId", Map.of("instanceId", instanceId))
+                                .get("status").asString())
+                        .isEqualTo("COMPLETED"));
+        return instanceId;
     }
 
     private static void executeDevUIWorkflow(int times) {
