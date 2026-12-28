@@ -10,7 +10,7 @@ import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import cloud.openworkflow.sdk.impl.persistence.PersistenceApplicationBuilder;
 import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers;
 import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceWriter;
-import cloud.openworkflow.sdk.impl.scheduler.AllStrategyCorrelationInfoFactory;
+import cloud.openworkflow.sdk.impl.scheduler.ScheduledEventAccumulatorFactory;
 import io.quarkiverse.flow.recorders.WorkflowApplicationBuilderCustomizer;
 import io.quarkus.arc.Unremovable;
 
@@ -25,15 +25,15 @@ public class FlowPersistenceApplicationBuilderCustomizer implements WorkflowAppl
     PersistenceInstanceHandlers persistenceHandlers;
 
     @Inject
-    Instance<AllStrategyCorrelationInfoFactory> allStrategyFactory;
+    Instance<ScheduledEventAccumulatorFactory> eventAccumulator;
 
     @Override
     public void customize(WorkflowApplication.Builder builder) {
         PersistenceInstanceWriter actualWriter = persistenceHandlers.writer();
         PersistenceApplicationBuilder.builder(builder, config.excludeWorkflows().isEmpty() ? actualWriter
                 : new FilteredPersistenceWriter(actualWriter, excludedIds(config.excludeWorkflows())));
-        if (allStrategyFactory.isResolvable()) {
-            builder.withAllStrategyCorrelationInfoFactory(allStrategyFactory.get());
+        if (eventAccumulator.isResolvable()) {
+            builder.withScheduledEventAccumulatorFactory(eventAccumulator.get());
         }
     }
 }

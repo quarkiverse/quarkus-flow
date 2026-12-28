@@ -447,20 +447,26 @@ public class RedisInstanceTransaction implements PersistenceInstanceTransaction 
     }
 
     @Override
-    public void clearProcessed() {
+    public void clearProcessed(Set<String> regIds) {
         if (acquireLock()) {
-            KeyScanCursor<String> cursor = keyCommands.scan(new KeyScanArgs().match(CE_PREFIX + "*"));
-            while (cursor.hasNext()) {
-                cursor.next().forEach(k -> operations.add(tx -> hashCommands(tx).hdel(k, PROCESSED_FLAG)));
+            for (String regId : regIds) {
+                KeyScanCursor<String> cursor = keyCommands.scan(new KeyScanArgs().match(CE_PREFIX + regId + SEPARATOR + "*"));
+                while (cursor.hasNext()) {
+                    cursor.next().forEach(k -> operations.add(tx -> hashCommands(tx).hdel(k, PROCESSED_FLAG)));
+                }
             }
         }
     }
 
     @Override
-    public void removeCloudEvents(Map<String, String> ids) {
+    public void removeCloudEvents(Map<String, Collection<String>> ids) {
         if (!ids.isEmpty()) {
+            Collection<String> ceIds = new ArrayList<>();
+            for (Entry<String, Collection<String>> entry : ids.entrySet()) {
+                entry.getValue().forEach(v -> ceIds.add(ceKey(entry.getKey(), v)));
+            }
             operations.add(tx -> keyCommands(tx)
-                    .del(ids.entrySet().stream().map(e -> ceKey(e.getKey(), e.getValue())).toArray(String[]::new)));
+                    .del(ceIds.toArray(new String[ceIds.size()])));
         }
     }
 

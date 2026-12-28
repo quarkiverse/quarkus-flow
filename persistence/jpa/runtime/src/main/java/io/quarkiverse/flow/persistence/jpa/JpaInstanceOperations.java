@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
@@ -212,13 +213,13 @@ public class JpaInstanceOperations implements PersistenceInstanceOperations {
     }
 
     @Override
-    public void clearProcessed() {
-        ceRepository.clearProcessed();
+    public void clearProcessed(Set<String> regIds) {
+        ceRepository.clearProcessed(regIds);
     }
 
     @Override
-    public void removeCloudEvents(Map<String, String> ids) {
-        ceRepository.deleteByIds(ids.values());
+    public void removeCloudEvents(Map<String, Collection<String>> ids) {
+        ceRepository.deleteByIds(ids.values().stream().flatMap(c -> c.stream()).toList());
     }
 
     @Override

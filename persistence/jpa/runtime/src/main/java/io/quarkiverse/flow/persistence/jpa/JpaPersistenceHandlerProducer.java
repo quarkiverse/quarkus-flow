@@ -1,21 +1,23 @@
 package io.quarkiverse.flow.persistence.jpa;
 
 import java.util.Collection;
-import java.util.Map;
 import java.util.function.Function;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
 
 import cloud.openworkflow.sdk.impl.WorkflowDefinition;
-import cloud.openworkflow.sdk.impl.events.EventRegistrationBuilder;
+import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.events.EventRegistrationBuilderInfo;
 import cloud.openworkflow.sdk.impl.persistence.CorrelationOperations;
-import cloud.openworkflow.sdk.impl.persistence.OperationAllStrategyCorrelationInfo;
+import cloud.openworkflow.sdk.impl.persistence.OperationScheduledEventAccumulator;
 import cloud.openworkflow.sdk.impl.persistence.PersistenceExecutor;
 import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers;
 import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceOperations;
-import cloud.openworkflow.sdk.impl.scheduler.AllStrategyCorrelationInfo;
-import cloud.openworkflow.sdk.impl.scheduler.AllStrategyCorrelationInfoFactory;
+import cloud.openworkflow.sdk.impl.scheduler.RegEventModelTuple;
+import cloud.openworkflow.sdk.impl.scheduler.ScheduledEventAccumulator;
+import cloud.openworkflow.sdk.impl.scheduler.ScheduledEventAccumulatorFactory;
+import cloud.openworkflow.sdk.impl.scheduler.ScheduledInstanceRunnable;
 import io.cloudevents.CloudEvent;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 
@@ -29,12 +31,12 @@ public class JpaPersistenceHandlerProducer {
 
     @ApplicationScoped
     @Produces
-    AllStrategyCorrelationInfoFactory correlationFactory(PersistenceExecutor executor,
+    ScheduledEventAccumulatorFactory correlationFactory(PersistenceExecutor executor,
             PersistenceInstanceOperations operations) {
         return new JpaCorrelationStrategyFactory(executor, operations);
     }
 
-    private static class JpaCorrelationStrategyFactory implements AllStrategyCorrelationInfoFactory {
+    private static class JpaCorrelationStrategyFactory implements ScheduledEventAccumulatorFactory {
 
         private final PersistenceExecutor executor;
         private final PersistenceInstanceOperations operations;
@@ -45,21 +47,25 @@ public class JpaPersistenceHandlerProducer {
         }
 
         @Override
-        public AllStrategyCorrelationInfo apply(WorkflowDefinition def) {
-            return new JpaCorrelationStrategy(def, executor, operations);
+        public ScheduledEventAccumulator buildAccumulator(WorkflowDefinition definition,
+                EventRegistrationBuilderInfo builderInfo, Function<CloudEvent, WorkflowModel> converter,
+                ScheduledInstanceRunnable starter) {
+            return new JpaCorrelationStrategy(definition, builderInfo, executor, operations, converter, starter);
         }
     }
 
-    private static class JpaCorrelationStrategy extends OperationAllStrategyCorrelationInfo {
+    private static class JpaCorrelationStrategy extends OperationScheduledEventAccumulator {
 
-        public JpaCorrelationStrategy(WorkflowDefinition definition, PersistenceExecutor executor,
-                PersistenceInstanceOperations operations) {
-            super(definition, executor, operations);
+        public JpaCorrelationStrategy(WorkflowDefinition definition, EventRegistrationBuilderInfo builderInfo,
+                PersistenceExecutor executor,
+                PersistenceInstanceOperations operations, Function<CloudEvent, WorkflowModel> converter,
+                ScheduledInstanceRunnable starter) {
+            super(definition, builderInfo, converter, starter, executor, operations);
         }
 
         @Override
-        protected Collection<Map<EventRegistrationBuilder, CloudEvent>> doTransaction(
-                Function<CorrelationOperations, Collection<Map<EventRegistrationBuilder, CloudEvent>>> function) {
+        protected Collection<RegEventModelTuple> doTransaction(
+                Function<CorrelationOperations, Collection<RegEventModelTuple>> function) {
             return QuarkusTransaction.requiringNew().call(() -> super.doTransaction(function));
         }
     }

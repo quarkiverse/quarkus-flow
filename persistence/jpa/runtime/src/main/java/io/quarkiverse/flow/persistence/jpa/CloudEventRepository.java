@@ -1,6 +1,7 @@
 package io.quarkiverse.flow.persistence.jpa;
 
 import java.util.Collection;
+import java.util.Set;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.LockModeType;
@@ -18,8 +19,8 @@ public class CloudEventRepository implements PanacheRepositoryBase<CloudEventEnt
         update("processedFlag = true where id in ?1", ids);
     }
 
-    public void clearProcessed() {
-        update("processedFlag = false");
+    public void clearProcessed(Set<String> regIds) {
+        update("regId in ?1 and processedFlag = false", regIds);
     }
 
     public void deleteByIds(Collection<String> values) {
