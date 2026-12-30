@@ -27,7 +27,6 @@ public class FlowInstanceDeserializer extends ValueDeserializer<FlowInstance> {
         String workflowVersion = node.get("workflowVersion").asString();
         WorkflowStatus status = WorkflowStatus.valueOf(node.get("status").asString());
         Instant startTime = Instant.ofEpochMilli(node.get("startTime").asLong());
-        JsonNode input = readPayload(node.get("input"));
 
         FlowInstance instance = new FlowInstance(
                 instanceId,
@@ -36,14 +35,13 @@ public class FlowInstanceDeserializer extends ValueDeserializer<FlowInstance> {
                 workflowVersion,
                 status,
                 startTime,
-                input);
+                node.get("input"));
 
         // Restore mutable state
         JsonNode endTimeNode = node.get("endTime");
         if (endTimeNode != null && !endTimeNode.isNull()) {
             Instant endTime = Instant.ofEpochMilli(endTimeNode.asLong());
-            JsonNode output = readPayload(node.get("output"));
-            instance.recordCompletion(endTime, output);
+            instance.recordCompletion(endTime, node.get("output"));
         }
 
         // Restore history events (excluding the initial "workflow.started" event already added by constructor)
@@ -85,9 +83,4 @@ public class FlowInstanceDeserializer extends ValueDeserializer<FlowInstance> {
             default -> instance.recordTaskEvent(eventType, event.taskName(), event.timestamp());
         }
     }
-
-    private JsonNode readPayload(JsonNode node) {
-        return node == null || node.isNull() ? null : node;
-    }
-
 }
