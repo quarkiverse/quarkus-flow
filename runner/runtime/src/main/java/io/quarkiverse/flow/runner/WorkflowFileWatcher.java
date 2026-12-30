@@ -2,8 +2,13 @@ package io.quarkiverse.flow.runner;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executors;
@@ -40,6 +45,8 @@ public class WorkflowFileWatcher {
     FlowRunnerConfig config;
 
     final Map<Path, WorkflowDefinitionId> registeredFiles = new HashMap<>();
+    // Files that could not be registered, with the digest of the content that failed
+    final Map<Path, byte[]> failedFiles = new HashMap<>();
     private volatile boolean active = false;
     private ScheduledExecutorService watchExecutor;
 
@@ -114,14 +121,39 @@ public class WorkflowFileWatcher {
             return;
         }
 
+        failedFiles.keySet().retainAll(new HashSet<>(currentFiles));
+
         for (Path path : currentFiles) {
-            if (!registeredFiles.containsKey(path)) {
-                tryRegisterNewFile(path);
+            if (registeredFiles.containsKey(path)) {
+                continue;
+            }
+            // Taken before parsing, so a change made in the meantime is seen by the next poll
+            byte[] digest = digest(path);
+            if (Arrays.equals(digest, failedFiles.get(path))) {
+                continue;
+            }
+            if (tryRegisterNewFile(path)) {
+                failedFiles.remove(path);
+            } else {
+                failedFiles.put(path, digest);
             }
         }
     }
 
-    private void tryRegisterNewFile(Path path) {
+    /**
+     * Returns the digest of the file content, or an empty array if the file cannot be read.
+     */
+    private static byte[] digest(Path path) {
+        try {
+            return MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(path));
+        } catch (IOException e) {
+            return new byte[0];
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is not available", e);
+        }
+    }
+
+    private boolean tryRegisterNewFile(Path path) {
         try {
             Workflow workflow = WorkflowReader.readWorkflow(path);
 
@@ -129,7 +161,7 @@ public class WorkflowFileWatcher {
                     || workflow.getDocument().getVersion() == null) {
                 LOGGER.warn("Flow Runner: File watcher — skipping {} — missing required fields (namespace, name, or version)",
                         path);
-                return;
+                return false;
             }
 
             WorkflowDefinitionId defId = WorkflowDefinitionId.of(workflow);
@@ -138,7 +170,7 @@ public class WorkflowFileWatcher {
                 LOGGER.warn("Flow Runner: File watcher — skipping {} — workflow {} is already registered",
                         path, defId.toString(":"));
                 registeredFiles.put(path, defId);
-                return;
+                return true;
             }
 
             registrarService.register(workflow);
@@ -146,12 +178,15 @@ public class WorkflowFileWatcher {
 
             LOGGER.info("Flow Runner: File watcher — registered new workflow {} from {}",
                     defId.toString(":"), path);
+            return true;
         } catch (IOException e) {
-            LOGGER.warn("Flow Runner: File watcher — failed to parse {} — will retry next cycle: {}",
+            LOGGER.warn("Flow Runner: File watcher — failed to parse {} — will retry when the file changes: {}",
                     path, e.getMessage());
+            return false;
         } catch (Exception e) {
-            LOGGER.warn("Flow Runner: File watcher — unexpected error processing {}: {}",
+            LOGGER.warn("Flow Runner: File watcher — unexpected error processing {} — will retry when the file changes: {}",
                     path, e.getMessage());
+            return false;
         }
     }
 }

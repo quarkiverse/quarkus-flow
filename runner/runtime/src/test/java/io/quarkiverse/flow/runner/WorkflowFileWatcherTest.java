@@ -13,11 +13,15 @@ import java.lang.annotation.Annotation;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -232,6 +236,75 @@ class WorkflowFileWatcherTest {
         watcher.poll();
         verify(mockRegistrar, times(1)).register(any(Workflow.class));
         assertThat(watcher.registeredFiles).containsKey(workflowFile);
+    }
+
+    @Test
+    @DisplayName("test_watcher_does_not_retry_unchanged_failing_file")
+    void test_watcher_does_not_retry_unchanged_failing_file() throws IOException {
+        when(mockRegistrar.register(any(Workflow.class))).thenThrow(new IllegalStateException("cannot register"));
+        Path workflowFile = tempDir.resolve("failing.yaml");
+        Files.writeString(workflowFile, WORKFLOW_YAML_TEMPLATE.formatted("test-ns", "failing", "1.0.0"));
+
+        watcher.poll();
+        watcher.poll();
+        watcher.poll();
+        verify(mockRegistrar, times(1)).register(any(Workflow.class));
+
+        Files.writeString(workflowFile, WORKFLOW_YAML_TEMPLATE.formatted("test-ns", "failing", "1.0.1"));
+
+        watcher.poll();
+        watcher.poll();
+        verify(mockRegistrar, times(2)).register(any(Workflow.class));
+        assertThat(watcher.registeredFiles).isEmpty();
+    }
+
+    @Test
+    @DisplayName("test_watcher_logs_a_failing_file_once_per_change")
+    void test_watcher_logs_a_failing_file_once_per_change() throws IOException {
+        List<String> messages = new ArrayList<>();
+        Handler handler = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                messages.add(record.getMessage());
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        Logger logger = Logger.getLogger(WorkflowFileWatcher.class.getName());
+        logger.addHandler(handler);
+        try {
+            Path malformed = tempDir.resolve("malformed.yaml");
+            Files.writeString(malformed, "this is not valid workflow yaml");
+            watcher.poll();
+            watcher.poll();
+            assertThat(messages).hasSize(1);
+
+            Files.writeString(malformed, "this is still not valid workflow yaml");
+            watcher.poll();
+            watcher.poll();
+            assertThat(messages).hasSize(2);
+        } finally {
+            logger.removeHandler(handler);
+        }
+    }
+
+    @Test
+    @DisplayName("test_watcher_forgets_failing_file_when_deleted")
+    void test_watcher_forgets_failing_file_when_deleted() throws IOException {
+        Path malformed = tempDir.resolve("malformed.yaml");
+        Files.writeString(malformed, "this is not valid workflow yaml");
+        watcher.poll();
+        assertThat(watcher.failedFiles).containsOnlyKeys(malformed);
+
+        Files.delete(malformed);
+        watcher.poll();
+        assertThat(watcher.failedFiles).isEmpty();
     }
 
     @Test
