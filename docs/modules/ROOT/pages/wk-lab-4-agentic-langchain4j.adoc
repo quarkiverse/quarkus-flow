@@ -98,7 +98,7 @@ include::{examples-dir}org/acme/agentic/InvestmentMemoFlow.java[tag=http-step]
 1. Start Quarkus in dev mode: `./mvnw quarkus:dev`.
 2. Open the **Quarkus Dev UI** (`http://localhost:8080/q/dev`).
 3. Find **Quarkus Flow → Workflows** and select `investment-memo`.
-4. Paste a sample request into the **Input** pane:
+4. Click **New run** and paste a sample request as the input:
 +
 [source,json]
 ----
@@ -109,7 +109,7 @@ include::{examples-dir}org/acme/agentic/InvestmentMemoFlow.java[tag=http-step]
 }
 ----
 +
-5. Click **Start workflow**.
+5. Click **Run**.
 
 
 

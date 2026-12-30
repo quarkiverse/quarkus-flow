@@ -122,7 +122,7 @@ Even if you don't have a Kafka producer ready, you can test the logic directly:
 
 1. Open the **Quarkus Dev UI** (`http://localhost:8080/q/dev`).
 2. Navigate to **Flow → Workflows** and select `uppercase-message`.
-3. In the **Input** pane, paste the following JSON and click **Start workflow**:
+3. Click **New run**, paste the following JSON as the input and click **Run**:
 +
 [source,json]
 ----

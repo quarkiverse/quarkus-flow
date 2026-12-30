@@ -7,7 +7,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.function.Supplier;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -24,12 +31,13 @@ import cloud.openworkflow.sdk.api.types.SchemaUnion;
 import cloud.openworkflow.sdk.api.types.Workflow;
 import cloud.openworkflow.sdk.impl.WorkflowApplication;
 import cloud.openworkflow.sdk.impl.WorkflowDefinitionId;
-import cloud.openworkflow.sdk.impl.WorkflowModel;
+import cloud.openworkflow.sdk.impl.WorkflowInstance;
 import cloud.openworkflow.sdk.mermaid.Mermaid;
 import io.quarkiverse.flow.internal.WorkflowInvocationMetadata;
 import io.quarkiverse.flow.internal.WorkflowInvoker;
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.InstanceHandle;
+import io.quarkus.arc.ManagedContext;
 import io.quarkus.logging.Log;
 import io.quarkus.runtime.annotations.JsonRpcDescription;
 import io.smallrye.common.annotation.Blocking;
@@ -42,12 +50,16 @@ public class WorkflowRPCService {
     private static final Logger LOG = LoggerFactory.getLogger(WorkflowRPCService.class);
     private static final String RESULT_WITH_AGENTIC_SCOPE_CLASS = "dev.langchain4j.agentic.scope.ResultWithAgenticScope";
     private final Map<WorkflowDefinitionId, Workflow> registryCache = new ConcurrentHashMap<>();
+    private final Map<String, CompletableFuture<WorkflowOutput>> results = new ConcurrentHashMap<>();
 
     @Inject
     ObjectMapper objectMapper;
 
     @Inject
     WorkflowApplication workflowApplication;
+
+    @Inject
+    ExecutorService executor;
 
     public WorkflowRPCService() {
     }
@@ -98,26 +110,66 @@ public class WorkflowRPCService {
     }
 
     @Blocking
-    @JsonRpcDescription("Execute a workflow given an input")
+    @JsonRpcDescription("Execute a workflow given an input and wait for its result")
     public WorkflowOutput executeWorkflow(
             @JsonRpcDescription("Workflow's id") WorkflowDefinitionId id,
             @JsonRpcDescription("Workflow's input") String input) {
+        return prepare(id, input).run().get();
+    }
 
+    @Blocking
+    @JsonRpcDescription("Start a workflow given an input, without waiting for its result")
+    public StartedWorkflow startWorkflow(
+            @JsonRpcDescription("Workflow's id") WorkflowDefinitionId id,
+            @JsonRpcDescription("Workflow's input") String input) {
+        Execution execution = prepare(id, input);
+        String executionId = UUID.randomUUID().toString();
+        results.put(executionId, CompletableFuture.supplyAsync(() -> runInRequestContext(execution), executor));
+        return new StartedWorkflow(executionId, execution.instanceId());
+    }
+
+    @JsonRpcDescription("Wait for the result of a workflow started with startWorkflow. It can be read only once")
+    public CompletionStage<WorkflowOutput> getWorkflowResult(
+            @JsonRpcDescription("The executionId returned by startWorkflow") String executionId) {
+        CompletableFuture<WorkflowOutput> result = results.remove(executionId);
+        return result != null ? result
+                : CompletableFuture.failedFuture(
+                        new IllegalArgumentException("Execution '" + executionId + "' not found"));
+    }
+
+    private Execution prepare(WorkflowDefinitionId id, String input) {
         final Workflow workflow = Objects.requireNonNull(registryCache.get(id), "Workflow with id '" + id + "' not found");
         Optional<WorkflowInvoker> invoker = WorkflowInvocationMetadata.beanInvokerOf(workflow);
         Object parsedInput = parseStringIfNeeded(input);
-        Object result;
 
         if (invoker.isPresent()) {
-            result = invokeBeanEntryPoint(invoker.get(), parsedInput);
-        } else {
-            WorkflowModel wm = workflowApplication.workflowDefinition(workflow).instance(parsedInput).start().join();
-            result = wm.asJavaObject();
+            // The bean starts the workflow by itself, so the instance id is unknown here.
+            return new Execution(null,
+                    () -> WorkflowOutput.completed(null, invokeBeanEntryPoint(invoker.get(), parsedInput)));
         }
 
-        return new WorkflowOutput(
-                (result instanceof String) ? MediaType.TEXT_PLAIN : MediaType.APPLICATION_JSON,
-                result);
+        WorkflowInstance instance = workflowApplication.workflowDefinition(workflow).instance(parsedInput);
+        return new Execution(instance.id(), () -> run(instance, id.name()));
+    }
+
+    private WorkflowOutput run(WorkflowInstance instance, String workflowName) {
+        try {
+            return WorkflowOutput.completed(instance.id(), instance.start().join().asJavaObject());
+        } catch (CompletionException | CancellationException e) {
+            LOG.error("Workflow '{}' failed, instanceId={}", workflowName, instance.id(), e);
+            Throwable cause = e.getCause() == null ? e : e.getCause();
+            return WorkflowOutput.failed(instance.id(), cause.toString());
+        }
+    }
+
+    private WorkflowOutput runInRequestContext(Execution execution) {
+        ManagedContext requestContext = Arc.container().requestContext();
+        requestContext.activate();
+        try {
+            return execution.run().get();
+        } finally {
+            requestContext.terminate();
+        }
     }
 
     @JsonRpcDescription("Get the JSON Schema for the workflow input, if present")
@@ -245,7 +297,7 @@ public class WorkflowRPCService {
      * Simple argument resolution strategy:
      * <p>
      * - 0 params: ignore input
-     * - 1 param: map the whole parsed input into that param type
+     * - 1 param: map the input's only field if it is named after the param, otherwise the whole parsed input
      * - N params: expect JSON object; map by parameter name
      */
     private Object[] resolveArgumentsForMethod(Method method, Object parsedInput) {
@@ -255,8 +307,11 @@ public class WorkflowRPCService {
         }
 
         if (paramCount == 1) {
-            Class<?> paramType = method.getParameterTypes()[0];
-            return new Object[] { objectMapper.convertValue(parsedInput, paramType) };
+            Parameter parameter = method.getParameters()[0];
+            Object value = parsedInput instanceof Map<?, ?> map && map.size() == 1 && map.containsKey(parameter.getName())
+                    ? map.get(parameter.getName())
+                    : parsedInput;
+            return new Object[] { objectMapper.convertValue(value, parameter.getType()) };
         }
 
         if (!(parsedInput instanceof Map<?, ?> map)) {
@@ -292,6 +347,29 @@ public class WorkflowRPCService {
     public record WorkflowInfo(WorkflowDefinitionId id, String description) {
     }
 
-    public record WorkflowOutput(String mimetype, Object data) {
+    private record Execution(String instanceId, Supplier<WorkflowOutput> run) {
+    }
+
+    /**
+     * @param executionId identifies the execution in {@link #getWorkflowResult(String)}
+     * @param instanceId the started instance, or {@code null} if a bean starts the workflow
+     */
+    public record StartedWorkflow(String executionId, String instanceId) {
+    }
+
+    /**
+     * @param instanceId the executed instance, or {@code null} if a bean started the workflow
+     * @param error why the instance failed, or {@code null} if it completed
+     */
+    public record WorkflowOutput(String mimetype, Object data, String instanceId, String error) {
+
+        static WorkflowOutput completed(String instanceId, Object data) {
+            return new WorkflowOutput(
+                    (data instanceof String) ? MediaType.TEXT_PLAIN : MediaType.APPLICATION_JSON, data, instanceId, null);
+        }
+
+        static WorkflowOutput failed(String instanceId, String error) {
+            return new WorkflowOutput(MediaType.TEXT_PLAIN, null, instanceId, error);
+        }
     }
 }

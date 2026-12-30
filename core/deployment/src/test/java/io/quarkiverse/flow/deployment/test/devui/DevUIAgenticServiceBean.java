@@ -12,4 +12,8 @@ public class DevUIAgenticServiceBean {
         return "v1=" + var1 + ",v2=" + var2 + ",v3=" + var3;
     }
 
+    public String single(String email) {
+        return "email=" + email;
+    }
+
 }

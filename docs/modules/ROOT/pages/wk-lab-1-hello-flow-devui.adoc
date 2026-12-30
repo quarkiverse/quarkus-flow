@@ -107,9 +107,9 @@ With dev mode still running:
 
 Here you can:
 
-* See the auto-generated diagram in the **Diagram Editor** showing your exact execution sequence.
-* Trigger new workflow instances directly from the UI using auto-generated input forms.
-* View execution traces and logs.
+* See the auto-generated diagram in the **Diagram** tab showing your exact execution sequence.
+* Trigger new workflow instances with **New run**, using auto-generated input forms.
+* See each run's tasks on a timeline, with what each one received and returned.
 
 == 6. Summary
 
