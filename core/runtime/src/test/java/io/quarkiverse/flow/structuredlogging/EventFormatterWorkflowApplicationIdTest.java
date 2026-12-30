@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -39,6 +40,10 @@ class EventFormatterWorkflowApplicationIdTest {
 
     private static final String APP_ID = "flow-pool-member-01";
     private static final String WORKFLOW_APPLICATION_ID = "workflowApplicationId";
+    private static final String NAMESPACE = "team-a";
+    private static final String WORKFLOW_NAMESPACE = "workflowNamespace";
+    private static final Set<String> TASK_EVENT_TYPES = Set.of(
+            LifecycleEvents.TASK_STARTED, LifecycleEvents.TASK_COMPLETED, LifecycleEvents.TASK_FAULTED);
     private static final ObjectMapper MAPPER = JsonMapper.builder().build();
 
     private EventFormatter formatter;
@@ -60,7 +65,7 @@ class EventFormatterWorkflowApplicationIdTest {
     @DisplayName("test_workflow_and_task_events_include_workflow_application_id")
     void test_workflow_and_task_events_include_workflow_application_id() {
         FormattingListener listener = new FormattingListener(formatter);
-        Workflow workflow = FlowWorkflowBuilder.workflow("structured-logging-app-id")
+        Workflow workflow = FlowWorkflowBuilder.workflow("structured-logging-app-id", NAMESPACE)
                 .tasks(t -> t.set("setValue", s -> s.expr(Map.of("done", true))))
                 .build();
 
@@ -77,13 +82,14 @@ class EventFormatterWorkflowApplicationIdTest {
                 .allSatisfy(event -> assertThat(event)
                         .as("structured logging event %s", event.get("eventType"))
                         .containsEntry(WORKFLOW_APPLICATION_ID, APP_ID));
+        assertTaskEventsIncludeWorkflowNamespace(listener);
     }
 
     @Test
     @DisplayName("test_faulted_events_include_workflow_application_id")
     void test_faulted_events_include_workflow_application_id() {
         FormattingListener listener = new FormattingListener(formatter);
-        Workflow workflow = FlowWorkflowBuilder.workflow("structured-logging-app-id-faulted")
+        Workflow workflow = FlowWorkflowBuilder.workflow("structured-logging-app-id-faulted", NAMESPACE)
                 .tasks(t -> t.raise("raiseError", r -> r.error(
                         e -> e.type(URI.create("http://example.com/error")).status(500))))
                 .build();
@@ -99,6 +105,16 @@ class EventFormatterWorkflowApplicationIdTest {
                 .allSatisfy(event -> assertThat(event)
                         .as("structured logging event %s", event.get("eventType"))
                         .containsEntry(WORKFLOW_APPLICATION_ID, APP_ID));
+        assertTaskEventsIncludeWorkflowNamespace(listener);
+    }
+
+    private static void assertTaskEventsIncludeWorkflowNamespace(FormattingListener listener) {
+        assertThat(listener.events)
+                .filteredOn(event -> TASK_EVENT_TYPES.contains(event.get("eventType")))
+                .isNotEmpty()
+                .allSatisfy(event -> assertThat(event)
+                        .as("structured logging event %s", event.get("eventType"))
+                        .containsEntry(WORKFLOW_NAMESPACE, NAMESPACE));
     }
 
     private static WorkflowApplication newApplication(WorkflowExecutionListener listener) {

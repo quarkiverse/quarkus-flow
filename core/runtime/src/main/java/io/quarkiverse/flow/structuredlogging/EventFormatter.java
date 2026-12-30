@@ -246,6 +246,7 @@ public class EventFormatter {
 
     private Map<String, Object> baseTaskEvent(String filterKey, TaskEvent event) {
         Map<String, Object> json = baseWorkflowEvent(filterKey, event);
+        json.put(FIELD_WORKFLOW_NAMESPACE, event.workflowContext().definition().workflow().getDocument().getNamespace());
         json.put(FIELD_TASK_EXECUTION_ID, generateTaskExecutionId(event));
         json.put(FIELD_TASK_NAME, event.taskContext().taskName());
         json.put(FIELD_TASK_POSITION, event.taskContext().position().jsonPointer());
