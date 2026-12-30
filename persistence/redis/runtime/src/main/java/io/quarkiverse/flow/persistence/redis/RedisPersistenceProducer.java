@@ -4,11 +4,11 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
 
 import cloud.openworkflow.sdk.impl.persistence.DefaultPersistenceInstanceHandlers;
-import cloud.openworkflow.sdk.impl.persistence.PersistenceAllStrategyCorrelationInfoFactories;
 import cloud.openworkflow.sdk.impl.persistence.PersistenceExecutor;
 import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceHandlers;
 import cloud.openworkflow.sdk.impl.persistence.PersistenceInstanceStore;
-import cloud.openworkflow.sdk.impl.scheduler.AllStrategyCorrelationInfoFactory;
+import cloud.openworkflow.sdk.impl.persistence.PersistenceSchedulerEventAccumulatorFactories;
+import cloud.openworkflow.sdk.impl.scheduler.ScheduledEventAccumulatorFactory;
 
 @ApplicationScoped
 public class RedisPersistenceProducer {
@@ -21,7 +21,7 @@ public class RedisPersistenceProducer {
 
     @ApplicationScoped
     @Produces
-    AllStrategyCorrelationInfoFactory allStrategy(PersistenceInstanceStore store, PersistenceExecutor executor) {
-        return PersistenceAllStrategyCorrelationInfoFactories.from(executor, store);
+    ScheduledEventAccumulatorFactory allStrategy(PersistenceInstanceStore store, PersistenceExecutor executor) {
+        return PersistenceSchedulerEventAccumulatorFactories.from(executor, store);
     }
 }
